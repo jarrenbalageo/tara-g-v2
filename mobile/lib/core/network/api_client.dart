@@ -9,29 +9,95 @@ class ApiClient {
     required this.baseUrl,
     http.Client? httpClient,
     this.timeout = const Duration(seconds: 15),
+    this.readToken,
   }) : _http = httpClient ?? http.Client();
 
   final String baseUrl;
   final Duration timeout;
+  final Future<String?> Function()? readToken;
   final http.Client _http;
 
-  Future<Map<String, dynamic>> get(String path) async {
+  Future<Map<String, dynamic>> get(String path) {
+    return _send('GET', path);
+  }
+
+  Future<Map<String, dynamic>> post(
+    String path, {
+    Map<String, dynamic>? body,
+    String? idempotencyKey,
+  }) {
+    return _send('POST', path, body: body, idempotencyKey: idempotencyKey);
+  }
+
+  Future<Map<String, dynamic>> put(
+    String path, {
+    Map<String, dynamic>? body,
+    String? idempotencyKey,
+  }) {
+    return _send('PUT', path, body: body, idempotencyKey: idempotencyKey);
+  }
+
+  Future<Map<String, dynamic>> delete(
+    String path, {
+    String? idempotencyKey,
+  }) {
+    return _send('DELETE', path, idempotencyKey: idempotencyKey);
+  }
+
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+    String? idempotencyKey,
+  }) async {
     final requestId = DateTime.now().microsecondsSinceEpoch.toString();
     try {
-      final response = await _http
-          .get(
-            Uri.parse('$baseUrl$path'),
-            headers: {'Accept': 'application/json', 'X-Request-Id': requestId},
-          )
-          .timeout(timeout);
+      final headers = <String, String>{
+        'Accept': 'application/json',
+        'X-Request-Id': requestId,
+      };
+      final token = await readToken?.call();
+      if (token != null && token.isNotEmpty) {
+        headers['Authorization'] = 'Bearer $token';
+      }
+      if (idempotencyKey != null && idempotencyKey.isNotEmpty) {
+        headers['Idempotency-Key'] = idempotencyKey;
+      }
+      if (body != null) {
+        headers['Content-Type'] = 'application/json';
+      }
+
+      final uri = Uri.parse('$baseUrl$path');
+      final encoded = body == null ? null : jsonEncode(body);
+      final response = await _dispatch(method, uri, headers, encoded).timeout(
+        timeout,
+      );
       if (response.statusCode >= 400) {
         throw _failureFromError(response, requestId);
+      }
+      if (response.body.isEmpty) {
+        return <String, dynamic>{};
       }
       return jsonDecode(response.body) as Map<String, dynamic>;
     } catch (error) {
       if (error is Failure) rethrow;
       throw mapException(error);
     }
+  }
+
+  Future<http.Response> _dispatch(
+    String method,
+    Uri uri,
+    Map<String, String> headers,
+    String? body,
+  ) {
+    return switch (method) {
+      'GET' => _http.get(uri, headers: headers),
+      'POST' => _http.post(uri, headers: headers, body: body),
+      'PUT' => _http.put(uri, headers: headers, body: body),
+      'DELETE' => _http.delete(uri, headers: headers),
+      _ => throw ArgumentError.value(method, 'method'),
+    };
   }
 
   Failure _failureFromError(http.Response response, String requestId) {

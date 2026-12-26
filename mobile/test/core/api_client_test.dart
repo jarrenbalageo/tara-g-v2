@@ -45,6 +45,45 @@ void main() {
     );
   });
 
+  test('post sends auth token and idempotency key', () async {
+    late http.Request captured;
+    final client = ApiClient(
+      baseUrl: 'http://example.test',
+      readToken: () async => 'tok-1',
+      httpClient: MockClient((request) async {
+        captured = request;
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+    final json = await client.post(
+      '/api/v1/check-ins/manual',
+      body: {'destination_id': 'd1'},
+      idempotencyKey: 'idem-1',
+    );
+    expect(json['data']['ok'], true);
+    expect(captured.method, 'POST');
+    expect(captured.headers['Authorization'], 'Bearer tok-1');
+    expect(captured.headers['Idempotency-Key'], 'idem-1');
+    expect(captured.headers['Content-Type'], contains('application/json'));
+  });
+
+  test('put and delete send method and path', () async {
+    final methods = <String>[];
+    final client = ApiClient(
+      baseUrl: 'http://example.test',
+      httpClient: MockClient((request) async {
+        methods.add('${request.method} ${request.url.path}');
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+    await client.put('/api/v1/me/saved-destinations/d1', idempotencyKey: 's1');
+    await client.delete('/api/v1/me/saved-destinations/d1', idempotencyKey: 's2');
+    expect(methods, [
+      'PUT /api/v1/me/saved-destinations/d1',
+      'DELETE /api/v1/me/saved-destinations/d1',
+    ]);
+  });
+
   test('maps 401 json to unauthenticated Failure', () async {
     final client = ApiClient(
       baseUrl: 'http://example.test',
