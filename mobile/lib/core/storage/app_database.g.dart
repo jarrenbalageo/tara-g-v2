@@ -3346,6 +3346,489 @@ class QueuedGpsEvidenceCompanion
   }
 }
 
+class $OnboardingDraftsTable extends OnboardingDrafts
+    with TableInfo<$OnboardingDraftsTable, OnboardingDraftData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $OnboardingDraftsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currentStepMeta = const VerificationMeta(
+    'currentStep',
+  );
+  @override
+  late final GeneratedColumn<int> currentStep = GeneratedColumn<int>(
+    'current_step',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _categoriesMeta = const VerificationMeta(
+    'categories',
+  );
+  @override
+  late final GeneratedColumn<String> categories = GeneratedColumn<String>(
+    'categories',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _difficultiesMeta = const VerificationMeta(
+    'difficulties',
+  );
+  @override
+  late final GeneratedColumn<String> difficulties = GeneratedColumn<String>(
+    'difficulties',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _homeRegionMeta = const VerificationMeta(
+    'homeRegion',
+  );
+  @override
+  late final GeneratedColumn<String> homeRegion = GeneratedColumn<String>(
+    'home_region',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _completedLocallyMeta = const VerificationMeta(
+    'completedLocally',
+  );
+  @override
+  late final GeneratedColumn<int> completedLocally = GeneratedColumn<int>(
+    'completed_locally',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<String> updatedAt = GeneratedColumn<String>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    currentStep,
+    categories,
+    difficulties,
+    homeRegion,
+    completedLocally,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'onboarding_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<OnboardingDraftData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('current_step')) {
+      context.handle(
+        _currentStepMeta,
+        currentStep.isAcceptableOrUnknown(
+          data['current_step']!,
+          _currentStepMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_currentStepMeta);
+    }
+    if (data.containsKey('categories')) {
+      context.handle(
+        _categoriesMeta,
+        categories.isAcceptableOrUnknown(data['categories']!, _categoriesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoriesMeta);
+    }
+    if (data.containsKey('difficulties')) {
+      context.handle(
+        _difficultiesMeta,
+        difficulties.isAcceptableOrUnknown(
+          data['difficulties']!,
+          _difficultiesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_difficultiesMeta);
+    }
+    if (data.containsKey('home_region')) {
+      context.handle(
+        _homeRegionMeta,
+        homeRegion.isAcceptableOrUnknown(data['home_region']!, _homeRegionMeta),
+      );
+    }
+    if (data.containsKey('completed_locally')) {
+      context.handle(
+        _completedLocallyMeta,
+        completedLocally.isAcceptableOrUnknown(
+          data['completed_locally']!,
+          _completedLocallyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  OnboardingDraftData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return OnboardingDraftData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      currentStep: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_step'],
+      )!,
+      categories: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}categories'],
+      )!,
+      difficulties: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}difficulties'],
+      )!,
+      homeRegion: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}home_region'],
+      ),
+      completedLocally: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}completed_locally'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $OnboardingDraftsTable createAlias(String alias) {
+    return $OnboardingDraftsTable(attachedDatabase, alias);
+  }
+}
+
+class OnboardingDraftData extends DataClass
+    implements Insertable<OnboardingDraftData> {
+  final String id;
+  final int currentStep;
+  final String categories;
+  final String difficulties;
+  final String? homeRegion;
+  final int completedLocally;
+  final String updatedAt;
+  const OnboardingDraftData({
+    required this.id,
+    required this.currentStep,
+    required this.categories,
+    required this.difficulties,
+    this.homeRegion,
+    required this.completedLocally,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['current_step'] = Variable<int>(currentStep);
+    map['categories'] = Variable<String>(categories);
+    map['difficulties'] = Variable<String>(difficulties);
+    if (!nullToAbsent || homeRegion != null) {
+      map['home_region'] = Variable<String>(homeRegion);
+    }
+    map['completed_locally'] = Variable<int>(completedLocally);
+    map['updated_at'] = Variable<String>(updatedAt);
+    return map;
+  }
+
+  OnboardingDraftsCompanion toCompanion(bool nullToAbsent) {
+    return OnboardingDraftsCompanion(
+      id: Value(id),
+      currentStep: Value(currentStep),
+      categories: Value(categories),
+      difficulties: Value(difficulties),
+      homeRegion: homeRegion == null && nullToAbsent
+          ? const Value.absent()
+          : Value(homeRegion),
+      completedLocally: Value(completedLocally),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory OnboardingDraftData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return OnboardingDraftData(
+      id: serializer.fromJson<String>(json['id']),
+      currentStep: serializer.fromJson<int>(json['currentStep']),
+      categories: serializer.fromJson<String>(json['categories']),
+      difficulties: serializer.fromJson<String>(json['difficulties']),
+      homeRegion: serializer.fromJson<String?>(json['homeRegion']),
+      completedLocally: serializer.fromJson<int>(json['completedLocally']),
+      updatedAt: serializer.fromJson<String>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'currentStep': serializer.toJson<int>(currentStep),
+      'categories': serializer.toJson<String>(categories),
+      'difficulties': serializer.toJson<String>(difficulties),
+      'homeRegion': serializer.toJson<String?>(homeRegion),
+      'completedLocally': serializer.toJson<int>(completedLocally),
+      'updatedAt': serializer.toJson<String>(updatedAt),
+    };
+  }
+
+  OnboardingDraftData copyWith({
+    String? id,
+    int? currentStep,
+    String? categories,
+    String? difficulties,
+    Value<String?> homeRegion = const Value.absent(),
+    int? completedLocally,
+    String? updatedAt,
+  }) => OnboardingDraftData(
+    id: id ?? this.id,
+    currentStep: currentStep ?? this.currentStep,
+    categories: categories ?? this.categories,
+    difficulties: difficulties ?? this.difficulties,
+    homeRegion: homeRegion.present ? homeRegion.value : this.homeRegion,
+    completedLocally: completedLocally ?? this.completedLocally,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  OnboardingDraftData copyWithCompanion(OnboardingDraftsCompanion data) {
+    return OnboardingDraftData(
+      id: data.id.present ? data.id.value : this.id,
+      currentStep: data.currentStep.present
+          ? data.currentStep.value
+          : this.currentStep,
+      categories: data.categories.present
+          ? data.categories.value
+          : this.categories,
+      difficulties: data.difficulties.present
+          ? data.difficulties.value
+          : this.difficulties,
+      homeRegion: data.homeRegion.present
+          ? data.homeRegion.value
+          : this.homeRegion,
+      completedLocally: data.completedLocally.present
+          ? data.completedLocally.value
+          : this.completedLocally,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnboardingDraftData(')
+          ..write('id: $id, ')
+          ..write('currentStep: $currentStep, ')
+          ..write('categories: $categories, ')
+          ..write('difficulties: $difficulties, ')
+          ..write('homeRegion: $homeRegion, ')
+          ..write('completedLocally: $completedLocally, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    currentStep,
+    categories,
+    difficulties,
+    homeRegion,
+    completedLocally,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is OnboardingDraftData &&
+          other.id == this.id &&
+          other.currentStep == this.currentStep &&
+          other.categories == this.categories &&
+          other.difficulties == this.difficulties &&
+          other.homeRegion == this.homeRegion &&
+          other.completedLocally == this.completedLocally &&
+          other.updatedAt == this.updatedAt);
+}
+
+class OnboardingDraftsCompanion extends UpdateCompanion<OnboardingDraftData> {
+  final Value<String> id;
+  final Value<int> currentStep;
+  final Value<String> categories;
+  final Value<String> difficulties;
+  final Value<String?> homeRegion;
+  final Value<int> completedLocally;
+  final Value<String> updatedAt;
+  final Value<int> rowid;
+  const OnboardingDraftsCompanion({
+    this.id = const Value.absent(),
+    this.currentStep = const Value.absent(),
+    this.categories = const Value.absent(),
+    this.difficulties = const Value.absent(),
+    this.homeRegion = const Value.absent(),
+    this.completedLocally = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  OnboardingDraftsCompanion.insert({
+    required String id,
+    required int currentStep,
+    required String categories,
+    required String difficulties,
+    this.homeRegion = const Value.absent(),
+    this.completedLocally = const Value.absent(),
+    required String updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       currentStep = Value(currentStep),
+       categories = Value(categories),
+       difficulties = Value(difficulties),
+       updatedAt = Value(updatedAt);
+  static Insertable<OnboardingDraftData> custom({
+    Expression<String>? id,
+    Expression<int>? currentStep,
+    Expression<String>? categories,
+    Expression<String>? difficulties,
+    Expression<String>? homeRegion,
+    Expression<int>? completedLocally,
+    Expression<String>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (currentStep != null) 'current_step': currentStep,
+      if (categories != null) 'categories': categories,
+      if (difficulties != null) 'difficulties': difficulties,
+      if (homeRegion != null) 'home_region': homeRegion,
+      if (completedLocally != null) 'completed_locally': completedLocally,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  OnboardingDraftsCompanion copyWith({
+    Value<String>? id,
+    Value<int>? currentStep,
+    Value<String>? categories,
+    Value<String>? difficulties,
+    Value<String?>? homeRegion,
+    Value<int>? completedLocally,
+    Value<String>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return OnboardingDraftsCompanion(
+      id: id ?? this.id,
+      currentStep: currentStep ?? this.currentStep,
+      categories: categories ?? this.categories,
+      difficulties: difficulties ?? this.difficulties,
+      homeRegion: homeRegion ?? this.homeRegion,
+      completedLocally: completedLocally ?? this.completedLocally,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (currentStep.present) {
+      map['current_step'] = Variable<int>(currentStep.value);
+    }
+    if (categories.present) {
+      map['categories'] = Variable<String>(categories.value);
+    }
+    if (difficulties.present) {
+      map['difficulties'] = Variable<String>(difficulties.value);
+    }
+    if (homeRegion.present) {
+      map['home_region'] = Variable<String>(homeRegion.value);
+    }
+    if (completedLocally.present) {
+      map['completed_locally'] = Variable<int>(completedLocally.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<String>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('OnboardingDraftsCompanion(')
+          ..write('id: $id, ')
+          ..write('currentStep: $currentStep, ')
+          ..write('categories: $categories, ')
+          ..write('difficulties: $difficulties, ')
+          ..write('homeRegion: $homeRegion, ')
+          ..write('completedLocally: $completedLocally, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -3360,6 +3843,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $QueuedGpsEvidenceTable queuedGpsEvidence =
       $QueuedGpsEvidenceTable(this);
+  late final $OnboardingDraftsTable onboardingDrafts = $OnboardingDraftsTable(
+    this,
+  );
   late final Index outboxMutationsPending = Index(
     'outbox_mutations_pending',
     'CREATE INDEX outbox_mutations_pending ON outbox_mutations (synchronized, created_at)',
@@ -3375,6 +3861,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     cachedSavedDestinations,
     outboxMutations,
     queuedGpsEvidence,
+    onboardingDrafts,
     outboxMutationsPending,
   ];
 }
@@ -5149,6 +5636,275 @@ typedef $$QueuedGpsEvidenceTableProcessedTableManager =
       QueuedGpsEvidenceData,
       PrefetchHooks Function()
     >;
+typedef $$OnboardingDraftsTableCreateCompanionBuilder =
+    OnboardingDraftsCompanion Function({
+      required String id,
+      required int currentStep,
+      required String categories,
+      required String difficulties,
+      Value<String?> homeRegion,
+      Value<int> completedLocally,
+      required String updatedAt,
+      Value<int> rowid,
+    });
+typedef $$OnboardingDraftsTableUpdateCompanionBuilder =
+    OnboardingDraftsCompanion Function({
+      Value<String> id,
+      Value<int> currentStep,
+      Value<String> categories,
+      Value<String> difficulties,
+      Value<String?> homeRegion,
+      Value<int> completedLocally,
+      Value<String> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$OnboardingDraftsTableFilterComposer
+    extends Composer<_$AppDatabase, $OnboardingDraftsTable> {
+  $$OnboardingDraftsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentStep => $composableBuilder(
+    column: $table.currentStep,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get difficulties => $composableBuilder(
+    column: $table.difficulties,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get homeRegion => $composableBuilder(
+    column: $table.homeRegion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get completedLocally => $composableBuilder(
+    column: $table.completedLocally,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$OnboardingDraftsTableOrderingComposer
+    extends Composer<_$AppDatabase, $OnboardingDraftsTable> {
+  $$OnboardingDraftsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentStep => $composableBuilder(
+    column: $table.currentStep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get difficulties => $composableBuilder(
+    column: $table.difficulties,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get homeRegion => $composableBuilder(
+    column: $table.homeRegion,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get completedLocally => $composableBuilder(
+    column: $table.completedLocally,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$OnboardingDraftsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $OnboardingDraftsTable> {
+  $$OnboardingDraftsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get currentStep => $composableBuilder(
+    column: $table.currentStep,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get categories => $composableBuilder(
+    column: $table.categories,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get difficulties => $composableBuilder(
+    column: $table.difficulties,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get homeRegion => $composableBuilder(
+    column: $table.homeRegion,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get completedLocally => $composableBuilder(
+    column: $table.completedLocally,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$OnboardingDraftsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $OnboardingDraftsTable,
+          OnboardingDraftData,
+          $$OnboardingDraftsTableFilterComposer,
+          $$OnboardingDraftsTableOrderingComposer,
+          $$OnboardingDraftsTableAnnotationComposer,
+          $$OnboardingDraftsTableCreateCompanionBuilder,
+          $$OnboardingDraftsTableUpdateCompanionBuilder,
+          (
+            OnboardingDraftData,
+            BaseReferences<
+              _$AppDatabase,
+              $OnboardingDraftsTable,
+              OnboardingDraftData
+            >,
+          ),
+          OnboardingDraftData,
+          PrefetchHooks Function()
+        > {
+  $$OnboardingDraftsTableTableManager(
+    _$AppDatabase db,
+    $OnboardingDraftsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$OnboardingDraftsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$OnboardingDraftsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$OnboardingDraftsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<int> currentStep = const Value.absent(),
+                Value<String> categories = const Value.absent(),
+                Value<String> difficulties = const Value.absent(),
+                Value<String?> homeRegion = const Value.absent(),
+                Value<int> completedLocally = const Value.absent(),
+                Value<String> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => OnboardingDraftsCompanion(
+                id: id,
+                currentStep: currentStep,
+                categories: categories,
+                difficulties: difficulties,
+                homeRegion: homeRegion,
+                completedLocally: completedLocally,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required int currentStep,
+                required String categories,
+                required String difficulties,
+                Value<String?> homeRegion = const Value.absent(),
+                Value<int> completedLocally = const Value.absent(),
+                required String updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => OnboardingDraftsCompanion.insert(
+                id: id,
+                currentStep: currentStep,
+                categories: categories,
+                difficulties: difficulties,
+                homeRegion: homeRegion,
+                completedLocally: completedLocally,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$OnboardingDraftsTable, OnboardingDraftData>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $OnboardingDraftsTable,
+                    OnboardingDraftData
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$OnboardingDraftsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $OnboardingDraftsTable,
+      OnboardingDraftData,
+      $$OnboardingDraftsTableFilterComposer,
+      $$OnboardingDraftsTableOrderingComposer,
+      $$OnboardingDraftsTableAnnotationComposer,
+      $$OnboardingDraftsTableCreateCompanionBuilder,
+      $$OnboardingDraftsTableUpdateCompanionBuilder,
+      (
+        OnboardingDraftData,
+        BaseReferences<
+          _$AppDatabase,
+          $OnboardingDraftsTable,
+          OnboardingDraftData
+        >,
+      ),
+      OnboardingDraftData,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -5168,4 +5924,6 @@ class $AppDatabaseManager {
       $$OutboxMutationsTableTableManager(_db, _db.outboxMutations);
   $$QueuedGpsEvidenceTableTableManager get queuedGpsEvidence =>
       $$QueuedGpsEvidenceTableTableManager(_db, _db.queuedGpsEvidence);
+  $$OnboardingDraftsTableTableManager get onboardingDrafts =>
+      $$OnboardingDraftsTableTableManager(_db, _db.onboardingDrafts);
 }

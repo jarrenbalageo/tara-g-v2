@@ -10,6 +10,11 @@ import 'package:tarag/core/offline/outbox_store.dart';
 import 'package:tarag/core/offline/sync_coordinator.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/core/storage/secure_token_store.dart';
+import 'package:tarag/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:tarag/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
+import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
+import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -32,5 +37,10 @@ void main() {
     expect(getIt<OutboxProcessor>(), isA<OutboxProcessor>());
     expect(getIt<GpsQueue>(), isA<GpsQueue>());
     expect(getIt<SyncCoordinator>(), isA<SyncCoordinator>());
+    expect(getIt<OnboardingLocalDataSource>(), isA<OnboardingLocalDataSource>());
+    expect(getIt<OnboardingRepository>(), isA<OnboardingRepository>());
+    expect(getIt<LoadOnboardingDraft>(), isA<LoadOnboardingDraft>());
+    expect(getIt<SaveOnboardingDraft>(), isA<SaveOnboardingDraft>());
+    expect(getIt<OnboardingCubit>(), isA<OnboardingCubit>());
   });
 }

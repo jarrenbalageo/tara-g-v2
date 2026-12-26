@@ -98,6 +98,20 @@ class QueuedGpsEvidence extends Table {
   Set<Column> get primaryKey => {idempotencyKey};
 }
 
+@DataClassName('OnboardingDraftData')
+class OnboardingDrafts extends Table {
+  TextColumn get id => text()();
+  IntColumn get currentStep => integer()();
+  TextColumn get categories => text()();
+  TextColumn get difficulties => text()();
+  TextColumn get homeRegion => text().nullable()();
+  IntColumn get completedLocally => integer().withDefault(const Constant(0))();
+  TextColumn get updatedAt => text()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     CacheEntries,
@@ -106,6 +120,7 @@ class QueuedGpsEvidence extends Table {
     CachedSavedDestinations,
     OutboxMutations,
     QueuedGpsEvidence,
+    OnboardingDrafts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -116,7 +131,17 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'tarag'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (m) => m.createAll(),
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(onboardingDrafts);
+          }
+        },
+      );
 
   Future<List<String>> tableNames() async {
     final rows = await customSelect(

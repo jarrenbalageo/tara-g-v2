@@ -73,3 +73,13 @@ CREATE TABLE IF NOT EXISTS queued_gps_evidence (
 
 CREATE INDEX IF NOT EXISTS outbox_mutations_pending
     ON outbox_mutations (synchronized, created_at);
+
+CREATE TABLE IF NOT EXISTS onboarding_drafts (
+    id TEXT PRIMARY KEY,
+    current_step INTEGER NOT NULL,
+    categories TEXT NOT NULL,
+    difficulties TEXT NOT NULL,
+    home_region TEXT,
+    completed_locally INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL
+);

@@ -10,6 +10,12 @@ import 'package:tarag/core/offline/outbox_store.dart';
 import 'package:tarag/core/offline/sync_coordinator.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/core/storage/secure_token_store.dart';
+import 'package:tarag/features/onboarding/data/datasources/onboarding_local_data_source.dart';
+import 'package:tarag/features/onboarding/data/repositories/onboarding_repository_impl.dart';
+import 'package:tarag/features/onboarding/domain/repositories/onboarding_repository.dart';
+import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
+import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
+import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -61,6 +67,24 @@ Future<void> configureDependencies({
       connectivity: getIt<ConnectivityMonitor>(),
       outbox: getIt<OutboxProcessor>(),
       gpsQueue: getIt<GpsQueue>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => OnboardingLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<OnboardingRepository>(
+    () => OnboardingRepositoryImpl(getIt<OnboardingLocalDataSource>()),
+  );
+  getIt.registerLazySingleton(
+    () => LoadOnboardingDraft(getIt<OnboardingRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SaveOnboardingDraft(getIt<OnboardingRepository>()),
+  );
+  getIt.registerFactory(
+    () => OnboardingCubit(
+      loadDraft: getIt<LoadOnboardingDraft>(),
+      saveDraft: getIt<SaveOnboardingDraft>(),
     ),
   );
 }

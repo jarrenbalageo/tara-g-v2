@@ -1,10 +1,16 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/storage/secure_token_store.dart';
-import 'package:tarag/l10n/app_localizations.dart';
+import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart';
+import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
+import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:tarag/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:tarag/features/onboarding/presentation/pages/placeholder_auth_page.dart';
 
 class AppRouter {
   static const home = '/';
+  static const auth = '/auth';
 
   static Future<bool> isAuthenticated() async {
     if (!getIt.isRegistered<SecureTokenStore>()) return false;
@@ -17,45 +23,61 @@ class AppRouter {
   }
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
-    return MaterialPageRoute<void>(
-      settings: settings,
-      builder: (_) => const AuthGuard(child: PlaceholderHomePage()),
-    );
+    switch (settings.name) {
+      case auth:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const PlaceholderAuthPage(),
+        );
+      case home:
+      default:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const _OnboardingLaunch(),
+        );
+    }
   }
 }
 
-class AuthGuard extends StatefulWidget {
-  const AuthGuard({super.key, required this.child});
-
-  final Widget child;
+class _OnboardingLaunch extends StatefulWidget {
+  const _OnboardingLaunch();
 
   @override
-  State<AuthGuard> createState() => _AuthGuardState();
+  State<_OnboardingLaunch> createState() => _OnboardingLaunchState();
 }
 
-class _AuthGuardState extends State<AuthGuard> {
-  @override
-  void initState() {
-    super.initState();
-    AppRouter.isAuthenticated();
+class _OnboardingLaunchState extends State<_OnboardingLaunch> {
+  late final Future<OnboardingDraft?> _draft = _load();
+
+  Future<OnboardingDraft?> _load() async {
+    try {
+      return await getIt<LoadOnboardingDraft>()();
+    } catch (_) {
+      return null;
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Missing token is unauthenticated; this slice still shows placeholder home.
-    return widget.child;
-  }
-}
-
-class PlaceholderHomePage extends StatelessWidget {
-  const PlaceholderHomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
-      body: Center(child: Text(l10n.placeholderHome)),
+    return FutureBuilder<OnboardingDraft?>(
+      future: _draft,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(body: SizedBox.shrink());
+        }
+        final draft = snapshot.data;
+        if (draft != null && draft.completedLocally) {
+          return const PlaceholderAuthPage();
+        }
+        return BlocProvider(
+          create: (_) {
+            final cubit = getIt<OnboardingCubit>();
+            if (draft != null) cubit.adopt(draft);
+            return cubit..restore();
+          },
+          child: const OnboardingPage(),
+        );
+      },
     );
   }
 }

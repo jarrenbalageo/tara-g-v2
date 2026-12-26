@@ -102,6 +102,228 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Foundation ready'**
   String get placeholderHome;
+
+  /// No description provided for @skip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get skip;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @discover.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get discover;
+
+  /// No description provided for @organize.
+  ///
+  /// In en, this message translates to:
+  /// **'Organize'**
+  String get organize;
+
+  /// No description provided for @conquer.
+  ///
+  /// In en, this message translates to:
+  /// **'Conquer'**
+  String get conquer;
+
+  /// No description provided for @compare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get compare;
+
+  /// No description provided for @peak.
+  ///
+  /// In en, this message translates to:
+  /// **'peak'**
+  String get peak;
+
+  /// No description provided for @trail.
+  ///
+  /// In en, this message translates to:
+  /// **'trail'**
+  String get trail;
+
+  /// No description provided for @camp.
+  ///
+  /// In en, this message translates to:
+  /// **'camp'**
+  String get camp;
+
+  /// No description provided for @viewpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'viewpoint'**
+  String get viewpoint;
+
+  /// No description provided for @waterfall.
+  ///
+  /// In en, this message translates to:
+  /// **'waterfall'**
+  String get waterfall;
+
+  /// No description provided for @landmark.
+  ///
+  /// In en, this message translates to:
+  /// **'landmark'**
+  String get landmark;
+
+  /// No description provided for @minor.
+  ///
+  /// In en, this message translates to:
+  /// **'minor'**
+  String get minor;
+
+  /// No description provided for @major.
+  ///
+  /// In en, this message translates to:
+  /// **'major'**
+  String get major;
+
+  /// No description provided for @technical.
+  ///
+  /// In en, this message translates to:
+  /// **'technical'**
+  String get technical;
+
+  /// No description provided for @skipRegion.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip region'**
+  String get skipRegion;
+
+  /// No description provided for @register.
+  ///
+  /// In en, this message translates to:
+  /// **'Register'**
+  String get register;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @ncr.
+  ///
+  /// In en, this message translates to:
+  /// **'NCR'**
+  String get ncr;
+
+  /// No description provided for @car.
+  ///
+  /// In en, this message translates to:
+  /// **'CAR'**
+  String get car;
+
+  /// No description provided for @regionI.
+  ///
+  /// In en, this message translates to:
+  /// **'Region I'**
+  String get regionI;
+
+  /// No description provided for @regionII.
+  ///
+  /// In en, this message translates to:
+  /// **'Region II'**
+  String get regionII;
+
+  /// No description provided for @regionIII.
+  ///
+  /// In en, this message translates to:
+  /// **'Region III'**
+  String get regionIII;
+
+  /// No description provided for @regionIVA.
+  ///
+  /// In en, this message translates to:
+  /// **'Region IV-A'**
+  String get regionIVA;
+
+  /// No description provided for @mimaropa.
+  ///
+  /// In en, this message translates to:
+  /// **'MIMAROPA'**
+  String get mimaropa;
+
+  /// No description provided for @regionV.
+  ///
+  /// In en, this message translates to:
+  /// **'Region V'**
+  String get regionV;
+
+  /// No description provided for @regionVI.
+  ///
+  /// In en, this message translates to:
+  /// **'Region VI'**
+  String get regionVI;
+
+  /// No description provided for @nir.
+  ///
+  /// In en, this message translates to:
+  /// **'NIR'**
+  String get nir;
+
+  /// No description provided for @regionVII.
+  ///
+  /// In en, this message translates to:
+  /// **'Region VII'**
+  String get regionVII;
+
+  /// No description provided for @regionVIII.
+  ///
+  /// In en, this message translates to:
+  /// **'Region VIII'**
+  String get regionVIII;
+
+  /// No description provided for @regionIX.
+  ///
+  /// In en, this message translates to:
+  /// **'Region IX'**
+  String get regionIX;
+
+  /// No description provided for @regionX.
+  ///
+  /// In en, this message translates to:
+  /// **'Region X'**
+  String get regionX;
+
+  /// No description provided for @regionXI.
+  ///
+  /// In en, this message translates to:
+  /// **'Region XI'**
+  String get regionXI;
+
+  /// No description provided for @regionXII.
+  ///
+  /// In en, this message translates to:
+  /// **'Region XII'**
+  String get regionXII;
+
+  /// No description provided for @regionXIII.
+  ///
+  /// In en, this message translates to:
+  /// **'Region XIII'**
+  String get regionXIII;
+
+  /// No description provided for @barmm.
+  ///
+  /// In en, this message translates to:
+  /// **'BARMM'**
+  String get barmm;
 }
 
 class _AppLocalizationsDelegate

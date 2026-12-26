@@ -1,9 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tarag/core/di/injection.dart';
+import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/main.dart';
 
 void main() {
-  testWidgets('placeholder home uses localized title', (tester) async {
+  tearDown(() async {
+    if (getIt.isRegistered<AppDatabase>()) {
+      await getIt<AppDatabase>().close();
+    }
+    await getIt.reset();
+  });
+
+  testWidgets('onboarding launch uses localized Discover', (tester) async {
+    await configureDependencies(database: AppDatabase.memory());
     await tester.pumpWidget(const TaragApp());
+    await tester.pumpAndSettle();
     expect(find.text('taraG'), findsOneWidget);
+    expect(find.text('Discover'), findsOneWidget);
   });
 }
