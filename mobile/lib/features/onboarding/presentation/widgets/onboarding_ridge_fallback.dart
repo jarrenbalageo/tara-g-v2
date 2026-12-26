@@ -35,7 +35,7 @@ class _RidgeFallbackPainter extends CustomPainter {
       canvas.drawPath(path, Paint()..color = color);
     }
 
-    ridge(colors.primarySoft, [
+    ridge(colors.sunken, [
       Offset(0, h * 0.68),
       Offset(w * 0.18, h * 0.44),
       Offset(w * 0.36, h * 0.58),
@@ -45,7 +45,7 @@ class _RidgeFallbackPainter extends CustomPainter {
       Offset(w, h),
       Offset(0, h),
     ]);
-    ridge(colors.primary, [
+    ridge(colors.inkMuted, [
       Offset(0, h * 0.78),
       Offset(w * 0.22, h * 0.58),
       Offset(w * 0.42, h * 0.70),
@@ -55,7 +55,7 @@ class _RidgeFallbackPainter extends CustomPainter {
       Offset(w, h),
       Offset(0, h),
     ]);
-    ridge(colors.text, [
+    ridge(colors.ink, [
       Offset(0, h * 0.88),
       Offset(w * 0.28, h * 0.72),
       Offset(w * 0.50, h * 0.82),
@@ -75,9 +75,9 @@ class _RidgeFallbackPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RidgeFallbackPainter oldDelegate) {
-    return oldDelegate.colors.primarySoft != colors.primarySoft ||
-        oldDelegate.colors.primary != colors.primary ||
-        oldDelegate.colors.text != colors.text ||
+    return oldDelegate.colors.sunken != colors.sunken ||
+        oldDelegate.colors.inkMuted != colors.inkMuted ||
+        oldDelegate.colors.ink != colors.ink ||
         oldDelegate.colors.accent != colors.accent;
   }
 }

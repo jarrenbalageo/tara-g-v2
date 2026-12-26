@@ -105,20 +105,42 @@ class ApiClient {
     final code = body?['code'];
     final message = body?['message'] as String?;
     final bodyRequestId = body?['request_id'] as String? ?? requestId;
+    final fields = _parseFields(body?['errors']);
     if (code is String && _allowedCodes.contains(code)) {
       return Failure(
         code: code,
         message: message ?? 'Request failed',
         requestId: bodyRequestId,
+        fields: fields,
       );
     }
-    return mapException(
+    final mapped = mapException(
       HttpStatusException(
         response.statusCode,
         message: message,
         requestId: bodyRequestId,
       ),
     );
+    return Failure(
+      code: mapped.code,
+      message: mapped.message,
+      requestId: mapped.requestId,
+      fields: fields,
+    );
+  }
+
+  Map<String, List<String>> _parseFields(Object? raw) {
+    if (raw is! Map) return const {};
+    final fields = <String, List<String>>{};
+    raw.forEach((key, value) {
+      if (key is! String) return;
+      if (value is List) {
+        fields[key] = [for (final item in value) item.toString()];
+      } else if (value is String) {
+        fields[key] = [value];
+      }
+    });
+    return fields;
   }
 
   Map<String, dynamic>? _tryJsonMap(String raw) {

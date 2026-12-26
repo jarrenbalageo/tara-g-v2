@@ -14,6 +14,7 @@ import 'package:tarag/features/onboarding/data/datasources/onboarding_local_data
 import 'package:tarag/features/onboarding/domain/repositories/onboarding_repository.dart';
 import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
 import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
+import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 
 final getIt = GetIt.instance;
@@ -42,5 +43,7 @@ void main() {
     expect(getIt<LoadOnboardingDraft>(), isA<LoadOnboardingDraft>());
     expect(getIt<SaveOnboardingDraft>(), isA<SaveOnboardingDraft>());
     expect(getIt<OnboardingCubit>(), isA<OnboardingCubit>());
+    expect(getIt<AuthBloc>(), isA<AuthBloc>());
+    expect(identical(getIt<AuthBloc>(), getIt<AuthBloc>()), isTrue);
   });
 }

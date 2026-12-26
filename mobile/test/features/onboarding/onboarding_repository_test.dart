@@ -20,6 +20,12 @@ void main() {
     expect(draft.currentStep, 1);
     expect(draft.categories, isEmpty);
     expect(draft.completedLocally, isFalse);
+    expect(await repo.hasDraft(), isFalse);
+  });
+
+  test('saved empty draft still reports a draft row', () async {
+    await repo.save(OnboardingDraft.initial());
+    expect(await repo.hasDraft(), isTrue);
   });
 
   test('save then load restores selections and step', () async {
@@ -37,5 +43,26 @@ void main() {
     expect(draft.categories, ['peak']);
     expect(draft.difficulties, ['major']);
     expect(draft.homeRegion, 'CAR');
+  });
+
+  test('clear removes saved draft', () async {
+    await repo.save(
+      const OnboardingDraft(
+        currentStep: 3,
+        categories: ['peak'],
+        difficulties: ['major'],
+        homeRegion: 'CAR',
+        completedLocally: false,
+      ),
+    );
+    await repo.clear();
+    final draft = await repo.load();
+    final initial = OnboardingDraft.initial();
+    expect(draft.currentStep, initial.currentStep);
+    expect(draft.categories, initial.categories);
+    expect(draft.difficulties, initial.difficulties);
+    expect(draft.homeRegion, initial.homeRegion);
+    expect(draft.completedLocally, initial.completedLocally);
+    expect(await repo.hasDraft(), isFalse);
   });
 }

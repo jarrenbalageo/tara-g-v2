@@ -66,7 +66,8 @@ class _Waypoint extends StatelessWidget {
     final colors = TaragColors.of(context);
     return CustomPaint(
       painter: _TrailPainter(
-        color: colors.accent,
+        trailColor: colors.inkMuted,
+        markerColor: colors.accent,
         index: index,
         count: count,
         progress: progress,
@@ -88,9 +89,9 @@ class _Waypoint extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 40 - index * 5,
                     height: 1.2,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: -.5,
-                    color: colors.text,
+                    fontWeight: FontWeight.w500,
+                    letterSpacing: -.4,
+                    color: colors.ink,
                   ),
                 ),
               ),
@@ -104,14 +105,16 @@ class _Waypoint extends StatelessWidget {
 
 class _TrailPainter extends CustomPainter {
   const _TrailPainter({
-    required this.color,
+    required this.trailColor,
+    required this.markerColor,
     required this.index,
     required this.count,
     required this.progress,
     required this.trail,
   });
 
-  final Color color;
+  final Color trailColor;
+  final Color markerColor;
   final int index;
   final int count;
   final double progress;
@@ -143,9 +146,9 @@ class _TrailPainter extends CustomPainter {
       );
     }
     final line = Paint()
-      ..color = color
+      ..color = trailColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
+      ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     for (final metric in path.computeMetrics()) {
       canvas.drawPath(metric.extractPath(0, metric.length * trail), line);
@@ -153,11 +156,14 @@ class _TrailPainter extends CustomPainter {
     canvas.drawCircle(
       Offset(x, y),
       (8 - index) * progress,
-      Paint()..color = color,
+      Paint()..color = markerColor,
     );
   }
 
   @override
   bool shouldRepaint(_TrailPainter old) =>
-      old.progress != progress || old.trail != trail || old.color != color;
+      old.progress != progress ||
+      old.trail != trail ||
+      old.trailColor != trailColor ||
+      old.markerColor != markerColor;
 }

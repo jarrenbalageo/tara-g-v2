@@ -20,4 +20,13 @@ class FoundationMigrationTest extends TestCase
         $this->assertTrue(Schema::hasColumn('users', 'location_evidence_consent_at'));
         $this->assertTrue(Schema::hasTable('personal_access_tokens'));
     }
+
+    public function test_auth_and_onboarding_tables_exist(): void
+    {
+        $this->assertTrue(Schema::hasColumn('users', 'terms_accepted_at'));
+        $this->assertTrue(Schema::hasColumn('users', 'terms_version'));
+        $this->assertTrue(Schema::hasTable('user_onboarding_states'));
+        $this->assertTrue(Schema::hasTable('user_category_preferences'));
+        $this->assertTrue(Schema::hasTable('user_difficulty_preferences'));
+    }
 }

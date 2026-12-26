@@ -99,4 +99,23 @@ void main() {
       throwsA(isA<Failure>().having((f) => f.code, 'code', 'unauthenticated')),
     );
   });
+
+  test('maps 422 errors onto Failure.fields', () async {
+    final client = ApiClient(
+      baseUrl: 'http://example.test',
+      httpClient: MockClient((request) async {
+        return http.Response(
+          '{"code":"validation","message":"Validation failed","request_id":"req-2","errors":{"email":["Required"]}}',
+          422,
+        );
+      }),
+    );
+    try {
+      await client.post('/api/v1/auth/register', body: {'email': ''});
+      fail('expected Failure');
+    } on Failure catch (failure) {
+      expect(failure.code, 'validation');
+      expect(failure.fields['email'], ['Required']);
+    }
+  });
 }

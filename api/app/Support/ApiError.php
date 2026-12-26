@@ -6,12 +6,18 @@ use Illuminate\Http\JsonResponse;
 
 class ApiError
 {
-    public static function json(string $code, string $message, int $status, string $requestId): JsonResponse
+    public static function json(string $code, string $message, int $status, string $requestId, ?array $errors = null): JsonResponse
     {
-        return response()->json([
+        $payload = [
             'code' => $code,
             'message' => $message,
             'request_id' => $requestId,
-        ], $status);
+        ];
+
+        if ($errors !== null) {
+            $payload['errors'] = $errors;
+        }
+
+        return response()->json($payload, $status);
     }
 }

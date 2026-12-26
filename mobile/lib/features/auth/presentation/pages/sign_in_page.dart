@@ -1,0 +1,120 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tarag/core/error/failure.dart';
+import 'package:tarag/core/router/app_router.dart';
+import 'package:tarag/core/theme/tarag_colors.dart';
+import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_text_field.dart';
+import 'package:tarag/l10n/app_localizations.dart';
+
+class SignInPage extends StatefulWidget {
+  const SignInPage({super.key});
+
+  @override
+  State<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  var _obscurePassword = true;
+  var _submitted = false;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    setState(() => _submitted = true);
+    context.read<AuthBloc>().add(
+      AuthSignInSubmitted(
+        email: _email.text.trim(),
+        password: _password.text,
+      ),
+    );
+  }
+
+  String _errorText(Failure failure, AppLocalizations l10n) {
+    if (failure.code == 'rate_limited') return l10n.tooManyAttempts;
+    if (failure.code == 'unauthenticated') return l10n.invalidCredentials;
+    if (failure.code == 'offline') return l10n.offline;
+    if (failure.code == 'timeout') return l10n.requestTimedOut;
+    final fieldMessages = [
+      for (final messages in failure.fields.values) ...messages,
+    ];
+    if (fieldMessages.isNotEmpty) return fieldMessages.join('\n');
+    return failure.message;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = TaragColors.of(context);
+    return BlocListener<AuthBloc, AuthState>(
+      listenWhen: (previous, current) =>
+          current.status == AuthStatus.authenticated &&
+          previous.status != AuthStatus.authenticated,
+      listener: (context, state) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRouter.home,
+          (_) => false,
+        );
+      },
+      child: BlocBuilder<AuthBloc, AuthState>(
+        builder: (context, state) {
+          final submitting = state.status == AuthStatus.submitting;
+          final failure = _submitted && state.status == AuthStatus.failure
+              ? state.failure
+              : null;
+          final error = failure == null ? null : _errorText(failure, l10n);
+          return Scaffold(
+            backgroundColor: colors.bg,
+            appBar: AppBar(title: Text(l10n.signIn)),
+            body: SafeArea(
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  AuthTextField(
+                    controller: _email,
+                    label: l10n.email,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    enabled: !submitting,
+                  ),
+                  const SizedBox(height: 12),
+                  AuthTextField(
+                    controller: _password,
+                    label: l10n.password,
+                    obscureText: _obscurePassword,
+                    onToggleObscure: () => setState(
+                      () => _obscurePassword = !_obscurePassword,
+                    ),
+                    textInputAction: TextInputAction.done,
+                    enabled: !submitting,
+                  ),
+                  if (error != null) ...[
+                    const SizedBox(height: 12),
+                    Text(
+                      error,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.error,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    onPressed: submitting ? null : _submit,
+                    child: Text(l10n.signIn),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}

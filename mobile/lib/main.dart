@@ -7,6 +7,7 @@ import 'package:tarag/core/offline/sync_coordinator.dart';
 import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/core/theme/tarag_theme.dart';
+import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -29,15 +30,18 @@ class TaragApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      theme: TaragTheme.light(),
-      darkTheme: TaragTheme.dark(),
-      themeMode: ThemeMode.system,
-      onGenerateRoute: AppRouter.onGenerateRoute,
-      initialRoute: AppRouter.home,
+    return BlocProvider(
+      create: (_) => getIt<AuthBloc>()..add(const AuthRestoreRequested()),
+      child: MaterialApp(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        theme: TaragTheme.light(),
+        darkTheme: TaragTheme.dark(),
+        themeMode: ThemeMode.system,
+        onGenerateRoute: AppRouter.onGenerateRoute,
+        initialRoute: AppRouter.home,
+      ),
     );
   }
 }

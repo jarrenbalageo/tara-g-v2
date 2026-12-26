@@ -5,57 +5,68 @@ class TaragColors {
     required this.isDark,
     required this.bg,
     required this.surface,
-    required this.text,
-    required this.primary,
-    required this.onPrimary,
-    required this.primarySoft,
+    required this.sunken,
+    required this.ink,
+    required this.inkMuted,
+    required this.pill,
+    required this.onPill,
     required this.accent,
-    required this.accentSoft,
+    required this.accentInk,
+    required this.contour,
+    required this.hairline,
     required this.border,
   });
 
   final bool isDark;
   final Color bg;
   final Color surface;
-  final Color text;
-  final Color primary;
-  final Color onPrimary;
-  final Color primarySoft;
+  final Color sunken;
+  final Color ink;
+  final Color inkMuted;
+  final Color pill;
+  final Color onPill;
   final Color accent;
-  final Color accentSoft;
+  final Color accentInk;
+  final Color contour;
+  final Color hairline;
   final Color border;
 
-  /// Deep green foreground slope, dark in both themes.
-  Color get ground => isDark ? onPrimary : primary;
-  Color get onGround => isDark ? primary : onPrimary;
+  Color get text => ink;
 
-  /// Illustration only: the sun is the same orange in both themes.
-  Color get sunrise => dark.accent;
+  /// Dark slope in both themes so Continue stays readable on the ground.
+  Color get ground => isDark ? sunken : pill;
+  Color get onGround => isDark ? ink : onPill;
 
   static const light = TaragColors(
     isDark: false,
-    bg: Color(0xFFF6F4EE),
-    surface: Color(0xFFFFFFFF),
-    text: Color(0xFF1B2420),
-    primary: Color(0xFF1F5E45),
-    onPrimary: Color(0xFFFFFFFF),
-    primarySoft: Color(0xFFDDEBE3),
-    accent: Color(0xFF9C4708),
-    accentSoft: Color(0xFFFBE8D6),
-    border: Color(0xFF7C8781),
+    bg: Color(0xFFF4F0ED),
+    surface: Color(0xFFFBFAF8),
+    sunken: Color(0xFFEAE6E2),
+    ink: Color(0xFF12110E),
+    inkMuted: Color(0xFF5C5B59),
+    pill: Color(0xFF171717),
+    onPill: Color(0xFFF4F0ED),
+    accent: Color(0xFFF683F6),
+    accentInk: Color(0xFF944B94),
+    contour: Color(0xFFE6E2DF),
+    hairline: Color(0xFFCFCBC8),
+    border: Color(0xFF85827E),
   );
 
   static const dark = TaragColors(
     isDark: true,
-    bg: Color(0xFF0F1512),
-    surface: Color(0xFF18211C),
-    text: Color(0xFFEEF2EE),
-    primary: Color(0xFF6FC79B),
-    onPrimary: Color(0xFF0B1F15),
-    primarySoft: Color(0xFF1E3A2C),
-    accent: Color(0xFFF2A35E),
-    accentSoft: Color(0xFF3A2616),
-    border: Color(0xFF7A867F),
+    bg: Color(0xFF12110F),
+    surface: Color(0xFF1C1B19),
+    sunken: Color(0xFF0C0B0A),
+    ink: Color(0xFFF4F0ED),
+    inkMuted: Color(0xFFB5B1AC),
+    pill: Color(0xFFF4F0ED),
+    onPill: Color(0xFF12110E),
+    accent: Color(0xFFF683F6),
+    accentInk: Color(0xFFF2A6F1),
+    contour: Color(0xFF242220),
+    hairline: Color(0xFF34322F),
+    border: Color(0xFF7A7671),
   );
 
   static TaragColors of(BuildContext context) {

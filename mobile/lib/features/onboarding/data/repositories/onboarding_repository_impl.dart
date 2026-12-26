@@ -15,8 +15,16 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   Future<OnboardingDraft> load() async {
     try {
       final row = await _local.read();
-      if (row == null) return OnboardingDraft.initial().normalized();
-      return OnboardingDraftModel.fromRow(row).normalized();
+      if (row != null) return OnboardingDraftModel.fromRow(row).normalized();
+      if (await _local.hasCompleted()) {
+        return const OnboardingDraft(
+          currentStep: 4,
+          categories: [],
+          difficulties: [],
+          completedLocally: true,
+        );
+      }
+      return OnboardingDraft.initial().normalized();
     } catch (error, stackTrace) {
       debugPrint('OnboardingRepositoryImpl.load: $error\n$stackTrace');
       throw const Failure(
@@ -27,16 +35,46 @@ class OnboardingRepositoryImpl implements OnboardingRepository {
   }
 
   @override
+  Future<bool> hasDraft() async {
+    try {
+      return await _local.read() != null;
+    } catch (error, stackTrace) {
+      debugPrint('OnboardingRepositoryImpl.hasDraft: $error\n$stackTrace');
+      throw const Failure(
+        code: 'server_error',
+        message: 'Could not load onboarding draft',
+      );
+    }
+  }
+
+  @override
   Future<void> save(OnboardingDraft draft) async {
     try {
-      await _local.upsert(
-        OnboardingDraftModel.toCompanion(draft.normalized()),
-      );
+      final normalized = draft.normalized();
+      await _local.upsert(OnboardingDraftModel.toCompanion(normalized));
+      if (normalized.completedLocally) await _local.markCompleted();
     } catch (error, stackTrace) {
       debugPrint('OnboardingRepositoryImpl.save: $error\n$stackTrace');
       throw const Failure(
         code: 'server_error',
         message: 'Could not save onboarding draft',
+      );
+    }
+  }
+
+  @override
+  Future<void> clear() async {
+    try {
+      final row = await _local.read();
+      if (row != null && row.completedLocally != 0) {
+        await _local.markCompleted();
+      }
+      await _local.clear();
+    } catch (error, stackTrace) {
+      debugPrint('OnboardingRepositoryImpl.clear: $error\n$stackTrace');
+      throw const Failure(
+        code: 'server_error',
+        message: 'Could not clear onboarding draft',
       );
     }
   }

@@ -1,44 +1,91 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
-import 'package:tarag/core/storage/secure_token_store.dart';
+import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:tarag/features/auth/presentation/pages/auth_gate_page.dart';
+import 'package:tarag/features/auth/presentation/pages/consent_page.dart';
+import 'package:tarag/features/auth/presentation/pages/placeholder_home_page.dart';
+import 'package:tarag/features/auth/presentation/pages/privacy_notice_page.dart';
+import 'package:tarag/features/auth/presentation/pages/register_page.dart';
+import 'package:tarag/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart';
 import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
 import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:tarag/features/onboarding/presentation/pages/onboarding_page.dart';
-import 'package:tarag/features/onboarding/presentation/pages/placeholder_auth_page.dart';
 
 class AppRouter {
   static const home = '/';
   static const auth = '/auth';
-
-  static Future<bool> isAuthenticated() async {
-    if (!getIt.isRegistered<SecureTokenStore>()) return false;
-    try {
-      final token = await getIt<SecureTokenStore>().read();
-      return token != null && token.isNotEmpty;
-    } catch (_) {
-      return false;
-    }
-  }
+  static const register = '/auth/register';
+  static const consent = '/auth/consent';
+  static const signIn = '/auth/sign-in';
+  static const privacy = '/auth/privacy';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case auth:
-        // Fade so the climb reads as one scene across both pages.
-        return PageRouteBuilder<void>(
+        return MaterialPageRoute<void>(
           settings: settings,
-          pageBuilder: (_, _, _) => const PlaceholderAuthPage(),
-          transitionsBuilder: (_, animation, _, child) =>
-              FadeTransition(opacity: animation, child: child),
+          builder: (_) => const AuthGatePage(),
+        );
+      case register:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const RegisterPage(),
+        );
+      case consent:
+        final draft = settings.arguments;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ConsentPage(
+            draft: draft is RegisterDraft
+                ? draft
+                : const RegisterDraft(
+                    displayName: '',
+                    email: '',
+                    password: '',
+                  ),
+          ),
+        );
+      case signIn:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const SignInPage(),
+        );
+      case privacy:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const PrivacyNoticePage(),
         );
       case home:
       default:
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => const _OnboardingLaunch(),
+          builder: (_) => const _LaunchGate(),
         );
     }
+  }
+}
+
+class _LaunchGate extends StatelessWidget {
+  const _LaunchGate();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<AuthBloc, AuthState>(
+      builder: (context, state) {
+        switch (state.status) {
+          case AuthStatus.unknown:
+          case AuthStatus.submitting:
+            return const Scaffold(body: SizedBox.shrink());
+          case AuthStatus.authenticated:
+            return const PlaceholderHomePage();
+          case AuthStatus.unauthenticated:
+          case AuthStatus.failure:
+            return const _OnboardingLaunch();
+        }
+      },
+    );
   }
 }
 
@@ -70,7 +117,7 @@ class _OnboardingLaunchState extends State<_OnboardingLaunch> {
         }
         final draft = snapshot.data;
         if (draft != null && draft.completedLocally) {
-          return const PlaceholderAuthPage();
+          return const AuthGatePage();
         }
         return BlocProvider(
           create: (_) {

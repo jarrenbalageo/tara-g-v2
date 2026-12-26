@@ -44,16 +44,23 @@ return Application::configure(basePath: dirname(__DIR__))
 
             $status = 500;
             $message = 'Server error';
+            $errors = null;
 
             if ($e instanceof AuthenticationException) {
                 $status = 401;
-                $message = 'Unauthenticated';
+                $authMessage = $e->getMessage();
+                $message = ($authMessage === '' || $authMessage === 'Unauthenticated.' || $authMessage === 'Unauthenticated')
+                    ? 'Unauthenticated'
+                    : $authMessage;
             } elseif ($e instanceof AuthorizationException) {
                 $status = $e->status() ?? 403;
                 $message = 'Forbidden';
             } elseif ($e instanceof ValidationException) {
                 $status = 422;
-                $message = 'Validation failed';
+                $errors = $e->errors();
+                $message = collect($errors)->flatten()->contains('Could not create the account.')
+                    ? 'Could not create the account.'
+                    : 'Validation failed';
             } elseif ($e instanceof HttpExceptionInterface) {
                 $status = $e->getStatusCode();
                 $message = $e->getMessage() !== '' ? $e->getMessage() : 'Request failed';
@@ -75,7 +82,7 @@ return Application::configure(basePath: dirname(__DIR__))
                     : (string) Str::uuid();
             }
 
-            $response = ApiError::json($code, $message, $status, $requestId);
+            $response = ApiError::json($code, $message, $status, $requestId, $errors);
             $response->headers->set('X-Request-Id', $requestId);
 
             return $response;

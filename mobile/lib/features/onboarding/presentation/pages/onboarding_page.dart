@@ -102,7 +102,7 @@ class OnboardingPage extends StatelessWidget {
 
   Widget _topBar(BuildContext context, int step, AppLocalizations l10n) {
     final cubit = context.read<OnboardingCubit>();
-    final color = TaragColors.of(context).text;
+    final color = TaragColors.of(context).ink;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
@@ -150,14 +150,12 @@ class OnboardingPage extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: colors.onGround,
             foregroundColor: colors.ground,
-            minimumSize: const Size.fromHeight(56),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-            ),
+            minimumSize: const Size.fromHeight(48),
+            shape: const StadiumBorder(),
           ),
           child: Text(
             l10n.continueLabel,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500),
           ),
         ),
       ),
@@ -227,11 +225,10 @@ class OnboardingPage extends StatelessWidget {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontSize: 32,
-                  height: 1.25,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -.5,
-                  color: TaragColors.of(context).text,
+                  fontSize: 28,
+                  height: 34 / 28,
+                  fontWeight: FontWeight.w500,
+                  color: TaragColors.of(context).ink,
                 ),
               ),
             ),

@@ -20,21 +20,21 @@ class ClimbChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
-    final foreground = selected ? colors.onPrimary : colors.text;
+    final foreground = selected ? colors.onPill : colors.ink;
     return AnimatedScale(
       scale: selected ? 1.04 : 1,
       duration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
           : const Duration(milliseconds: 200),
-      curve: const Cubic(0.34, 1.56, 0.64, 1),
+      curve: const Cubic(0.2, 0, 0, 1),
       child: FilterChip(
         selected: selected,
         onSelected: (_) => onTap(),
         showCheckmark: false,
         color: WidgetStatePropertyAll(
-          selected ? colors.primary : colors.surface,
+          selected ? colors.pill : colors.sunken,
         ),
-        side: BorderSide(color: selected ? colors.primary : colors.border),
+        side: BorderSide(color: selected ? colors.pill : colors.hairline),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         label: Row(
@@ -54,7 +54,7 @@ class ClimbChip extends StatelessWidget {
                 overflow: TextOverflow.visible,
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: FontWeight.w500,
                   color: foreground,
                 ),
               ),

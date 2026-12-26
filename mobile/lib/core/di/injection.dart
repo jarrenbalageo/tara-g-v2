@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:get_it/get_it.dart';
+import 'package:http/http.dart' as http;
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/network/api_client.dart';
 import 'package:tarag/core/network/connectivity_monitor.dart';
@@ -10,6 +11,15 @@ import 'package:tarag/core/offline/outbox_store.dart';
 import 'package:tarag/core/offline/sync_coordinator.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/core/storage/secure_token_store.dart';
+import 'package:tarag/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:tarag/features/auth/data/repositories/auth_repository_impl.dart';
+import 'package:tarag/features/auth/domain/repositories/auth_repository.dart';
+import 'package:tarag/features/auth/domain/usecases/register_account.dart';
+import 'package:tarag/features/auth/domain/usecases/restore_session.dart';
+import 'package:tarag/features/auth/domain/usecases/sign_in.dart';
+import 'package:tarag/features/auth/domain/usecases/sign_out.dart';
+import 'package:tarag/features/auth/domain/usecases/sync_onboarding_draft.dart';
+import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:tarag/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:tarag/features/onboarding/domain/repositories/onboarding_repository.dart';
@@ -29,6 +39,8 @@ String localApiBaseUrl() {
 Future<void> configureDependencies({
   AppDatabase? database,
   String? baseUrl,
+  http.Client? httpClient,
+  SecureTokenStore? tokenStore,
 }) async {
   if (getIt.isRegistered<AppDatabase>() ||
       getIt.isRegistered<ApiClient>() ||
@@ -39,10 +51,13 @@ Future<void> configureDependencies({
   getIt.registerLazySingleton<AppDatabase>(
     () => database ?? AppDatabase.open(),
   );
-  getIt.registerLazySingleton<SecureTokenStore>(SecureTokenStore.new);
+  getIt.registerLazySingleton<SecureTokenStore>(
+    () => tokenStore ?? SecureTokenStore(),
+  );
   getIt.registerLazySingleton<ApiClient>(
     () => ApiClient(
       baseUrl: baseUrl ?? localApiBaseUrl(),
+      httpClient: httpClient,
       readToken: getIt<SecureTokenStore>().read,
     ),
   );
@@ -85,6 +100,38 @@ Future<void> configureDependencies({
     () => OnboardingCubit(
       loadDraft: getIt<LoadOnboardingDraft>(),
       saveDraft: getIt<SaveOnboardingDraft>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => AuthRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(
+      remote: getIt<AuthRemoteDataSource>(),
+      tokens: getIt<SecureTokenStore>(),
+      onboarding: getIt<OnboardingRepository>(),
+    ),
+  );
+  getIt.registerLazySingleton(() => RestoreSession(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(
+    () => RegisterAccount(
+      getIt<AuthRepository>(),
+      getIt<LoadOnboardingDraft>(),
+    ),
+  );
+  getIt.registerLazySingleton(() => SignIn(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(() => SignOut(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(
+    () => SyncOnboardingDraft(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => AuthBloc(
+      restoreSession: getIt<RestoreSession>(),
+      registerAccount: getIt<RegisterAccount>(),
+      signIn: getIt<SignIn>(),
+      signOut: getIt<SignOut>(),
+      syncOnboarding: getIt<SyncOnboardingDraft>(),
+      onboarding: getIt<OnboardingRepository>(),
     ),
   );
 }

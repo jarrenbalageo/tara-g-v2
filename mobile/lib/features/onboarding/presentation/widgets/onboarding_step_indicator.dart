@@ -47,18 +47,18 @@ class _MarkerPainter extends CustomPainter {
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round;
     canvas
-      ..drawLine(Offset(left, y), Offset(right, y), line..color = colors.border)
+      ..drawLine(Offset(left, y), Offset(right, y), line..color = colors.hairline)
       ..drawPath(
         Path()
           ..moveTo(right - 9, y + 1.5)
           ..lineTo(right, y - 13)
           ..lineTo(right + 9, y + 1.5)
           ..close(),
-        Paint()..color = progress >= 1 ? colors.primary : colors.border,
+        Paint()..color = progress >= 1 ? colors.ink : colors.border,
       )
-      ..drawLine(Offset(left, y), Offset(x, y), line..color = colors.primary);
+      ..drawLine(Offset(left, y), Offset(x, y), line..color = colors.ink);
     if (progress < 1) {
-      canvas.drawCircle(Offset(x, y), 6, Paint()..color = colors.primary);
+      canvas.drawCircle(Offset(x, y), 5, Paint()..color = colors.accent);
     }
   }
 

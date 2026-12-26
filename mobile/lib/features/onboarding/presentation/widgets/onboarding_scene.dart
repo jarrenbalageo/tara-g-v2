@@ -98,90 +98,55 @@ class _MountainPainter extends CustomPainter {
     Offset(.8, .01),
     Offset(1, .05),
   ];
-  static const _alpenglow = [
-    Offset(.66, -.06),
-    Offset(.9, .07),
-    Offset(.76, .05),
-    Offset(.71, .01),
-    Offset(.68, .02),
-  ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final climbed = altitude / 3;
     _paintSky(canvas, size);
-    _paintSun(canvas, size);
+    _paintContours(canvas, size);
 
-    final farColor = _rock(.16, .3);
     _paintRidge(canvas, size, _back, _height(const [.34, .43, .56, .54]), .015,
-        _rock(.08, 0));
+        _rock(.28, .18));
     final farBase = _height(const [.44, .54, .67, .67]);
-    _paintRidge(canvas, size, _far, farBase, .03, farColor);
-    canvas.drawPath(
-      Path()
-        ..addPolygon(
-          [for (final p in _alpenglow) _place(p, size, farBase, .03)],
-          true,
-        ),
-      Paint()
-        ..color = Color.lerp(
-          farColor,
-          colors.isDark ? colors.sunrise : colors.accentSoft,
-          (colors.isDark ? .35 : .6) * climbed,
-        )!,
-    );
+    _paintRidge(canvas, size, _far, farBase, .03, _rock(.48, .38));
     _paintRidge(canvas, size, _mid, _height(const [.58, .7, .79, .84]), .05,
-        _rock(.28, .6));
+        _rock(.72, .62));
+    _paintSummitDot(canvas, size, farBase);
   }
 
   void _paintSky(Canvas canvas, Size size) {
-    final top = [
-      Color.lerp(colors.bg, colors.primarySoft, .5)!,
-      colors.bg,
-      Color.lerp(colors.bg, colors.accentSoft, .6)!,
-      Color.lerp(colors.bg, colors.primarySoft, .5)!,
-    ];
-    final horizon = [
-      colors.bg,
-      colors.accentSoft,
-      Color.lerp(colors.accentSoft, colors.sunrise, .3)!,
-      Color.lerp(colors.accentSoft, colors.sunrise, .2)!,
-    ];
-    final sky = Offset.zero & Size(size.width, size.height * .75);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            _along(top, (a, b, t) => Color.lerp(a, b, t)!),
-            _along(horizon, (a, b, t) => Color.lerp(a, b, t)!),
-          ],
-        ).createShader(sky),
-    );
+    canvas.drawRect(Offset.zero & size, Paint()..color = colors.bg);
   }
 
-  void _paintSun(Canvas canvas, Size size) {
-    if (altitude <= 0) return;
-    final y = _height(const [.8, .64, .57, .36]);
-    final center = Offset(size.width * .7, size.height * y);
-    final glow = Rect.fromCircle(center: center, radius: size.width * .6);
-    final strength = .35 * (altitude / 2).clamp(0, 1);
-    canvas.drawOval(
-      glow,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            colors.sunrise.withValues(alpha: strength),
-            colors.sunrise.withValues(alpha: 0),
-          ],
-        ).createShader(glow),
-    );
+  void _paintContours(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = colors.contour
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1;
+    for (var i = 0; i < 5; i++) {
+      final y = size.height * (.12 + i * .08);
+      final path = Path()..moveTo(0, y);
+      path.cubicTo(
+        size.width * .25,
+        y - 10,
+        size.width * .55,
+        y + 12,
+        size.width,
+        y - 4,
+      );
+      canvas.drawPath(path, paint);
+    }
+  }
+
+  void _paintSummitDot(Canvas canvas, Size size, double farBase) {
+    if (altitude < 1.5) return;
+    final peak = _place(const Offset(.66, -.06), size, farBase, .03);
     canvas.drawCircle(
-      center,
-      size.width * .13,
-      Paint()..color = colors.sunrise,
+      peak,
+      5,
+      Paint()
+        ..color = colors.accent.withValues(
+          alpha: ((altitude - 1.5) / 1.5).clamp(0, 1),
+        ),
     );
   }
 
@@ -211,8 +176,8 @@ class _MountainPainter extends CustomPainter {
       );
 
   Color _rock(double light, double dark) => Color.lerp(
-        colors.primarySoft,
-        colors.ground,
+        colors.sunken,
+        colors.isDark ? colors.inkMuted : colors.ink,
         colors.isDark ? dark : light,
       )!;
 
@@ -303,8 +268,8 @@ class _MistState extends State<_Mist> with SingleTickerProviderStateMixin {
           size: Size.infinite,
           painter: _MistPainter(
             colors.isDark
-                ? Color.lerp(colors.primarySoft, colors.text, .12)!
-                : colors.bg,
+                ? Color.lerp(colors.sunken, colors.ink, .12)!
+                : colors.surface,
           ),
         ),
       ),

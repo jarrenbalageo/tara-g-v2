@@ -81,6 +81,61 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signIn => 'Sign in';
 
   @override
+  String get displayName => 'Display name';
+
+  @override
+  String get email => 'Email';
+
+  @override
+  String get password => 'Password';
+
+  @override
+  String get passwordConfirmation => 'Confirm password';
+
+  @override
+  String get passwordsDoNotMatch => 'Passwords do not match.';
+
+  @override
+  String get agreeConsent => 'Agree';
+
+  @override
+  String get declineConsent => 'Not now';
+
+  @override
+  String get privacyNotice => 'Privacy notice';
+
+  @override
+  String get consentTitle => 'Location and summit evidence';
+
+  @override
+  String get consentBody =>
+      'taraG uses your location and summit evidence to verify climbs. Raw GPS evidence is kept 12 months, then reduced to the verified result.';
+
+  @override
+  String get acceptTerms => 'I accept the terms';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get invalidCredentials => 'Email or password is incorrect.';
+
+  @override
+  String get couldNotCreateAccount => 'Could not create the account.';
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Try again later.';
+
+  @override
+  String get offline => 'No network connection.';
+
+  @override
+  String get requestTimedOut => 'Request timed out.';
+
+  @override
+  String get retrySync => 'Retry';
+
+  @override
   String get ncr => 'NCR';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
@@ -25,6 +26,7 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester) async {
     _disableAnimations(tester);
+    FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies(database: AppDatabase.memory());
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
@@ -36,8 +38,8 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
-    expect(find.text('Register'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -70,8 +72,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Register'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
   });
 
   testWidgets('Back returns to Discover from categories', (tester) async {
@@ -95,6 +97,7 @@ void main() {
 
   testWidgets('relaunch restores unfinished step 3', (tester) async {
     _disableAnimations(tester);
+    FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -113,6 +116,7 @@ void main() {
 
   testWidgets('restore does not flash step 1 over a saved step 3', (tester) async {
     _disableAnimations(tester);
+    FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -134,6 +138,7 @@ void main() {
   testWidgets('restore read failure keeps unfinished step 3 on screen',
       (tester) async {
     _disableAnimations(tester);
+    FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -154,7 +159,7 @@ void main() {
     expect(find.text('Discover'), findsNothing);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Register'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
     final saved = await getIt<OnboardingRepository>().load();
     expect(saved.currentStep, 4);
     expect(saved.completedLocally, isTrue);
@@ -163,6 +168,7 @@ void main() {
   testWidgets('launch load failure then restore of completed draft opens auth',
       (tester) async {
     _disableAnimations(tester);
+    FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -178,8 +184,8 @@ void main() {
     );
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
-    expect(find.text('Register'), findsOneWidget);
-    expect(find.text('Sign in'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
 
@@ -221,10 +227,11 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(tester.takeException(), isNull);
-    expect(find.text('Register'), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
   });
 
   testWidgets('with motion on, Continue works mid-animation', (tester) async {
+    FlutterSecureStorage.setMockInitialValues({});
     await configureDependencies(database: AppDatabase.memory());
     await tester.pumpWidget(const TaragApp());
     // Mist loops forever, so pump fixed frames instead of settling.
