@@ -12,6 +12,9 @@ void main() {
   });
 
   testWidgets('launch shows Discover when draft unfinished', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await configureDependencies(database: AppDatabase.memory());
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();

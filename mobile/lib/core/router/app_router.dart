@@ -25,9 +25,12 @@ class AppRouter {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case auth:
-        return MaterialPageRoute<void>(
+        // Fade so the climb reads as one scene across both pages.
+        return PageRouteBuilder<void>(
           settings: settings,
-          builder: (_) => const PlaceholderAuthPage(),
+          pageBuilder: (_, _, _) => const PlaceholderAuthPage(),
+          transitionsBuilder: (_, animation, _, child) =>
+              FadeTransition(opacity: animation, child: child),
         );
       case home:
       default:

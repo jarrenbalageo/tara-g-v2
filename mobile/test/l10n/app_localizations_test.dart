@@ -12,10 +12,12 @@ void main() {
   });
 
   testWidgets('onboarding launch uses localized Discover', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await configureDependencies(database: AppDatabase.memory());
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
-    expect(find.text('taraG'), findsOneWidget);
     expect(find.text('Discover'), findsOneWidget);
   });
 }

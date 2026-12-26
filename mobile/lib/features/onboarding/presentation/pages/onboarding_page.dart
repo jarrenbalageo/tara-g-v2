@@ -1,7 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/router/app_router.dart';
+import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:tarag/features/onboarding/presentation/widgets/climb_chip.dart';
+import 'package:tarag/features/onboarding/presentation/widgets/climb_waypoints.dart';
+import 'package:tarag/features/onboarding/presentation/widgets/onboarding_scene.dart';
+import 'package:tarag/features/onboarding/presentation/widgets/onboarding_step_indicator.dart';
+import 'package:tarag/features/onboarding/presentation/widgets/reveal.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
 class OnboardingPage extends StatelessWidget {
@@ -37,9 +43,10 @@ class OnboardingPage extends StatelessWidget {
     'BARMM',
   ];
 
+  static const _groundHeight = 112.0;
+
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
     return BlocListener<OnboardingCubit, OnboardingState>(
       listenWhen: (previous, current) =>
           current.handedOff && !previous.handedOff,
@@ -47,34 +54,112 @@ class OnboardingPage extends StatelessWidget {
         Navigator.of(context).pushReplacementNamed(AppRouter.auth);
       },
       child: BlocBuilder<OnboardingCubit, OnboardingState>(
-        builder: (context, state) {
-          if (state.loading) {
-            return const Scaffold(body: SizedBox.shrink());
-          }
-          final cubit = context.read<OnboardingCubit>();
-          return Scaffold(
-            appBar: AppBar(
-              title: Text(l10n.appTitle),
-              actions: [
-                TextButton(
-                  onPressed: cubit.skip,
-                  child: Text(l10n.skip),
+        builder: (context, state) => Scaffold(
+          body: state.loading ? null : _climb(context, state),
+        ),
+      ),
+    );
+  }
+
+  Widget _climb(BuildContext context, OnboardingState state) {
+    final l10n = AppLocalizations.of(context);
+    final step = state.draft.currentStep;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        OnboardingScene(
+          step: step,
+          groundHeight: _groundHeight + MediaQuery.paddingOf(context).bottom,
+        ),
+        SafeArea(
+          child: Column(
+            children: [
+              _topBar(context, step, l10n),
+              if (state.failure != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Text(state.failure!.message),
                 ),
-              ],
-            ),
-            body: Column(
-              children: [
-                if (state.failure != null)
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(state.failure!.message),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: Duration(
+                    milliseconds:
+                        MediaQuery.disableAnimationsOf(context) ? 120 : 320,
                   ),
-                Expanded(child: _stepBody(context, state, l10n)),
-                _navBar(cubit, state, l10n),
-              ],
+                  child: SizedBox.expand(
+                    key: ValueKey<int>(step),
+                    child: _stepBody(context, state, l10n),
+                  ),
+                ),
+              ),
+              _continueButton(context, l10n),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _topBar(BuildContext context, int step, AppLocalizations l10n) {
+    final cubit = context.read<OnboardingCubit>();
+    final color = TaragColors.of(context).text;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: step > 1
+                  ? IconButton(
+                      onPressed: cubit.back,
+                      tooltip: l10n.back,
+                      color: color,
+                      icon: const Icon(Icons.arrow_back_rounded),
+                    )
+                  : const SizedBox(height: 48),
             ),
-          );
-        },
+          ),
+          OnboardingStepIndicator(step: step),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: cubit.skip,
+                style: TextButton.styleFrom(
+                  foregroundColor: color,
+                  minimumSize: const Size(48, 48),
+                ),
+                child: Text(l10n.skip),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _continueButton(BuildContext context, AppLocalizations l10n) {
+    final colors = TaragColors.of(context);
+    return SizedBox(
+      height: _groundHeight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 40, 16, 16),
+        child: FilledButton(
+          onPressed: context.read<OnboardingCubit>().next,
+          style: FilledButton.styleFrom(
+            backgroundColor: colors.onGround,
+            foregroundColor: colors.ground,
+            minimumSize: const Size.fromHeight(56),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          child: Text(
+            l10n.continueLabel,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+        ),
       ),
     );
   }
@@ -85,89 +170,83 @@ class OnboardingPage extends StatelessWidget {
     AppLocalizations l10n,
   ) {
     final cubit = context.read<OnboardingCubit>();
-    switch (state.draft.currentStep) {
-      case 2:
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final category in _categories)
-                  FilterChip(
-                    label: Text(_categoryLabel(l10n, category)),
-                    selected: state.draft.categories.contains(category),
-                    onSelected: (_) => cubit.toggleCategory(category),
-                  ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final difficulty in _difficulties)
-                  FilterChip(
-                    label: Text(_difficultyLabel(l10n, difficulty)),
-                    selected: state.draft.difficulties.contains(difficulty),
-                    onSelected: (_) => cubit.toggleDifficulty(difficulty),
-                  ),
-              ],
-            ),
-          ],
-        );
-      case 3:
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final region in _regions)
-                ListTile(
-                  title: Text(_regionLabel(l10n, region)),
-                  selected: state.draft.homeRegion == region,
-                  onTap: () => cubit.setHomeRegion(region),
-                ),
-              TextButton(
-                onPressed: cubit.skipRegion,
-                child: Text(l10n.skipRegion),
+    final draft = state.draft;
+    return switch (draft.currentStep) {
+      2 => _question(context, l10n.climbQuestion, [
+          [
+            for (final category in _categories)
+              ClimbChip(
+                label: _categoryLabel(l10n, category),
+                selected: draft.categories.contains(category),
+                onTap: () => cubit.toggleCategory(category),
               ),
-            ],
-          ),
-        );
-      default:
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Text(l10n.discover),
-            Text(l10n.organize),
-            Text(l10n.conquer),
-            Text(l10n.compare),
           ],
-        );
-    }
+          [
+            for (final (i, difficulty) in _difficulties.indexed)
+              ClimbChip(
+                label: _difficultyLabel(l10n, difficulty),
+                peaks: i + 1,
+                selected: draft.difficulties.contains(difficulty),
+                onTap: () => cubit.toggleDifficulty(difficulty),
+              ),
+          ],
+        ]),
+      3 => _question(context, l10n.homeQuestion, [
+          [
+            for (final region in _regions)
+              ClimbChip(
+                label: _regionLabel(l10n, region),
+                selected: draft.homeRegion == region,
+                onTap: () => cubit.setHomeRegion(
+                  draft.homeRegion == region ? null : region,
+                ),
+              ),
+          ],
+        ]),
+      _ => ClimbWaypoints(
+          labels: [l10n.discover, l10n.organize, l10n.conquer, l10n.compare],
+        ),
+    };
   }
 
-  Widget _navBar(
-    OnboardingCubit cubit,
-    OnboardingState state,
-    AppLocalizations l10n,
+  Widget _question(
+    BuildContext context,
+    String title,
+    List<List<Widget>> groups,
   ) {
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(
+    var index = 0;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (state.draft.currentStep > 1)
-            TextButton(
-              onPressed: cubit.back,
-              child: Text(l10n.back),
+          Reveal(
+            index: index++,
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 32,
+                  height: 1.25,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -.5,
+                  color: TaragColors.of(context).text,
+                ),
+              ),
             ),
-          const Spacer(),
-          FilledButton(
-            onPressed: cubit.next,
-            child: Text(l10n.continueLabel),
           ),
+          for (final chips in groups)
+            Padding(
+              padding: const EdgeInsets.only(top: 24),
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final chip in chips) Reveal(index: index++, child: chip),
+                ],
+              ),
+            ),
         ],
       ),
     );

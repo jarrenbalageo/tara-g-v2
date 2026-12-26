@@ -37,34 +37,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get compare => 'Compare';
 
   @override
-  String get peak => 'peak';
+  String get peak => 'Peak';
 
   @override
-  String get trail => 'trail';
+  String get trail => 'Trail';
 
   @override
-  String get camp => 'camp';
+  String get camp => 'Camp';
 
   @override
-  String get viewpoint => 'viewpoint';
+  String get viewpoint => 'Viewpoint';
 
   @override
-  String get waterfall => 'waterfall';
+  String get waterfall => 'Waterfall';
 
   @override
-  String get landmark => 'landmark';
+  String get landmark => 'Landmark';
 
   @override
-  String get minor => 'minor';
+  String get minor => 'Minor';
 
   @override
-  String get major => 'major';
+  String get major => 'Major';
 
   @override
-  String get technical => 'technical';
+  String get technical => 'Technical';
 
   @override
-  String get skipRegion => 'Skip region';
+  String get climbQuestion => 'What do you climb?';
+
+  @override
+  String get homeQuestion => 'Where\'s home?';
+
+  @override
+  String stepOf(int step, int total) {
+    return 'Step $step of $total';
+  }
 
   @override
   String get register => 'Register';

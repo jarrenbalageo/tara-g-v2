@@ -148,62 +148,74 @@ abstract class AppLocalizations {
   /// No description provided for @peak.
   ///
   /// In en, this message translates to:
-  /// **'peak'**
+  /// **'Peak'**
   String get peak;
 
   /// No description provided for @trail.
   ///
   /// In en, this message translates to:
-  /// **'trail'**
+  /// **'Trail'**
   String get trail;
 
   /// No description provided for @camp.
   ///
   /// In en, this message translates to:
-  /// **'camp'**
+  /// **'Camp'**
   String get camp;
 
   /// No description provided for @viewpoint.
   ///
   /// In en, this message translates to:
-  /// **'viewpoint'**
+  /// **'Viewpoint'**
   String get viewpoint;
 
   /// No description provided for @waterfall.
   ///
   /// In en, this message translates to:
-  /// **'waterfall'**
+  /// **'Waterfall'**
   String get waterfall;
 
   /// No description provided for @landmark.
   ///
   /// In en, this message translates to:
-  /// **'landmark'**
+  /// **'Landmark'**
   String get landmark;
 
   /// No description provided for @minor.
   ///
   /// In en, this message translates to:
-  /// **'minor'**
+  /// **'Minor'**
   String get minor;
 
   /// No description provided for @major.
   ///
   /// In en, this message translates to:
-  /// **'major'**
+  /// **'Major'**
   String get major;
 
   /// No description provided for @technical.
   ///
   /// In en, this message translates to:
-  /// **'technical'**
+  /// **'Technical'**
   String get technical;
 
-  /// No description provided for @skipRegion.
+  /// No description provided for @climbQuestion.
   ///
   /// In en, this message translates to:
-  /// **'Skip region'**
-  String get skipRegion;
+  /// **'What do you climb?'**
+  String get climbQuestion;
+
+  /// No description provided for @homeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Where\'s home?'**
+  String get homeQuestion;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of {total}'**
+  String stepOf(int step, int total);
 
   /// No description provided for @register.
   ///

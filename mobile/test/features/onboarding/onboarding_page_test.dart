@@ -9,6 +9,12 @@ import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.
 import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
 import 'package:tarag/main.dart';
 
+void _disableAnimations(WidgetTester tester) {
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+}
+
 void main() {
   tearDown(() async {
     if (getIt.isRegistered<AppDatabase>()) {
@@ -18,6 +24,7 @@ void main() {
   });
 
   Future<void> pumpApp(WidgetTester tester) async {
+    _disableAnimations(tester);
     await configureDependencies(database: AppDatabase.memory());
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
@@ -34,16 +41,16 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('Continue moves to category labels such as peak', (tester) async {
+  testWidgets('Continue moves to category labels such as Peak', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('peak'), findsOneWidget);
-    expect(find.text('trail'), findsOneWidget);
-    expect(find.text('minor'), findsOneWidget);
+    expect(find.text('Peak'), findsOneWidget);
+    expect(find.text('Trail'), findsOneWidget);
+    expect(find.text('Minor'), findsOneWidget);
   });
 
-  testWidgets('step 3 shows home regions and Skip region', (tester) async {
+  testWidgets('step 3 shows home regions', (tester) async {
     await pumpApp(tester);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -52,7 +59,7 @@ void main() {
     expect(find.text('NCR'), findsOneWidget);
     expect(find.text('CAR'), findsOneWidget);
     expect(find.text('BARMM'), findsOneWidget);
-    expect(find.text('Skip region'), findsOneWidget);
+    expect(find.text("Where's home?"), findsOneWidget);
   });
 
   testWidgets('Continue on step 3 opens placeholder auth', (tester) async {
@@ -71,7 +78,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Back'));
+    await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.text('Discover'), findsOneWidget);
   });
@@ -87,6 +94,7 @@ void main() {
   });
 
   testWidgets('relaunch restores unfinished step 3', (tester) async {
+    _disableAnimations(tester);
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -99,11 +107,12 @@ void main() {
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
     expect(find.text('NCR'), findsOneWidget);
-    expect(find.text('Skip region'), findsOneWidget);
+    expect(find.text("Where's home?"), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
 
   testWidgets('restore does not flash step 1 over a saved step 3', (tester) async {
+    _disableAnimations(tester);
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -118,12 +127,13 @@ void main() {
     expect(find.text('Discover'), findsNothing);
     await tester.pumpAndSettle();
     expect(find.text('NCR'), findsOneWidget);
-    expect(find.text('Skip region'), findsOneWidget);
+    expect(find.text("Where's home?"), findsOneWidget);
     expect(find.text('Register'), findsNothing);
   });
 
   testWidgets('restore read failure keeps unfinished step 3 on screen',
       (tester) async {
+    _disableAnimations(tester);
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -140,7 +150,7 @@ void main() {
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
     expect(find.text('NCR'), findsOneWidget);
-    expect(find.text('Skip region'), findsOneWidget);
+    expect(find.text("Where's home?"), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
@@ -152,6 +162,7 @@ void main() {
 
   testWidgets('launch load failure then restore of completed draft opens auth',
       (tester) async {
+    _disableAnimations(tester);
     await configureDependencies(database: AppDatabase.memory());
     await getIt<SaveOnboardingDraft>()(
       const OnboardingDraft(
@@ -169,6 +180,62 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Register'), findsOneWidget);
     expect(find.text('Sign in'), findsOneWidget);
+    expect(find.text('Discover'), findsNothing);
+  });
+
+  testWidgets('step 1 shows labels, skip, and step indicator', (tester) async {
+    await pumpApp(tester);
+    expect(find.text('Discover'), findsOneWidget);
+    expect(find.text('Organize'), findsOneWidget);
+    expect(find.text('Conquer'), findsOneWidget);
+    expect(find.text('Compare'), findsOneWidget);
+    expect(find.text('Skip'), findsOneWidget);
+    expect(find.byKey(const Key('onboarding-step-indicator')), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('tapping the chosen region again clears it', (tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('CAR'));
+    await tester.pumpAndSettle();
+    expect((await getIt<OnboardingRepository>().load()).homeRegion, 'CAR');
+    await tester.tap(find.text('CAR'));
+    await tester.pumpAndSettle();
+    expect((await getIt<OnboardingRepository>().load()).homeRegion, isNull);
+  });
+
+  testWidgets('every step fits a small screen at 200% text', (tester) async {
+    tester.view.physicalSize = const Size(320, 480);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await pumpApp(tester);
+    for (var step = 1; step <= 3; step++) {
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Continue'));
+      await tester.pumpAndSettle();
+    }
+    expect(tester.takeException(), isNull);
+    expect(find.text('Register'), findsOneWidget);
+  });
+
+  testWidgets('with motion on, Continue works mid-animation', (tester) async {
+    await configureDependencies(database: AppDatabase.memory());
+    await tester.pumpWidget(const TaragApp());
+    // Mist loops forever, so pump fixed frames instead of settling.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    await tester.tap(find.text('Continue'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(find.text('Peak'), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
 }
