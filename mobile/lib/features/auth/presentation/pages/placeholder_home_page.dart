@@ -28,7 +28,7 @@ class PlaceholderHomePage extends StatelessWidget {
             backgroundColor: colors.bg,
             body: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -36,16 +36,11 @@ class PlaceholderHomePage extends StatelessWidget {
                     Text(
                       l10n.placeholderHome,
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: colors.text,
-                        fontSize: 20,
-                        height: 1.3,
-                        fontWeight: FontWeight.w500,
-                      ),
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
                     const Spacer(),
                     if (state.syncPending) ...[
-                      FilledButton(
+                      OutlinedButton(
                         onPressed: () => context.read<AuthBloc>().add(
                           const AuthSyncRetryRequested(),
                         ),

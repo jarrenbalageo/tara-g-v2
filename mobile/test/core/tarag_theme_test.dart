@@ -26,4 +26,32 @@ void main() {
     expect(TaragTheme.light().scaffoldBackgroundColor, TaragColors.light.bg);
     expect(TaragTheme.dark().scaffoldBackgroundColor, TaragColors.dark.bg);
   });
+
+  test('statusError tokens match the login design pass', () {
+    expect(TaragColors.light.statusError, const Color(0xFF7E3B36));
+    expect(TaragColors.dark.statusError, const Color(0xFFE0A09A));
+  });
+
+  test('themes expose the editorial type scale and pill buttons', () {
+    final light = TaragTheme.light();
+    expect(light.colorScheme.error, TaragColors.light.statusError);
+    expect(light.textTheme.displayMedium?.fontSize, 40);
+    expect(light.textTheme.displayMedium?.height, 44 / 40);
+    expect(light.textTheme.headlineMedium?.fontSize, 28);
+    expect(light.textTheme.bodyLarge?.fontSize, 16);
+    expect(light.textTheme.labelLarge?.fontSize, 14);
+    final filled = light.filledButtonTheme.style!;
+    expect(filled.backgroundColor?.resolve({}), TaragColors.light.pill);
+    expect(filled.foregroundColor?.resolve({}), TaragColors.light.onPill);
+    expect(
+      filled.backgroundColor?.resolve({WidgetState.disabled}),
+      TaragColors.light.sunken,
+    );
+    expect(filled.minimumSize?.resolve({}), const Size.fromHeight(48));
+    expect(filled.shape?.resolve({}), isA<StadiumBorder>());
+    final outlined = light.outlinedButtonTheme.style!;
+    expect(outlined.foregroundColor?.resolve({}), TaragColors.light.ink);
+    expect(outlined.side?.resolve({})?.color, TaragColors.light.border);
+    expect(light.appBarTheme.scrolledUnderElevation, 0);
+  });
 }
