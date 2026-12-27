@@ -133,6 +133,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get requestTimedOut => 'Request timed out.';
 
   @override
+  String get forgotPassword => 'Forgot password';
+
+  @override
+  String get sendReset => 'Send';
+
+  @override
+  String get resetPassword => 'Reset password';
+
+  @override
+  String get token => 'Token';
+
+  @override
+  String get resetSent => 'If that email can be reset, we sent a token.';
+
+  @override
+  String get couldNotResetPassword => 'Could not reset the password.';
+
+  @override
   String get retrySync => 'Retry';
 
   @override

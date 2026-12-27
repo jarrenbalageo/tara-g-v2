@@ -109,6 +109,17 @@ class _SignInPageState extends State<SignInPage> {
                     onPressed: submitting ? null : _submit,
                     child: Text(l10n.signIn),
                   ),
+                  TextButton(
+                    onPressed: submitting
+                        ? null
+                        : () {
+                            setState(() => _submitted = false);
+                            Navigator.of(context).pushNamed(
+                              AppRouter.forgotPassword,
+                            );
+                          },
+                    child: Text(l10n.forgotPassword),
+                  ),
                 ],
               ),
             ),

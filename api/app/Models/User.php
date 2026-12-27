@@ -2,7 +2,10 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Auth\Passwords\CanResetPassword as CanResetPasswordTrait;
+use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,9 +14,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements CanResetPassword, MustVerifyEmail
 {
-    use HasApiTokens, HasFactory, HasUuids, MustVerifyEmailTrait, Notifiable;
+    use CanResetPasswordTrait, HasApiTokens, HasFactory, HasUuids, MustVerifyEmailTrait, Notifiable;
 
     protected $fillable = [
         'email',
@@ -32,6 +35,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function getAuthPassword(): string
     {
         return (string) $this->password_hash;
+    }
+
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ResetPasswordNotification($token));
+    }
+
+    public function getEmailForPasswordReset(): string
+    {
+        return strtolower((string) $this->email);
     }
 
     protected function casts(): array

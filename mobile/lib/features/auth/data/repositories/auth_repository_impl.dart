@@ -120,6 +120,46 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    try {
+      await remote.forgotPassword({'email': email});
+    } on Failure {
+      rethrow;
+    } catch (error, stackTrace) {
+      debugPrint('AuthRepositoryImpl.requestPasswordReset: $error\n$stackTrace');
+      throw const Failure(
+        code: 'server_error',
+        message: 'Could not request password reset',
+      );
+    }
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    try {
+      await remote.resetPassword({
+        'email': email,
+        'token': token,
+        'password': password,
+        'password_confirmation': passwordConfirmation,
+      });
+    } on Failure {
+      rethrow;
+    } catch (error, stackTrace) {
+      debugPrint('AuthRepositoryImpl.resetPassword: $error\n$stackTrace');
+      throw const Failure(
+        code: 'server_error',
+        message: 'Could not reset the password.',
+      );
+    }
+  }
+
   Future<AuthSession> _authenticate(
     Future<Map<String, dynamic>> Function() send,
   ) async {

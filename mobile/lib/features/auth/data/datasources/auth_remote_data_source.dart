@@ -26,6 +26,14 @@ class AuthRemoteDataSource {
     return _call(() => _api.put('/api/v1/me/onboarding', body: body));
   }
 
+  Future<Map<String, dynamic>> forgotPassword(Map<String, dynamic> body) {
+    return _call(() => _api.post('/api/v1/auth/forgot-password', body: body));
+  }
+
+  Future<Map<String, dynamic>> resetPassword(Map<String, dynamic> body) {
+    return _call(() => _api.post('/api/v1/auth/reset-password', body: body));
+  }
+
   Future<Map<String, dynamic>> _call(
     Future<Map<String, dynamic>> Function() send,
   ) async {

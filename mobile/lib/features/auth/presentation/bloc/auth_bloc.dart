@@ -2,6 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/features/auth/domain/entities/auth_session.dart';
 import 'package:tarag/features/auth/domain/usecases/register_account.dart';
+import 'package:tarag/features/auth/domain/usecases/request_password_reset.dart';
+import 'package:tarag/features/auth/domain/usecases/reset_password.dart';
 import 'package:tarag/features/auth/domain/usecases/restore_session.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_in.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_out.dart';
@@ -20,6 +22,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     required this._signIn,
     required this._signOut,
     required this._syncOnboarding,
+    required this._requestPasswordReset,
+    required this._resetPassword,
     required this._onboarding,
   }) : super(const AuthState(status: AuthStatus.unknown)) {
     on<AuthRestoreRequested>(_onRestore);
@@ -27,6 +31,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<AuthSignInSubmitted>(_onSignIn);
     on<AuthSignOutRequested>(_onSignOut);
     on<AuthSyncRetryRequested>(_onSyncRetry);
+    on<AuthForgotPasswordSubmitted>(_onForgotPassword);
+    on<AuthResetPasswordSubmitted>(_onResetPassword);
   }
 
   final RestoreSession _restoreSession;
@@ -34,6 +40,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final SignIn _signIn;
   final SignOut _signOut;
   final SyncOnboardingDraft _syncOnboarding;
+  final RequestPasswordReset _requestPasswordReset;
+  final ResetPassword _resetPassword;
   final OnboardingRepository _onboarding;
 
   Future<void> _onRestore(
@@ -165,6 +173,73 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     await _emitAuthenticatedAfterSync(session, emit);
   }
 
+  Future<void> _onForgotPassword(
+    AuthForgotPasswordSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthState(status: AuthStatus.submitting));
+    try {
+      await _requestPasswordReset(event.email);
+      if (isClosed) return;
+      emit(const AuthState(status: AuthStatus.unauthenticated));
+    } on Failure catch (failure) {
+      if (isClosed) return;
+      emit(
+        AuthState(
+          status: AuthStatus.failure,
+          failure: _mapAuthFailure(failure),
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        const AuthState(
+          status: AuthStatus.failure,
+          failure: Failure(
+            code: 'server_error',
+            message: 'Could not request password reset',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onResetPassword(
+    AuthResetPasswordSubmitted event,
+    Emitter<AuthState> emit,
+  ) async {
+    emit(const AuthState(status: AuthStatus.submitting));
+    try {
+      await _resetPassword(
+        email: event.email,
+        token: event.token,
+        password: event.password,
+        passwordConfirmation: event.password,
+      );
+      if (isClosed) return;
+      emit(const AuthState(status: AuthStatus.unauthenticated));
+    } on Failure catch (failure) {
+      if (isClosed) return;
+      emit(
+        AuthState(
+          status: AuthStatus.failure,
+          failure: _mapResetFailure(failure),
+        ),
+      );
+    } catch (_) {
+      if (isClosed) return;
+      emit(
+        const AuthState(
+          status: AuthStatus.failure,
+          failure: Failure(
+            code: 'server_error',
+            message: 'Could not reset the password.',
+          ),
+        ),
+      );
+    }
+  }
+
   Future<void> _emitAuthenticatedIfDraft(
     AuthSession session,
     Emitter<AuthState> emit,
@@ -227,5 +302,23 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       );
     }
     return failure;
+  }
+
+  Failure _mapResetFailure(Failure failure) {
+    final mapped = _mapAuthFailure(failure);
+    if (mapped.code != 'validation') return mapped;
+    const generic = 'Could not reset the password.';
+    final inFields = mapped.fields.values.any(
+      (messages) => messages.contains(generic),
+    );
+    if (mapped.message == generic || inFields) {
+      return Failure(
+        code: mapped.code,
+        message: generic,
+        requestId: mapped.requestId,
+        fields: mapped.fields,
+      );
+    }
+    return mapped;
   }
 }

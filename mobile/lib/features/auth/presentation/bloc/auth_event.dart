@@ -30,3 +30,19 @@ class AuthSignOutRequested extends AuthEvent {
 class AuthSyncRetryRequested extends AuthEvent {
   const AuthSyncRetryRequested();
 }
+
+class AuthForgotPasswordSubmitted extends AuthEvent {
+  const AuthForgotPasswordSubmitted({required this.email});
+  final String email;
+}
+
+class AuthResetPasswordSubmitted extends AuthEvent {
+  const AuthResetPasswordSubmitted({
+    required this.email,
+    required this.token,
+    required this.password,
+  });
+  final String email;
+  final String token;
+  final String password;
+}

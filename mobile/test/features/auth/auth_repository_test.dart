@@ -226,4 +226,37 @@ void main() {
     expect(cleared.categories, isEmpty);
     expect(cleared.homeRegion, isNull);
   });
+
+  test('requestPasswordReset posts email and does not store a token', () async {
+    final repo = repoWith(
+      MockClient((request) async {
+        expect(request.url.path, '/api/v1/auth/forgot-password');
+        expect(jsonDecode(request.body)['email'], 'ada@example.com');
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+
+    await repo.requestPasswordReset('ada@example.com');
+    expect(await tokens.read(), isNull);
+  });
+
+  test('resetPassword posts token and password and does not store a token', () async {
+    final repo = repoWith(
+      MockClient((request) async {
+        expect(request.url.path, '/api/v1/auth/reset-password');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['token'], 'plain-token');
+        expect(body['password'], 'new-password');
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+
+    await repo.resetPassword(
+      email: 'ada@example.com',
+      token: 'plain-token',
+      password: 'new-password',
+      passwordConfirmation: 'new-password',
+    );
+    expect(await tokens.read(), isNull);
+  });
 }

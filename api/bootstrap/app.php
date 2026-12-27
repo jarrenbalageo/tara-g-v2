@@ -58,9 +58,12 @@ return Application::configure(basePath: dirname(__DIR__))
             } elseif ($e instanceof ValidationException) {
                 $status = 422;
                 $errors = $e->errors();
-                $message = collect($errors)->flatten()->contains('Could not create the account.')
+                $flat = collect($errors)->flatten();
+                $message = $flat->contains('Could not create the account.')
                     ? 'Could not create the account.'
-                    : 'Validation failed';
+                    : ($flat->contains('Could not reset the password.')
+                        ? 'Could not reset the password.'
+                        : 'Validation failed');
             } elseif ($e instanceof HttpExceptionInterface) {
                 $status = $e->getStatusCode();
                 $message = $e->getMessage() !== '' ? $e->getMessage() : 'Request failed';

@@ -29,4 +29,14 @@ class FoundationMigrationTest extends TestCase
         $this->assertTrue(Schema::hasTable('user_category_preferences'));
         $this->assertTrue(Schema::hasTable('user_difficulty_preferences'));
     }
+
+    public function test_password_reset_tokens_table_matches_laravel_broker(): void
+    {
+        $this->assertTrue(Schema::hasTable('password_reset_tokens'));
+        $this->assertTrue(Schema::hasColumn('password_reset_tokens', 'email'));
+        $this->assertTrue(Schema::hasColumn('password_reset_tokens', 'token'));
+        $this->assertTrue(Schema::hasColumn('password_reset_tokens', 'created_at'));
+        $this->assertFalse(Schema::hasColumn('password_reset_tokens', 'user_id'));
+        $this->assertFalse(Schema::hasColumn('password_reset_tokens', 'token_digest'));
+    }
 }

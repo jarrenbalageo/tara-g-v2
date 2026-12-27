@@ -4,9 +4,11 @@ import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/auth/presentation/pages/auth_gate_page.dart';
 import 'package:tarag/features/auth/presentation/pages/consent_page.dart';
+import 'package:tarag/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:tarag/features/auth/presentation/pages/placeholder_home_page.dart';
 import 'package:tarag/features/auth/presentation/pages/privacy_notice_page.dart';
 import 'package:tarag/features/auth/presentation/pages/register_page.dart';
+import 'package:tarag/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:tarag/features/auth/presentation/pages/sign_in_page.dart';
 import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart';
 import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
@@ -19,6 +21,8 @@ class AppRouter {
   static const register = '/auth/register';
   static const consent = '/auth/consent';
   static const signIn = '/auth/sign-in';
+  static const forgotPassword = '/auth/forgot-password';
+  static const resetPassword = '/auth/reset-password';
   static const privacy = '/auth/privacy';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
@@ -51,6 +55,19 @@ class AppRouter {
         return MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => const SignInPage(),
+        );
+      case forgotPassword:
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => const ForgotPasswordPage(),
+        );
+      case resetPassword:
+        final email = settings.arguments;
+        return MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => ResetPasswordPage(
+            email: email is String ? email : '',
+          ),
         );
       case privacy:
         return MaterialPageRoute<void>(

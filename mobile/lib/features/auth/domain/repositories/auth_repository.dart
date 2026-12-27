@@ -22,4 +22,13 @@ abstract class AuthRepository {
   Future<void> signOut();
 
   Future<void> syncOnboarding();
+
+  Future<void> requestPasswordReset(String email);
+
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  });
 }

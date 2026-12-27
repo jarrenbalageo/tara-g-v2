@@ -17,11 +17,9 @@ CREATE INDEX IF NOT EXISTS personal_access_tokens_tokenable
     ON personal_access_tokens (tokenable_type, tokenable_id);
 
 CREATE TABLE IF NOT EXISTS password_reset_tokens (
-    user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
-    token_digest bytea NOT NULL,
-    expires_at timestamptz NOT NULL,
-    created_at timestamptz NOT NULL DEFAULT now(),
-    CHECK (expires_at > created_at)
+    email varchar(255) PRIMARY KEY,
+    token varchar(255) NOT NULL,
+    created_at timestamptz
 );
 
 CREATE TABLE IF NOT EXISTS user_auth_identities (

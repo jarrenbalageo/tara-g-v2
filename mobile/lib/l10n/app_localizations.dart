@@ -331,6 +331,42 @@ abstract class AppLocalizations {
   /// **'Request timed out.'**
   String get requestTimedOut;
 
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotPassword;
+
+  /// No description provided for @sendReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get sendReset;
+
+  /// No description provided for @resetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetPassword;
+
+  /// No description provided for @token.
+  ///
+  /// In en, this message translates to:
+  /// **'Token'**
+  String get token;
+
+  /// No description provided for @resetSent.
+  ///
+  /// In en, this message translates to:
+  /// **'If that email can be reset, we sent a token.'**
+  String get resetSent;
+
+  /// No description provided for @couldNotResetPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reset the password.'**
+  String get couldNotResetPassword;
+
   /// No description provided for @retrySync.
   ///
   /// In en, this message translates to:

@@ -3,6 +3,8 @@ import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/features/auth/domain/entities/auth_session.dart';
 import 'package:tarag/features/auth/domain/repositories/auth_repository.dart';
 import 'package:tarag/features/auth/domain/usecases/register_account.dart';
+import 'package:tarag/features/auth/domain/usecases/request_password_reset.dart';
+import 'package:tarag/features/auth/domain/usecases/reset_password.dart';
 import 'package:tarag/features/auth/domain/usecases/restore_session.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_in.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_out.dart';
@@ -33,6 +35,8 @@ void main() {
       signIn: SignIn(auth),
       signOut: SignOut(auth),
       syncOnboarding: SyncOnboardingDraft(auth),
+      requestPasswordReset: RequestPasswordReset(auth),
+      resetPassword: ResetPassword(auth),
       onboarding: onboarding,
     );
   });
@@ -327,6 +331,78 @@ void main() {
     expect(state.session, isNull);
     expect(auth.signOutCalls, 1);
   });
+
+  test('forgot password success emits unauthenticated', () async {
+    bloc.add(const AuthForgotPasswordSubmitted(email: 'ada@example.com'));
+    final state = await waitFor((s) => s.status == AuthStatus.unauthenticated);
+    expect(state.failure, isNull);
+    expect(auth.forgotEmails, ['ada@example.com']);
+  });
+
+  test('reset password success emits unauthenticated', () async {
+    bloc.add(
+      const AuthResetPasswordSubmitted(
+        email: 'ada@example.com',
+        token: 'plain-token',
+        password: 'new-password',
+      ),
+    );
+    final state = await waitFor((s) => s.status == AuthStatus.unauthenticated);
+    expect(state.session, isNull);
+  });
+
+  test('reset password failure is generic', () async {
+    auth.resetError = const Failure(
+      code: 'validation',
+      message: 'Could not reset the password.',
+    );
+    bloc.add(
+      const AuthResetPasswordSubmitted(
+        email: 'ada@example.com',
+        token: 'bad-token',
+        password: 'new-password',
+      ),
+    );
+    final state = await waitFor((s) => s.status == AuthStatus.failure);
+    expect(state.failure?.message, 'Could not reset the password.');
+  });
+
+  test('reset password rate limited maps to too many attempts', () async {
+    auth.resetError = const Failure(
+      code: 'rate_limited',
+      message: 'Too Many Attempts.',
+    );
+    bloc.add(
+      const AuthResetPasswordSubmitted(
+        email: 'ada@example.com',
+        token: 'plain-token',
+        password: 'new-password',
+      ),
+    );
+    final state = await waitFor((s) => s.status == AuthStatus.failure);
+    expect(state.failure?.message, 'Too many attempts. Try again later.');
+    expect(state.session, isNull);
+  });
+
+  test('reset password validation fields map to generic message', () async {
+    auth.resetError = const Failure(
+      code: 'validation',
+      message: 'The given data was invalid.',
+      fields: {
+        'email': ['Could not reset the password.'],
+      },
+    );
+    bloc.add(
+      const AuthResetPasswordSubmitted(
+        email: 'ada@example.com',
+        token: 'bad-token',
+        password: 'new-password',
+      ),
+    );
+    final state = await waitFor((s) => s.status == AuthStatus.failure);
+    expect(state.failure?.message, 'Could not reset the password.');
+    expect(state.session, isNull);
+  });
 }
 
 class FakeAuthRepository implements AuthRepository {
@@ -336,10 +412,12 @@ class FakeAuthRepository implements AuthRepository {
   Failure? signInError;
   Failure? registerError;
   Failure? syncError;
+  Failure? resetError;
   int registerCalls = 0;
   int syncCalls = 0;
   int signOutCalls = 0;
   Map<String, Object?>? lastRegister;
+  final List<String> forgotEmails = [];
 
   @override
   Future<AuthSession?> restore() async => restoreResult;
@@ -388,6 +466,21 @@ class FakeAuthRepository implements AuthRepository {
   Future<void> syncOnboarding() async {
     syncCalls++;
     if (syncError != null) throw syncError!;
+  }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    forgotEmails.add(email);
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String token,
+    required String password,
+    required String passwordConfirmation,
+  }) async {
+    if (resetError != null) throw resetError!;
   }
 }
 

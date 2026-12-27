@@ -15,6 +15,8 @@ import 'package:tarag/features/auth/data/datasources/auth_remote_data_source.dar
 import 'package:tarag/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:tarag/features/auth/domain/repositories/auth_repository.dart';
 import 'package:tarag/features/auth/domain/usecases/register_account.dart';
+import 'package:tarag/features/auth/domain/usecases/request_password_reset.dart';
+import 'package:tarag/features/auth/domain/usecases/reset_password.dart';
 import 'package:tarag/features/auth/domain/usecases/restore_session.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_in.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_out.dart';
@@ -125,12 +127,18 @@ Future<void> configureDependencies({
     () => SyncOnboardingDraft(getIt<AuthRepository>()),
   );
   getIt.registerLazySingleton(
+    () => RequestPasswordReset(getIt<AuthRepository>()),
+  );
+  getIt.registerLazySingleton(() => ResetPassword(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(
     () => AuthBloc(
       restoreSession: getIt<RestoreSession>(),
       registerAccount: getIt<RegisterAccount>(),
       signIn: getIt<SignIn>(),
       signOut: getIt<SignOut>(),
       syncOnboarding: getIt<SyncOnboardingDraft>(),
+      requestPasswordReset: getIt<RequestPasswordReset>(),
+      resetPassword: getIt<ResetPassword>(),
       onboarding: getIt<OnboardingRepository>(),
     ),
   );

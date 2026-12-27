@@ -615,4 +615,149 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
+
+  testWidgets('Sign in opens Forgot password', (tester) async {
+    await _pumpApp(tester);
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Send'), findsOneWidget);
+  });
+
+  testWidgets('Forgot password success opens reset form with email', (tester) async {
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        expect(request.url.path, '/api/v1/auth/forgot-password');
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot password'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('If that email can be reset, we sent a token.'), findsOneWidget);
+    expect(find.bySemanticsLabel('Token'), findsOneWidget);
+  });
+
+  testWidgets('Reset success opens Sign in', (tester) async {
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        if (request.url.path == '/api/v1/auth/forgot-password') {
+          return http.Response('{"data":{"ok":true}}', 200);
+        }
+        expect(request.url.path, '/api/v1/auth/reset-password');
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot password'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Token'), 'plain-token');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'new-password');
+    await tester.enterText(find.bySemanticsLabel('Confirm password'), 'new-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset password'));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+  });
+
+  testWidgets(
+      'failed reset error does not leak onto Forgot password after going back',
+      (tester) async {
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        if (request.url.path == '/api/v1/auth/forgot-password') {
+          return http.Response('{"data":{"ok":true}}', 200);
+        }
+        expect(request.url.path, '/api/v1/auth/reset-password');
+        return http.Response(
+          '{"code":"server_error","message":"Could not reset the password."}',
+          500,
+        );
+      }),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot password'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Token'), 'plain-token');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'new-password');
+    await tester.enterText(find.bySemanticsLabel('Confirm password'), 'new-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not reset the password.'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Send'), findsOneWidget);
+    expect(find.text('Could not reset the password.'), findsNothing);
+  });
+
+  testWidgets(
+      'failed reset error does not leak onto Sign in after a failed sign-in',
+      (tester) async {
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        if (request.url.path == '/api/v1/auth/login') {
+          return http.Response(
+            '{"code":"unauthenticated","message":"Login required"}',
+            401,
+          );
+        }
+        if (request.url.path == '/api/v1/auth/forgot-password') {
+          return http.Response('{"data":{"ok":true}}', 200);
+        }
+        expect(request.url.path, '/api/v1/auth/reset-password');
+        return http.Response(
+          '{"code":"server_error","message":"Could not reset the password."}',
+          500,
+        );
+      }),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'wrong-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('Email or password is incorrect.'), findsOneWidget);
+
+    await tester.tap(find.text('Forgot password'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.bySemanticsLabel('Token'), 'plain-token');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'new-password');
+    await tester.enterText(find.bySemanticsLabel('Confirm password'), 'new-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Reset password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Could not reset the password.'), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.text('Could not reset the password.'), findsNothing);
+  });
 }
