@@ -12,6 +12,14 @@ import 'package:tarag/core/offline/sync_coordinator.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/core/storage/secure_token_store.dart';
 import 'package:tarag/features/auth/data/datasources/auth_remote_data_source.dart';
+import 'package:tarag/features/catalog/data/datasources/catalog_local_data_source.dart';
+import 'package:tarag/features/catalog/data/datasources/catalog_remote_data_source.dart';
+import 'package:tarag/features/catalog/data/repositories/catalog_repository_impl.dart';
+import 'package:tarag/features/catalog/domain/repositories/catalog_repository.dart';
+import 'package:tarag/features/catalog/domain/usecases/get_destination.dart';
+import 'package:tarag/features/catalog/domain/usecases/list_destinations.dart';
+import 'package:tarag/features/catalog/presentation/bloc/destination_detail_bloc.dart';
+import 'package:tarag/features/catalog/presentation/cubit/catalog_list_cubit.dart';
 import 'package:tarag/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:tarag/features/auth/domain/repositories/auth_repository.dart';
 import 'package:tarag/features/auth/domain/usecases/register_account.dart';
@@ -130,6 +138,30 @@ Future<void> configureDependencies({
     () => RequestPasswordReset(getIt<AuthRepository>()),
   );
   getIt.registerLazySingleton(() => ResetPassword(getIt<AuthRepository>()));
+  getIt.registerLazySingleton(
+    () => CatalogRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => CatalogLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<CatalogRepository>(
+    () => CatalogRepositoryImpl(
+      remote: getIt<CatalogRemoteDataSource>(),
+      local: getIt<CatalogLocalDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => ListDestinations(getIt<CatalogRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetDestination(getIt<CatalogRepository>()),
+  );
+  getIt.registerFactory(
+    () => CatalogListCubit(listDestinations: getIt<ListDestinations>()),
+  );
+  getIt.registerFactory(
+    () => DestinationDetailBloc(getDestination: getIt<GetDestination>()),
+  );
   getIt.registerLazySingleton(
     () => AuthBloc(
       restoreSession: getIt<RestoreSession>(),

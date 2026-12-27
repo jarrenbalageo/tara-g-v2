@@ -5,8 +5,9 @@ import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/auth/presentation/pages/auth_gate_page.dart';
 import 'package:tarag/features/auth/presentation/pages/consent_page.dart';
 import 'package:tarag/features/auth/presentation/pages/forgot_password_page.dart';
-import 'package:tarag/features/auth/presentation/pages/placeholder_home_page.dart';
 import 'package:tarag/features/auth/presentation/pages/privacy_notice_page.dart';
+import 'package:tarag/features/catalog/presentation/pages/catalog_list_page.dart';
+import 'package:tarag/features/catalog/presentation/pages/destination_detail_page.dart';
 import 'package:tarag/features/auth/presentation/pages/register_page.dart';
 import 'package:tarag/features/auth/presentation/pages/reset_password_page.dart';
 import 'package:tarag/features/auth/presentation/pages/sign_in_page.dart';
@@ -24,8 +25,19 @@ class AppRouter {
   static const forgotPassword = '/auth/forgot-password';
   static const resetPassword = '/auth/reset-password';
   static const privacy = '/auth/privacy';
+  static const destinations = '/destinations';
+
+  static String destination(String id) => '$destinations/$id';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
+    final name = settings.name ?? '';
+    if (name.startsWith('$destinations/')) {
+      final id = Uri.decodeComponent(name.substring(destinations.length + 1));
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => DestinationDetailPage(id: id),
+      );
+    }
     switch (settings.name) {
       case auth:
         return MaterialPageRoute<void>(
@@ -96,7 +108,7 @@ class _LaunchGate extends StatelessWidget {
           case AuthStatus.submitting:
             return const Scaffold(body: SizedBox.shrink());
           case AuthStatus.authenticated:
-            return const PlaceholderHomePage();
+            return const CatalogListPage();
           case AuthStatus.unauthenticated:
           case AuthStatus.failure:
             return const _OnboardingLaunch();

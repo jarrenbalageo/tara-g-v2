@@ -72,6 +72,7 @@ return Application::configure(basePath: dirname(__DIR__))
             $code = match ($status) {
                 401 => 'unauthenticated',
                 403 => 'forbidden',
+                404 => 'not_found',
                 422 => 'validation',
                 429 => 'rate_limited',
                 default => 'server_error',

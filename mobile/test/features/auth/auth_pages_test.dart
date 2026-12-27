@@ -34,6 +34,16 @@ const _userJson = {
 const _consentBody =
     'taraG uses your location and summit evidence to verify climbs. Raw GPS evidence is kept 12 months, then reduced to the verified result.';
 
+http.Response? _catalogStub(http.Request request) {
+  if (request.method == 'GET' && request.url.path == '/api/v1/destinations') {
+    return http.Response(
+      '{"data":[],"meta":{"next_cursor":null}}',
+      200,
+    );
+  }
+  return null;
+}
+
 void _disableAnimations(WidgetTester tester) {
   tester.platformDispatcher.accessibilityFeaturesTestValue =
       const FakeAccessibilityFeatures(disableAnimations: true);
@@ -264,7 +274,7 @@ void main() {
     expect(find.text('Request timed out.'), findsOneWidget);
   });
 
-  testWidgets('Successful fake login opens Foundation ready and Sign out',
+  testWidgets('Successful fake login opens Catalog and Sign out',
       (tester) async {
     await _pumpApp(
       tester,
@@ -280,6 +290,8 @@ void main() {
         if (request.url.path == '/api/v1/me/onboarding') {
           return http.Response('{"data":{"id":7}}', 200);
         }
+        final catalog = _catalogStub(request);
+        if (catalog != null) return catalog;
         return http.Response('{}', 404);
       }),
     );
@@ -289,7 +301,8 @@ void main() {
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Foundation ready'), findsOneWidget);
+    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('Foundation ready'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
   });
 
@@ -481,23 +494,29 @@ void main() {
     expect(find.text('Could not create the account.'), findsNothing);
   });
 
-  testWidgets('launch restore with token opens Foundation ready and does not flash Register',
+  testWidgets('launch restore with token opens Catalog and does not flash Register',
       (tester) async {
     await _pumpApp(
       tester,
       tokens: {'access_token': 'tok-1'},
       completedOnboarding: false,
       httpClient: MockClient((request) async {
-        expect(request.url.path, '/api/v1/me');
-        await Future<void>.delayed(const Duration(milliseconds: 40));
-        return http.Response(jsonEncode({'data': _userJson}), 200);
+        if (request.url.path == '/api/v1/me') {
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+          return http.Response(jsonEncode({'data': _userJson}), 200);
+        }
+        final catalog = _catalogStub(request);
+        if (catalog != null) return catalog;
+        fail('unexpected ${request.url.path}');
       }),
     );
     await tester.pump();
     expect(find.text('Register'), findsNothing);
+    expect(find.text('Catalog'), findsNothing);
     expect(find.text('Foundation ready'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.text('Foundation ready'), findsOneWidget);
+    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('Foundation ready'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
     expect(find.text('Register'), findsNothing);
   });
@@ -525,6 +544,8 @@ void main() {
         if (request.url.path == '/api/v1/auth/logout') {
           return http.Response('{}', 200);
         }
+        final catalog = _catalogStub(request);
+        if (catalog != null) return catalog;
         return http.Response('{}', 404);
       }),
     );
@@ -540,9 +561,9 @@ void main() {
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Foundation ready'), findsOneWidget);
+    expect(find.text('Catalog'), findsOneWidget);
 
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign out'));
+    await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
 
@@ -581,6 +602,8 @@ void main() {
         if (request.url.path == '/api/v1/me/onboarding') {
           return http.Response('{"data":{"id":7}}', 200);
         }
+        final catalog = _catalogStub(request);
+        if (catalog != null) return catalog;
         return http.Response('{}', 404);
       }),
     );
@@ -592,7 +615,7 @@ void main() {
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Foundation ready'), findsOneWidget);
+    expect(find.text('Catalog'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     FlutterSecureStorage.setMockInitialValues({'access_token': 'tok-login'});
@@ -868,6 +891,8 @@ void main() {
         if (request.url.path == '/api/v1/me/onboarding') {
           return http.Response('{"data":{"id":7}}', 200);
         }
+        final catalog = _catalogStub(request);
+        if (catalog != null) return catalog;
         return http.Response('{}', 404);
       }),
     );
@@ -880,6 +905,6 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     hold.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Foundation ready'), findsOneWidget);
+    expect(find.text('Catalog'), findsOneWidget);
   });
 }

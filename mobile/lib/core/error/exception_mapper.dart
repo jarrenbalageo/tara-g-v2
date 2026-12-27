@@ -33,6 +33,7 @@ String _codeForStatus(int statusCode) {
   return switch (statusCode) {
     401 => 'unauthenticated',
     403 => 'forbidden',
+    404 => 'not_found',
     422 => 'validation',
     429 => 'rate_limited',
     _ => 'server_error',

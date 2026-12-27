@@ -17,8 +17,14 @@ class ApiClient {
   final Future<String?> Function()? readToken;
   final http.Client _http;
 
-  Future<Map<String, dynamic>> get(String path) {
-    return _send('GET', path);
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, String>? query,
+  }) {
+    final uriPath = query == null || query.isEmpty
+        ? path
+        : Uri(path: path, queryParameters: query).toString();
+    return _send('GET', uriPath);
   }
 
   Future<Map<String, dynamic>> post(
@@ -160,5 +166,6 @@ const _allowedCodes = {
   'forbidden',
   'validation',
   'rate_limited',
+  'not_found',
   'server_error',
 };

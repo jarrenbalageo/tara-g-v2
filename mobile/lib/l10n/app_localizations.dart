@@ -373,6 +373,96 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retrySync;
 
+  /// No description provided for @catalogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Catalog'**
+  String get catalogTitle;
+
+  /// No description provided for @catalogEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No destinations'**
+  String get catalogEmpty;
+
+  /// No description provided for @unknownValue.
+  ///
+  /// In en, this message translates to:
+  /// **'unknown'**
+  String get unknownValue;
+
+  /// No description provided for @yesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yesValue;
+
+  /// No description provided for @noValue.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get noValue;
+
+  /// No description provided for @destinationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination not found.'**
+  String get destinationNotFound;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @difficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Difficulty'**
+  String get difficulty;
+
+  /// No description provided for @registration.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration'**
+  String get registration;
+
+  /// No description provided for @guide.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide'**
+  String get guide;
+
+  /// No description provided for @fees.
+  ///
+  /// In en, this message translates to:
+  /// **'Fees'**
+  String get fees;
+
+  /// No description provided for @accessStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Access status'**
+  String get accessStatus;
+
+  /// No description provided for @lastChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Last checked'**
+  String get lastChecked;
+
+  /// No description provided for @allCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allCategories;
+
+  /// No description provided for @allDifficulties.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allDifficulties;
+
   /// No description provided for @authGateTitlePrimary.
   ///
   /// In en, this message translates to:

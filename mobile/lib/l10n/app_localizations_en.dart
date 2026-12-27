@@ -154,6 +154,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retrySync => 'Retry';
 
   @override
+  String get catalogTitle => 'Catalog';
+
+  @override
+  String get catalogEmpty => 'No destinations';
+
+  @override
+  String get unknownValue => 'unknown';
+
+  @override
+  String get yesValue => 'Yes';
+
+  @override
+  String get noValue => 'No';
+
+  @override
+  String get destinationNotFound => 'Destination not found.';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get difficulty => 'Difficulty';
+
+  @override
+  String get registration => 'Registration';
+
+  @override
+  String get guide => 'Guide';
+
+  @override
+  String get fees => 'Fees';
+
+  @override
+  String get accessStatus => 'Access status';
+
+  @override
+  String get lastChecked => 'Last checked';
+
+  @override
+  String get allCategories => 'All';
+
+  @override
+  String get allDifficulties => 'All';
+
+  @override
   String get authGateTitlePrimary => 'taraG';
 
   @override

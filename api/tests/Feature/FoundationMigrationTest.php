@@ -39,4 +39,17 @@ class FoundationMigrationTest extends TestCase
         $this->assertFalse(Schema::hasColumn('password_reset_tokens', 'user_id'));
         $this->assertFalse(Schema::hasColumn('password_reset_tokens', 'token_digest'));
     }
+
+    public function test_destination_catalog_read_tables_exist(): void
+    {
+        $this->assertTrue(Schema::hasTable('destinations'));
+        $this->assertTrue(Schema::hasTable('destination_aliases'));
+        $this->assertTrue(Schema::hasTable('destination_trails'));
+        $this->assertTrue(Schema::hasTable('destination_trail_status_events'));
+        $this->assertTrue(Schema::hasColumn('destinations', 'curated_fields'));
+        $this->assertTrue(Schema::hasColumn('destination_trails', 'is_main'));
+        $this->assertTrue(Schema::hasColumn('destination_trails', 'fees_text'));
+        $this->assertFalse(Schema::hasTable('destination_closure_reports'));
+        $this->assertFalse(Schema::hasTable('destination_import_runs'));
+    }
 }

@@ -100,6 +100,42 @@ void main() {
     );
   });
 
+  test('get sends encoded query string', () async {
+    late http.Request captured;
+    final client = ApiClient(
+      baseUrl: 'http://example.test',
+      httpClient: MockClient((request) async {
+        captured = request;
+        return http.Response('{"data":[]}', 200);
+      }),
+    );
+    await client.get(
+      '/api/v1/destinations',
+      query: {'cursor': 'a+b=c/d', 'limit': '20'},
+    );
+    expect(captured.method, 'GET');
+    expect(captured.url.path, '/api/v1/destinations');
+    expect(captured.url.queryParameters['cursor'], 'a+b=c/d');
+    expect(captured.url.queryParameters['limit'], '20');
+    expect(captured.url.query, contains('cursor='));
+  });
+
+  test('maps 404 json to not_found Failure', () async {
+    final client = ApiClient(
+      baseUrl: 'http://example.test',
+      httpClient: MockClient((request) async {
+        return http.Response(
+          '{"code":"not_found","message":"Not found","request_id":"r1"}',
+          404,
+        );
+      }),
+    );
+    expect(
+      () => client.get('/api/v1/destinations/missing'),
+      throwsA(isA<Failure>().having((f) => f.code, 'code', 'not_found')),
+    );
+  });
+
   test('maps 422 errors onto Failure.fields', () async {
     final client = ApiClient(
       baseUrl: 'http://example.test',
