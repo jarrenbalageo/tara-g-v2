@@ -4,6 +4,9 @@ import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_header.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_submit_button.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
 class RegisterDraft {
@@ -75,62 +78,83 @@ class _ConsentPageState extends State<ConsentPage> {
       child: BlocBuilder<AuthBloc, AuthState>(
         builder: (context, state) {
           final submitting = state.status == AuthStatus.submitting;
+          final error = _submitted &&
+                  state.status == AuthStatus.failure &&
+                  state.failure != null
+              ? _errorText(state.failure!, l10n)
+              : null;
           return Scaffold(
             backgroundColor: colors.bg,
-            appBar: AppBar(title: Text(l10n.consentTitle)),
+            appBar: AppBar(),
             body: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(
-                      l10n.consentBody,
-                      style: TextStyle(
-                        color: colors.text,
-                        fontSize: 16,
-                        height: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    TextButton(
-                      onPressed: () =>
-                          Navigator.of(context).pushNamed(AppRouter.privacy),
-                      child: Text(l10n.privacyNotice),
-                    ),
-                    CheckboxListTile(
-                      value: _acceptedTerms,
-                      onChanged: submitting
-                          ? null
-                          : (value) => setState(
-                              () => _acceptedTerms = value ?? false,
-                            ),
-                      controlAffinity: ListTileControlAffinity.leading,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text(
-                        l10n.acceptTerms,
-                        style: TextStyle(color: colors.text),
-                      ),
-                    ),
-                    if (_submitted &&
-                        state.status == AuthStatus.failure &&
-                        state.failure != null)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(
-                          _errorText(state.failure!, l10n)!,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                    Expanded(
+                      child: ListView(
+                        children: [
+                          AuthHeader(
+                            primary: l10n.consentTitlePrimary,
+                            secondary: l10n.consentTitleSecondary,
                           ),
-                        ),
+                          const SizedBox(height: 24),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: colors.surface,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: colors.hairline),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.all(16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.consentBody,
+                                    style: TextStyle(
+                                      color: colors.text,
+                                      fontSize: 16,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                  TextButton(
+                                    onPressed: () => Navigator.of(context)
+                                        .pushNamed(AppRouter.privacy),
+                                    child: Text(l10n.privacyNotice),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          CheckboxListTile(
+                            value: _acceptedTerms,
+                            onChanged: submitting
+                                ? null
+                                : (value) => setState(
+                                    () => _acceptedTerms = value ?? false,
+                                  ),
+                            controlAffinity: ListTileControlAffinity.leading,
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              l10n.acceptTerms,
+                              style: TextStyle(color: colors.text),
+                            ),
+                          ),
+                          AuthErrorBanner(message: error),
+                        ],
                       ),
-                    const Spacer(),
-                    FilledButton(
-                      onPressed: submitting || !_acceptedTerms ? null : _agree,
-                      child: Text(l10n.agreeConsent),
                     ),
                     const SizedBox(height: 12),
-                    TextButton(
+                    AuthSubmitButton(
+                      label: l10n.agreeConsent,
+                      submitting: submitting,
+                      onPressed: submitting || !_acceptedTerms ? null : _agree,
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
                       onPressed: submitting ? null : () {},
                       child: Text(l10n.declineConsent),
                     ),

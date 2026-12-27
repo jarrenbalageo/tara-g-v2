@@ -4,6 +4,9 @@ import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_error_banner.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_header.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_submit_button.dart';
 import 'package:tarag/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
@@ -96,12 +99,20 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
           final error = failure == null ? null : _errorText(failure, l10n);
           return Scaffold(
             backgroundColor: colors.bg,
-            appBar: AppBar(title: Text(l10n.resetPassword)),
+            appBar: AppBar(),
             body: SafeArea(
               child: ListView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
                 children: [
-                  Text(l10n.resetSent),
+                  AuthHeader(
+                    primary: l10n.resetTitlePrimary,
+                    secondary: l10n.resetTitleSecondary,
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    l10n.resetSent,
+                    style: TextStyle(color: colors.inkMuted),
+                  ),
                   const SizedBox(height: 12),
                   AuthTextField(
                     controller: _email,
@@ -140,19 +151,13 @@ class _ResetPasswordPageState extends State<ResetPasswordPage> {
                     textInputAction: TextInputAction.done,
                     enabled: !submitting,
                   ),
-                  if (error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      error,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                  ],
+                  const SizedBox(height: 12),
+                  AuthErrorBanner(message: error),
                   const SizedBox(height: 24),
-                  FilledButton(
-                    onPressed: submitting ? null : _submit,
-                    child: Text(l10n.resetPassword),
+                  AuthSubmitButton(
+                    label: l10n.resetPassword,
+                    submitting: submitting,
+                    onPressed: _submit,
                   ),
                 ],
               ),

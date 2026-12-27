@@ -373,6 +373,102 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retrySync;
 
+  /// No description provided for @authGateTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'taraG'**
+  String get authGateTitlePrimary;
+
+  /// No description provided for @authGateTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get authGateTitleSecondary;
+
+  /// No description provided for @registerTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get registerTitlePrimary;
+
+  /// No description provided for @registerTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'account'**
+  String get registerTitleSecondary;
+
+  /// No description provided for @signInTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign'**
+  String get signInTitlePrimary;
+
+  /// No description provided for @signInTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'in'**
+  String get signInTitleSecondary;
+
+  /// No description provided for @consentTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Location and'**
+  String get consentTitlePrimary;
+
+  /// No description provided for @consentTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'summit evidence'**
+  String get consentTitleSecondary;
+
+  /// No description provided for @privacyTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get privacyTitlePrimary;
+
+  /// No description provided for @privacyTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'notice'**
+  String get privacyTitleSecondary;
+
+  /// No description provided for @forgotTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot'**
+  String get forgotTitlePrimary;
+
+  /// No description provided for @forgotTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'password'**
+  String get forgotTitleSecondary;
+
+  /// No description provided for @resetTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get resetTitlePrimary;
+
+  /// No description provided for @resetTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'password'**
+  String get resetTitleSecondary;
+
+  /// No description provided for @showPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get showPassword;
+
+  /// No description provided for @hidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get hidePassword;
+
   /// No description provided for @ncr.
   ///
   /// In en, this message translates to:

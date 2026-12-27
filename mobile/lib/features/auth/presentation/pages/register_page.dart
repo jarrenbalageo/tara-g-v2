@@ -4,6 +4,8 @@ import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/auth/presentation/pages/consent_page.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_header.dart';
+import 'package:tarag/features/auth/presentation/widgets/auth_submit_button.dart';
 import 'package:tarag/features/auth/presentation/widgets/auth_text_field.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
@@ -57,11 +59,16 @@ class _RegisterPageState extends State<RegisterPage> {
         context.watch<AuthBloc>().state.status == AuthStatus.submitting;
     return Scaffold(
       backgroundColor: colors.bg,
-      appBar: AppBar(title: Text(l10n.register)),
+      appBar: AppBar(),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
           children: [
+            AuthHeader(
+              primary: l10n.registerTitlePrimary,
+              secondary: l10n.registerTitleSecondary,
+            ),
+            const SizedBox(height: 24),
             AuthTextField(
               controller: _displayName,
               label: l10n.displayName,
@@ -99,9 +106,10 @@ class _RegisterPageState extends State<RegisterPage> {
               enabled: !submitting,
             ),
             const SizedBox(height: 24),
-            FilledButton(
-              onPressed: submitting ? null : _continue,
-              child: Text(l10n.continueLabel),
+            AuthSubmitButton(
+              label: l10n.continueLabel,
+              submitting: submitting,
+              onPressed: _continue,
             ),
           ],
         ),

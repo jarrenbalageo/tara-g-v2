@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/network/api_client.dart';
+import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/core/storage/secure_token_store.dart';
 import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart';
@@ -75,6 +76,11 @@ Future<void> _openRegister(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+Future<void> _openSignIn(WidgetTester tester) async {
+  await tester.tap(find.widgetWithText(OutlinedButton, 'Sign in'));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _fillRegister(
   WidgetTester tester, {
   required String password,
@@ -101,7 +107,7 @@ void main() {
     await _pumpApp(tester);
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign in'), findsOneWidget);
     expect(find.byType(OnboardingScene), findsNothing);
     expect(find.byType(AlertDialog), findsNothing);
   });
@@ -119,7 +125,7 @@ void main() {
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Location and summit evidence'), findsNothing);
+    expect(find.bySemanticsLabel('Location and summit evidence'), findsNothing);
     expect(
       find.byWidgetPredicate(
         (widget) =>
@@ -150,16 +156,16 @@ void main() {
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Location and summit evidence'), findsOneWidget);
+    expect(find.bySemanticsLabel('Location and summit evidence'), findsOneWidget);
 
     await tester.tap(find.widgetWithText(FilledButton, 'Agree'));
     await tester.pumpAndSettle();
-    expect(find.text('Location and summit evidence'), findsOneWidget);
+    expect(find.bySemanticsLabel('Location and summit evidence'), findsOneWidget);
     expect(registerCalls, 0);
 
     await tester.tap(find.text('Not now'));
     await tester.pumpAndSettle();
-    expect(find.text('Location and summit evidence'), findsOneWidget);
+    expect(find.bySemanticsLabel('Location and summit evidence'), findsOneWidget);
     expect(registerCalls, 0);
   });
 
@@ -194,8 +200,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'wrong-password');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -217,8 +222,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
     expect(find.text('The email field is required.'), findsOneWidget);
@@ -233,8 +237,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -253,8 +256,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -282,8 +284,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -306,8 +307,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'wrong-password');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -324,7 +324,7 @@ void main() {
     );
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('Location and summit evidence'), findsOneWidget);
+    expect(find.bySemanticsLabel('Location and summit evidence'), findsOneWidget);
     expect(find.text('Email or password is incorrect.'), findsNothing);
     expect(find.text('Could not create the account.'), findsNothing);
   });
@@ -363,8 +363,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.text('Could not create the account.'), findsNothing);
     expect(find.text('Email or password is incorrect.'), findsNothing);
@@ -536,8 +535,7 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -559,7 +557,7 @@ void main() {
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign in'), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
 
@@ -589,8 +587,7 @@ void main() {
     await getIt<SaveOnboardingDraft>()(_completedDraft);
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -612,15 +609,14 @@ void main() {
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign in'), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
 
   testWidgets('Sign in opens Forgot password', (tester) async {
     await _pumpApp(tester);
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.tap(find.text('Forgot password'));
     await tester.pumpAndSettle();
     expect(find.text('Send'), findsOneWidget);
@@ -635,8 +631,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.tap(find.text('Forgot password'));
     await tester.pumpAndSettle();
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
@@ -658,8 +653,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.tap(find.text('Forgot password'));
     await tester.pumpAndSettle();
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
@@ -690,8 +684,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.tap(find.text('Forgot password'));
     await tester.pumpAndSettle();
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
@@ -733,8 +726,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
-    await tester.pumpAndSettle();
+    await _openSignIn(tester);
     await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
     await tester.enterText(find.bySemanticsLabel('Password'), 'wrong-password');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
@@ -759,5 +751,135 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
     expect(find.text('Could not reset the password.'), findsNothing);
+  });
+
+  testWidgets(
+      'failed sign-in shows error icon and statusError in light and dark',
+      (tester) async {
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        return http.Response(
+          '{"code":"unauthenticated","message":"Login required"}',
+          401,
+        );
+      }),
+    );
+    await tester.pumpAndSettle();
+    await _openSignIn(tester);
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'wrong-password');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    final error = tester.widget<Text>(
+      find.text('Email or password is incorrect.'),
+    );
+    expect(error.style?.color, TaragColors.light.statusError);
+
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpAndSettle();
+    final darkError = tester.widget<Text>(
+      find.text('Email or password is incorrect.'),
+    );
+    expect(darkError.style?.color, TaragColors.dark.statusError);
+  });
+
+  testWidgets('Register and Consent do not overflow at 320x568 and 200% text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pumpApp(tester);
+    await tester.pumpAndSettle();
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const TaragApp());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(FilledButton, 'Register'));
+    await _openRegister(tester);
+    expect(find.text('Create'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Location and summit evidence'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Sign in and Reset password do not overflow at 320x568 and 200% text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        return http.Response('{"data":{"ok":true}}', 200);
+      }),
+    );
+    await tester.pumpAndSettle();
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const TaragApp());
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.widgetWithText(OutlinedButton, 'Sign in'));
+    await _openSignIn(tester);
+    expect(find.text('Sign'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Forgot password'));
+    await tester.pumpAndSettle();
+    expect(find.text('Forgot'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.enterText(find.byType(TextField), 'ada@example.com');
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(FilledButton, 'Send'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reset'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.drag(find.byType(ListView), const Offset(0, -800));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Token'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Sign in submit shows a spinner while the request is in flight',
+      (tester) async {
+    final hold = Completer<void>();
+    await _pumpApp(
+      tester,
+      httpClient: MockClient((request) async {
+        if (request.url.path == '/api/v1/auth/login') {
+          await hold.future;
+          return http.Response(
+            jsonEncode({
+              'data': {'token': 'tok-login', 'user': _userJson},
+            }),
+            200,
+          );
+        }
+        if (request.url.path == '/api/v1/me/onboarding') {
+          return http.Response('{"data":{"id":7}}', 200);
+        }
+        return http.Response('{}', 404);
+      }),
+    );
+    await tester.pumpAndSettle();
+    await _openSignIn(tester);
+    await tester.enterText(find.bySemanticsLabel('Email'), 'ada@example.com');
+    await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    hold.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('Foundation ready'), findsOneWidget);
   });
 }

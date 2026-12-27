@@ -154,6 +154,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retrySync => 'Retry';
 
   @override
+  String get authGateTitlePrimary => 'taraG';
+
+  @override
+  String get authGateTitleSecondary => 'Account';
+
+  @override
+  String get registerTitlePrimary => 'Create';
+
+  @override
+  String get registerTitleSecondary => 'account';
+
+  @override
+  String get signInTitlePrimary => 'Sign';
+
+  @override
+  String get signInTitleSecondary => 'in';
+
+  @override
+  String get consentTitlePrimary => 'Location and';
+
+  @override
+  String get consentTitleSecondary => 'summit evidence';
+
+  @override
+  String get privacyTitlePrimary => 'Privacy';
+
+  @override
+  String get privacyTitleSecondary => 'notice';
+
+  @override
+  String get forgotTitlePrimary => 'Forgot';
+
+  @override
+  String get forgotTitleSecondary => 'password';
+
+  @override
+  String get resetTitlePrimary => 'Reset';
+
+  @override
+  String get resetTitleSecondary => 'password';
+
+  @override
+  String get showPassword => 'Show password';
+
+  @override
+  String get hidePassword => 'Hide password';
+
+  @override
   String get ncr => 'NCR';
 
   @override

@@ -39,7 +39,7 @@ void main() {
     await tester.tap(find.text('Skip'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign in'), findsOneWidget);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -73,7 +73,7 @@ void main() {
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign in'), findsOneWidget);
   });
 
   testWidgets('Back returns to Discover from categories', (tester) async {
@@ -185,7 +185,7 @@ void main() {
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
     expect(find.widgetWithText(FilledButton, 'Register'), findsOneWidget);
-    expect(find.widgetWithText(FilledButton, 'Sign in'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Sign in'), findsOneWidget);
     expect(find.text('Discover'), findsNothing);
   });
 
