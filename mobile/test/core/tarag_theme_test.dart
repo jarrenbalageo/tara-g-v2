@@ -32,6 +32,13 @@ void main() {
     expect(TaragColors.dark.statusError, const Color(0xFFE0A09A));
   });
 
+  test('statusVerified and statusNeutral match the catalog design pass', () {
+    expect(TaragColors.light.statusVerified, const Color(0xFF3F5E4A));
+    expect(TaragColors.dark.statusVerified, const Color(0xFF9DB8A4));
+    expect(TaragColors.light.statusNeutral, const Color(0xFF5C5B59));
+    expect(TaragColors.dark.statusNeutral, const Color(0xFFB5B1AC));
+  });
+
   test('themes expose the editorial type scale and pill buttons', () {
     final light = TaragTheme.light();
     expect(light.colorScheme.error, TaragColors.light.statusError);

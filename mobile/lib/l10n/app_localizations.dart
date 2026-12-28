@@ -463,6 +463,36 @@ abstract class AppLocalizations {
   /// **'All'**
   String get allDifficulties;
 
+  /// No description provided for @catalogTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get catalogTitlePrimary;
+
+  /// No description provided for @catalogTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'trails'**
+  String get catalogTitleSecondary;
+
+  /// No description provided for @statusNotRecentlyChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Status not recently checked'**
+  String get statusNotRecentlyChecked;
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
+
   /// No description provided for @authGateTitlePrimary.
   ///
   /// In en, this message translates to:

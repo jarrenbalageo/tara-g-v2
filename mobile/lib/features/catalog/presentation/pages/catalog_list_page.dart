@@ -5,8 +5,10 @@ import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:tarag/features/catalog/domain/entities/destination.dart';
 import 'package:tarag/features/catalog/presentation/cubit/catalog_list_cubit.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_filter_chips.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_header.dart';
+import 'package:tarag/features/catalog/presentation/widgets/destination_card.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
 class CatalogListPage extends StatelessWidget {
@@ -81,7 +83,6 @@ class _CatalogListViewState extends State<_CatalogListView> {
         child: Scaffold(
           backgroundColor: colors.bg,
           appBar: AppBar(
-            title: Text(l10n.catalogTitle),
             actions: [
               BlocBuilder<AuthBloc, AuthState>(
                 buildWhen: (previous, current) =>
@@ -104,70 +105,38 @@ class _CatalogListViewState extends State<_CatalogListView> {
               ),
             ],
           ),
-          body: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Row(
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // ponytail: 220 keeps the first card tappable at 320x568 / 200%.
+                const minListHeight = 220.0;
+                final chromeMax = (constraints.maxHeight - minListHeight)
+                    .clamp(0.0, constraints.maxHeight);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: DropdownButton<String?>(
-                        isExpanded: true,
-                        value: _category,
-                        items: [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(l10n.allCategories),
-                          ),
-                          for (final value in _categories)
-                            DropdownMenuItem(
-                              value: value,
-                              child: Text(_categoryLabel(l10n, value)),
-                            ),
-                        ],
-                        onChanged: (value) {
-                          setState(() => _category = value);
-                          context.read<CatalogListCubit>().setCategory(value);
-                        },
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: chromeMax),
+                      child: SingleChildScrollView(
+                        child: _chrome(context, l10n),
                       ),
                     ),
-                    const SizedBox(width: 16),
                     Expanded(
-                      child: DropdownButton<String?>(
-                        isExpanded: true,
-                        value: _difficulty,
-                        items: [
-                          DropdownMenuItem(
-                            value: null,
-                            child: Text(l10n.allDifficulties),
-                          ),
-                          for (final value in _difficulties)
-                            DropdownMenuItem(
-                              value: value,
-                              child: Text(_difficultyLabel(l10n, value)),
-                            ),
-                        ],
-                        onChanged: (value) {
-                          setState(() => _difficulty = value);
-                          context.read<CatalogListCubit>().setDifficulty(value);
+                      child: BlocBuilder<CatalogListCubit, CatalogListState>(
+                        builder: (context, state) {
+                          return RefreshIndicator(
+                            onRefresh: () =>
+                                context.read<CatalogListCubit>().refresh(),
+                            child: _body(context, state, l10n, colors),
+                          );
                         },
                       ),
                     ),
                   ],
-                ),
-              ),
-              Expanded(
-                child: BlocBuilder<CatalogListCubit, CatalogListState>(
-                  builder: (context, state) {
-                    return RefreshIndicator(
-                      onRefresh: () =>
-                          context.read<CatalogListCubit>().refresh(),
-                      child: _body(context, state, l10n, colors),
-                    );
-                  },
-                ),
-              ),
-            ],
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -180,12 +149,15 @@ class _CatalogListViewState extends State<_CatalogListView> {
     AppLocalizations l10n,
     TaragColors colors,
   ) {
+    final muted = TextStyle(color: colors.inkMuted);
     if (state.loading && state.items.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        children: const [
-          SizedBox(height: 120),
-          Center(child: CircularProgressIndicator()),
+        children: [
+          const SizedBox(height: 120),
+          Center(
+            child: CircularProgressIndicator(color: colors.inkMuted),
+          ),
         ],
       );
     }
@@ -194,7 +166,9 @@ class _CatalogListViewState extends State<_CatalogListView> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SizedBox(height: 120),
-          Center(child: Text(_failureText(state.failure!, l10n))),
+          Center(
+            child: Text(_failureText(state.failure!, l10n), style: muted),
+          ),
         ],
       );
     }
@@ -203,7 +177,7 @@ class _CatalogListViewState extends State<_CatalogListView> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           const SizedBox(height: 120),
-          Center(child: Text(l10n.catalogEmpty)),
+          Center(child: Text(l10n.catalogEmpty, style: muted)),
         ],
       );
     }
@@ -220,65 +194,49 @@ class _CatalogListViewState extends State<_CatalogListView> {
       itemBuilder: (context, index) {
         if (banner != null && index == 0) {
           return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: Text(
-              banner,
-              style: TextStyle(color: colors.inkMuted),
-            ),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(banner, style: muted),
           );
         }
         final item = state.items[banner != null ? index - 1 : index];
-        return _DestinationRow(destination: item);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: DestinationCard(
+            destination: item,
+            onTap: () => Navigator.of(context).pushNamed(
+              AppRouter.destination(item.id),
+            ),
+          ),
+        );
       },
     );
   }
-}
 
-class _DestinationRow extends StatelessWidget {
-  const _DestinationRow({required this.destination});
-
-  final Destination destination;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      title: Text(destination.name),
-      onTap: () => Navigator.of(context).pushNamed(
-        AppRouter.destination(destination.id),
-      ),
+  Widget _chrome(BuildContext context, AppLocalizations l10n) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CatalogHeader(
+          primary: l10n.catalogTitlePrimary,
+          secondary: l10n.catalogTitleSecondary,
+        ),
+        const SizedBox(height: 16),
+        CatalogFilterChips(
+          category: _category,
+          difficulty: _difficulty,
+          onCategory: (value) {
+            setState(() => _category = value);
+            context.read<CatalogListCubit>().setCategory(value);
+          },
+          onDifficulty: (value) {
+            setState(() => _difficulty = value);
+            context.read<CatalogListCubit>().setDifficulty(value);
+          },
+        ),
+        const SizedBox(height: 16),
+      ],
     );
   }
-}
-
-const _categories = [
-  'peak',
-  'trail',
-  'camp',
-  'viewpoint',
-  'waterfall',
-  'landmark',
-];
-const _difficulties = ['minor', 'major', 'technical'];
-
-String _categoryLabel(AppLocalizations l10n, String value) {
-  return switch (value) {
-    'peak' => l10n.peak,
-    'trail' => l10n.trail,
-    'camp' => l10n.camp,
-    'viewpoint' => l10n.viewpoint,
-    'waterfall' => l10n.waterfall,
-    'landmark' => l10n.landmark,
-    _ => value,
-  };
-}
-
-String _difficultyLabel(AppLocalizations l10n, String value) {
-  return switch (value) {
-    'minor' => l10n.minor,
-    'major' => l10n.major,
-    'technical' => l10n.technical,
-    _ => value,
-  };
 }
 
 String _failureText(Failure failure, AppLocalizations l10n) {

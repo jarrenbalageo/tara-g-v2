@@ -301,7 +301,7 @@ void main() {
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Foundation ready'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
   });
@@ -515,7 +515,7 @@ void main() {
     expect(find.text('Catalog'), findsNothing);
     expect(find.text('Foundation ready'), findsNothing);
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Foundation ready'), findsNothing);
     expect(find.text('Sign out'), findsOneWidget);
     expect(find.text('Register'), findsNothing);
@@ -561,7 +561,7 @@ void main() {
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
@@ -615,7 +615,7 @@ void main() {
     await tester.enterText(find.bySemanticsLabel('Password'), 'password1');
     await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox.shrink());
     FlutterSecureStorage.setMockInitialValues({'access_token': 'tok-login'});
@@ -905,6 +905,6 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     hold.complete();
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
   });
 }

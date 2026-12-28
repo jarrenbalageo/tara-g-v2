@@ -5,6 +5,10 @@ import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
 import 'package:tarag/features/catalog/presentation/bloc/destination_detail_bloc.dart';
+import 'package:tarag/features/catalog/presentation/catalog_format.dart';
+import 'package:tarag/features/catalog/presentation/widgets/destination_blob.dart';
+import 'package:tarag/features/catalog/presentation/widgets/difficulty_chip.dart';
+import 'package:tarag/features/catalog/presentation/widgets/status_chip.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
 class DestinationDetailPage extends StatelessWidget {
@@ -34,9 +38,7 @@ class _DestinationDetailView extends StatelessWidget {
         final destination = state.destination;
         return Scaffold(
           backgroundColor: colors.bg,
-          appBar: AppBar(
-            title: Text(destination?.name ?? l10n.catalogTitle),
-          ),
+          appBar: AppBar(),
           body: _body(context, state, destination, l10n, colors),
         );
       },
@@ -50,91 +52,106 @@ class _DestinationDetailView extends StatelessWidget {
     AppLocalizations l10n,
     TaragColors colors,
   ) {
+    final muted = TextStyle(color: colors.inkMuted);
     if (state.failure?.code == 'not_found' ||
         (state.empty && destination == null)) {
-      return Center(child: Text(l10n.destinationNotFound));
+      return Center(child: Text(l10n.destinationNotFound, style: muted));
     }
     if (state.loading && destination == null) {
-      return const Center(child: CircularProgressIndicator());
+      return Center(child: CircularProgressIndicator(color: colors.inkMuted));
     }
     if (state.failure != null && destination == null) {
-      return Center(child: Text(_failureText(state.failure!, l10n)));
+      return Center(
+        child: Text(_failureText(state.failure!, l10n), style: muted),
+      );
     }
     if (destination == null) {
-      return Center(child: Text(l10n.destinationNotFound));
+      return Center(child: Text(l10n.destinationNotFound, style: muted));
     }
     final trail = destination.trail;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        if (state.failure != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(_failureText(state.failure!, l10n)),
-          )
-        else if (state.fromCache && !state.loading)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Text(
-              l10n.offline,
-              style: TextStyle(color: colors.inkMuted),
-            ),
-          ),
-        Text(destination.name, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 16),
-        _field(l10n.category, _categoryLabel(l10n, destination.category)),
-        _field(l10n.difficulty, _difficultyLabel(l10n, destination.difficulty)),
-        _field(
-          l10n.accessStatus,
-          _status(l10n, destination.accessStatus),
-        ),
-        _field(
-          l10n.lastChecked,
-          _text(l10n, destination.accessStatusCheckedAt),
-        ),
-        _field(l10n.registration, _registration(l10n, trail)),
-        _field(l10n.guide, _guide(l10n, trail)),
-        _field(l10n.fees, _text(l10n, trail?.feesText)),
-        _value(destination.region),
-        _value(
-          destination.elevationM == null
-              ? l10n.unknownValue
-              : '${destination.elevationM}',
-        ),
-      ],
-    );
-  }
-
-  Widget _field(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label),
-          Text(value),
+          if (state.failure != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(_failureText(state.failure!, l10n), style: muted),
+            )
+          else if (state.fromCache && !state.loading)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(l10n.offline, style: muted),
+            ),
+          Text(
+            destination.name,
+            style: Theme.of(context).textTheme.headlineMedium,
+          ),
+          const SizedBox(height: 16),
+          DestinationBlob(
+            destinationId: destination.id,
+            width: null,
+            height: 200,
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              DifficultyChip(difficulty: destination.difficulty),
+              StatusChip(status: destination.accessStatus),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            catalogDateLabel(l10n, destination.accessStatusCheckedAt),
+            style: catalogMono(colors),
+          ),
+          const SizedBox(height: 16),
+          _field(
+            colors,
+            l10n.category,
+            catalogCategoryLabel(l10n, destination.category),
+          ),
+          _field(colors, l10n.registration, _registration(l10n, trail)),
+          _field(colors, l10n.guide, _guide(l10n, trail)),
+          _field(colors, l10n.fees, _text(l10n, trail?.feesText)),
+          _value(colors, destination.region),
+          _value(
+            colors,
+            destination.elevationM == null
+                ? l10n.unknownValue
+                : '${destination.elevationM}',
+          ),
         ],
       ),
     );
   }
 
-  Widget _value(String value) {
+  Widget _field(TaragColors colors, String label, String value) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Text(value),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: catalogMono(colors)),
+          Text(value, style: catalogMono(colors, color: colors.ink)),
+        ],
+      ),
+    );
+  }
+
+  Widget _value(TaragColors colors, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(value, style: catalogMono(colors, color: colors.ink)),
     );
   }
 }
 
 String _text(AppLocalizations l10n, String? value) {
   if (value == null || value.isEmpty) return l10n.unknownValue;
-  return value;
-}
-
-String _status(AppLocalizations l10n, String? value) {
-  if (value == null || value.isEmpty || value == 'unknown') {
-    return l10n.unknownValue;
-  }
   return value;
 }
 
@@ -160,25 +177,4 @@ String _failureText(Failure failure, AppLocalizations l10n) {
   if (failure.code == 'offline') return l10n.offline;
   if (failure.code == 'timeout') return l10n.requestTimedOut;
   return failure.message;
-}
-
-String _categoryLabel(AppLocalizations l10n, String value) {
-  return switch (value) {
-    'peak' => l10n.peak,
-    'trail' => l10n.trail,
-    'camp' => l10n.camp,
-    'viewpoint' => l10n.viewpoint,
-    'waterfall' => l10n.waterfall,
-    'landmark' => l10n.landmark,
-    _ => value.isEmpty ? l10n.unknownValue : value,
-  };
-}
-
-String _difficultyLabel(AppLocalizations l10n, String value) {
-  return switch (value) {
-    'minor' => l10n.minor,
-    'major' => l10n.major,
-    'technical' => l10n.technical,
-    _ => value.isEmpty ? l10n.unknownValue : value,
-  };
 }

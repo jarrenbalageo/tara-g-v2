@@ -199,6 +199,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get allDifficulties => 'All';
 
   @override
+  String get catalogTitlePrimary => 'Discover';
+
+  @override
+  String get catalogTitleSecondary => 'trails';
+
+  @override
+  String get statusNotRecentlyChecked => 'Status not recently checked';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusClosed => 'Closed';
+
+  @override
   String get authGateTitlePrimary => 'taraG';
 
   @override
