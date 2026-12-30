@@ -3,6 +3,7 @@ import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/catalog/presentation/pages/catalog_list_page.dart';
 import 'package:tarag/features/leaderboards/presentation/pages/leaderboard_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
+import 'package:tarag/features/whats_next/presentation/pages/whats_next_page.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
 class AppShellPage extends StatefulWidget {
@@ -25,6 +26,7 @@ class _AppShellPageState extends State<AppShellPage> {
         index: _index,
         children: const [
           CatalogListPage(),
+          WhatsNextPage(),
           TrackRecordsPage(),
           LeaderboardPage(),
         ],
@@ -52,11 +54,21 @@ class _AppShellPageState extends State<AppShellPage> {
                 const SizedBox(width: 6),
                 Expanded(
                   child: _NavItem(
+                    icon: Icons.explore_outlined,
+                    selectedIcon: Icons.explore,
+                    label: l10n.whatsNext,
+                    selected: _index == 1,
+                    onTap: () => setState(() => _index = 1),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _NavItem(
                     icon: Icons.history,
                     selectedIcon: Icons.history,
                     label: l10n.trackRecords,
-                    selected: _index == 1,
-                    onTap: () => setState(() => _index = 1),
+                    selected: _index == 2,
+                    onTap: () => setState(() => _index = 2),
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -65,8 +77,8 @@ class _AppShellPageState extends State<AppShellPage> {
                     icon: Icons.leaderboard_outlined,
                     selectedIcon: Icons.leaderboard,
                     label: l10n.rankings,
-                    selected: _index == 2,
-                    onTap: () => setState(() => _index = 2),
+                    selected: _index == 3,
+                    onTap: () => setState(() => _index = 3),
                   ),
                 ),
               ],

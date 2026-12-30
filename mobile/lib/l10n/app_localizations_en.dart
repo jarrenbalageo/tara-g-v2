@@ -406,4 +406,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vsBestMonth => 'vs your best month';
+
+  @override
+  String get whatsNext => 'What\'s Next';
+
+  @override
+  String get yourNextClimb => 'Your next climb';
+
+  @override
+  String get pickForMe => 'Pick for me';
+
+  @override
+  String get shuffle => 'Shuffle';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get noMatchHint => 'No climbs match. Try removing:';
 }

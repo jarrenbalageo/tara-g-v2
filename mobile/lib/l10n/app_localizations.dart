@@ -876,6 +876,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'vs your best month'**
   String get vsBestMonth;
+
+  /// No description provided for @whatsNext.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s Next'**
+  String get whatsNext;
+
+  /// No description provided for @yourNextClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'Your next climb'**
+  String get yourNextClimb;
+
+  /// No description provided for @pickForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick for me'**
+  String get pickForMe;
+
+  /// No description provided for @shuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle'**
+  String get shuffle;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @noMatchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No climbs match. Try removing:'**
+  String get noMatchHint;
 }
 
 class _AppLocalizationsDelegate
