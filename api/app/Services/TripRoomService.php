@@ -21,7 +21,7 @@ class TripRoomService
 {
     public function inviteUrl(string $token): string
     {
-        $base = rtrim((string) env('TRIP_ROOM_WEB_BASE_URL', 'https://tarag.pages.dev'), '/');
+        $base = rtrim((string) config('services.trip_rooms.web_base_url', 'https://tarag.pages.dev'), '/');
 
         return $base.'/j/'.$token;
     }
@@ -97,75 +97,90 @@ class TripRoomService
 
     public function update(User $host, TripRoom $room, array $data): TripRoom
     {
-        $this->assertHost($host, $room);
-        $this->assertStatus($room, ['open']);
+        return DB::transaction(function () use ($host, $room, $data) {
+            $locked = TripRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $this->assertHost($host, $locked);
+            $this->assertStatus($locked, ['open']);
 
-        if (isset($data['max_slots']) && (int) $data['max_slots'] < $this->joinedCount($room)) {
-            $this->fail('validation', 'max_slots cannot be below the current member count.', 422);
-        }
+            if (isset($data['max_slots']) && (int) $data['max_slots'] < $this->joinedCount($locked)) {
+                $this->fail('validation', 'max_slots cannot be below the current member count.', 422);
+            }
 
-        if (isset($data['title'])) {
-            $room->title = $data['title'];
-        }
-        if (isset($data['target_at'])) {
-            $room->target_at = CarbonImmutable::parse($data['target_at'])->setTimezone('UTC');
-        }
-        if (isset($data['max_slots'])) {
-            $room->max_slots = (int) $data['max_slots'];
-        }
-        if (array_key_exists('invite_expires_at', $data) && $data['invite_expires_at'] !== null) {
-            $room->invite_expires_at = CarbonImmutable::parse($data['invite_expires_at'])->setTimezone('UTC');
-        }
-        $room->save();
+            if (isset($data['title'])) {
+                $locked->title = $data['title'];
+            }
+            if (isset($data['target_at'])) {
+                $locked->target_at = CarbonImmutable::parse($data['target_at'])->setTimezone('UTC');
+            }
+            if (isset($data['max_slots'])) {
+                $locked->max_slots = (int) $data['max_slots'];
+            }
+            if (array_key_exists('invite_expires_at', $data) && $data['invite_expires_at'] !== null) {
+                $locked->invite_expires_at = CarbonImmutable::parse($data['invite_expires_at'])->setTimezone('UTC');
+            }
+            $locked->save();
 
-        return $room;
+            return $locked;
+        });
     }
 
     public function lock(User $host, TripRoom $room): TripRoom
     {
-        $this->assertHost($host, $room);
-        $this->assertStatus($room, ['open']);
-        $room->status = 'locked';
-        $room->save();
+        return DB::transaction(function () use ($host, $room) {
+            $locked = TripRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $this->assertHost($host, $locked);
+            $this->assertStatus($locked, ['open']);
+            $locked->status = 'locked';
+            $locked->save();
 
-        return $room;
+            return $locked;
+        });
     }
 
     public function complete(User $host, TripRoom $room): TripRoom
     {
-        $this->assertHost($host, $room);
-        $this->assertStatus($room, ['open', 'locked']);
-        $room->status = 'completed';
-        $room->completed_at = CarbonImmutable::now('UTC');
-        $room->save();
+        return DB::transaction(function () use ($host, $room) {
+            $locked = TripRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $this->assertHost($host, $locked);
+            $this->assertStatus($locked, ['open', 'locked']);
+            $locked->status = 'completed';
+            $locked->completed_at = CarbonImmutable::now('UTC');
+            $locked->save();
 
-        return $room;
+            return $locked;
+        });
     }
 
     public function cancel(User $host, TripRoom $room): TripRoom
     {
-        $this->assertHost($host, $room);
-        $this->assertStatus($room, ['open', 'locked']);
-        $room->status = 'cancelled';
-        $room->cancelled_at = CarbonImmutable::now('UTC');
-        $room->save();
+        return DB::transaction(function () use ($host, $room) {
+            $locked = TripRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $this->assertHost($host, $locked);
+            $this->assertStatus($locked, ['open', 'locked']);
+            $locked->status = 'cancelled';
+            $locked->cancelled_at = CarbonImmutable::now('UTC');
+            $locked->save();
 
-        return $room;
+            return $locked;
+        });
     }
 
     public function rotateInvite(User $host, TripRoom $room, ?string $expiresAt): string
     {
-        $this->assertHost($host, $room);
-        $this->assertStatus($room, ['open', 'locked']);
+        return DB::transaction(function () use ($host, $room, $expiresAt) {
+            $locked = TripRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $this->assertHost($host, $locked);
+            $this->assertStatus($locked, ['open', 'locked']);
 
-        [$token, $hex] = $this->newToken();
-        $room->invite_token_digest = DB::raw("decode('{$hex}', 'hex')");
-        $room->invite_expires_at = $expiresAt !== null
-            ? CarbonImmutable::parse($expiresAt)->setTimezone('UTC')
-            : CarbonImmutable::now('UTC')->addDays(7);
-        $room->save();
+            [$token, $hex] = $this->newToken();
+            $locked->invite_token_digest = DB::raw("decode('{$hex}', 'hex')");
+            $locked->invite_expires_at = $expiresAt !== null
+                ? CarbonImmutable::parse($expiresAt)->setTimezone('UTC')
+                : CarbonImmutable::now('UTC')->addDays(7);
+            $locked->save();
 
-        return $token;
+            return $token;
+        });
     }
 
     public function joinByToken(User $user, string $rawToken): TripRoom
@@ -232,17 +247,19 @@ class TripRoomService
 
     public function leave(User $user, TripRoom $room): void
     {
-        $this->assertMember($user, $room);
-        if ($room->host_user_id === $user->id) {
-            $this->fail('host_cannot_leave', 'Hosts cannot leave their own room. Complete or cancel it instead.', 409);
-        }
-
         DB::transaction(function () use ($user, $room) {
-            TripRoomMember::where('room_id', $room->id)->where('user_id', $user->id)->update([
+            $locked = TripRoom::whereKey($room->id)->lockForUpdate()->firstOrFail();
+            $this->assertMember($user, $locked);
+            if ($locked->host_user_id === $user->id) {
+                $this->fail('host_cannot_leave', 'Hosts cannot leave their own room. Complete or cancel it instead.', 409);
+            }
+            $this->assertStatus($locked, ['open', 'locked']);
+
+            TripRoomMember::where('room_id', $locked->id)->where('user_id', $user->id)->update([
                 'status' => 'left',
                 'left_at' => CarbonImmutable::now('UTC'),
             ]);
-            TripRoomAttendance::where('room_id', $room->id)->where('user_id', $user->id)->delete();
+            TripRoomAttendance::where('room_id', $locked->id)->where('user_id', $user->id)->delete();
         });
     }
 
@@ -321,6 +338,7 @@ class TripRoomService
     public function markAttendance(User $host, TripRoom $room, string $userId, string $status): TripRoomAttendance
     {
         $this->assertHost($host, $room);
+        $this->assertStatus($room, ['open', 'locked']);
         if (! $this->isJoinedMember($room, $userId)) {
             $this->fail('validation', 'That user is not a member of this room.', 422);
         }
@@ -342,6 +360,7 @@ class TripRoomService
     public function confirmAttendance(User $user, TripRoom $room, ?string $checkinId): TripRoomAttendance
     {
         $this->assertMember($user, $room);
+        $this->assertStatus($room, ['open', 'locked']);
 
         if ($checkinId !== null && $checkinId !== '') {
             $checkin = UserCheckin::whereKey($checkinId)
@@ -412,8 +431,10 @@ class TripRoomService
     public function myRooms(User $user, ?string $status): Collection
     {
         return TripRoom::query()
-            ->where('host_user_id', $user->id)
-            ->orWhereHas('members', fn ($q) => $q->where('user_id', $user->id)->where('status', 'joined'))
+            ->where(function ($q) use ($user) {
+                $q->where('host_user_id', $user->id)
+                    ->orWhereHas('members', fn ($m) => $m->where('user_id', $user->id)->where('status', 'joined'));
+            })
             ->when($status !== null, fn ($q) => $q->where('status', $status))
             ->orderBy('target_at')
             ->get();
@@ -484,7 +505,7 @@ class TripRoomService
                     'user_id' => $a->user_id,
                     'status' => $a->status,
                     'confirmed_at' => $a->confirmed_at?->toIso8601String(),
-                    'checkin_id' => $a->checkin_id,
+                    'checkin_id' => $viewer !== null && $a->user_id === $viewer->id ? $a->checkin_id : null,
                 ])
                 ->values()
                 ->all(),

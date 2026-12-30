@@ -35,4 +35,8 @@ return [
         ],
     ],
 
+    'trip_rooms' => [
+        'web_base_url' => env('TRIP_ROOM_WEB_BASE_URL', 'https://tarag.pages.dev'),
+    ],
+
 ];

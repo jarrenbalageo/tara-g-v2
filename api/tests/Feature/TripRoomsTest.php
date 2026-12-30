@@ -286,4 +286,74 @@ class TripRoomsTest extends TestCase
             ->assertJsonPath('data.0.id', $room['id'])
             ->assertJsonPath('data.0.my_attendance_status', 'pending');
     }
+
+    public function test_other_members_checkin_ids_are_hidden(): void
+    {
+        $host = $this->makeUser('Host');
+        $guest = $this->makeUser('Guest');
+        $room = $this->createRoom($host, 5);
+        $this->join($guest, $room['token'])->assertOk();
+
+        $checkin = UserCheckin::create([
+            'user_id' => $guest->id,
+            'destination_id' => $this->destination->id,
+            'method' => 'gps',
+            'verification_status' => 'verified',
+            'logged_at' => CarbonImmutable::now('UTC'),
+            'idempotency_key' => \Illuminate\Support\Str::uuid()->toString(),
+        ]);
+
+        Sanctum::actingAs($guest);
+        $this->postJson("/api/v1/trip-rooms/{$room['id']}/attendance/confirm", [
+            'checkin_id' => $checkin->id,
+        ])->assertOk();
+
+        $guestView = collect($this->getJson("/api/v1/trip-rooms/{$room['id']}")->assertOk()->json('data.attendance'))
+            ->keyBy('user_id');
+        $this->assertSame($checkin->id, $guestView[$guest->id]['checkin_id']);
+
+        Sanctum::actingAs($host);
+        $hostView = collect($this->getJson("/api/v1/trip-rooms/{$room['id']}")->assertOk()->json('data.attendance'))
+            ->keyBy('user_id');
+        $this->assertNull($hostView[$guest->id]['checkin_id']);
+    }
+
+    public function test_terminal_room_rejects_leave_and_attendance_changes(): void
+    {
+        $host = $this->makeUser('Host');
+        $guest = $this->makeUser('Guest');
+        $room = $this->createRoom($host, 5);
+        $this->join($guest, $room['token'])->assertOk();
+
+        Sanctum::actingAs($host);
+        $this->postJson("/api/v1/trip-rooms/{$room['id']}/complete")->assertOk();
+        $this->postJson("/api/v1/trip-rooms/{$room['id']}/attendance", [
+            'user_id' => $guest->id,
+            'status' => 'attended',
+        ])->assertStatus(409)->assertJsonPath('code', 'already_completed');
+
+        Sanctum::actingAs($guest);
+        $this->postJson("/api/v1/trip-rooms/{$room['id']}/attendance/confirm")
+            ->assertStatus(409)->assertJsonPath('code', 'already_completed');
+        $this->postJson("/api/v1/trip-rooms/{$room['id']}/leave")
+            ->assertStatus(409)->assertJsonPath('code', 'already_completed');
+    }
+
+    public function test_status_filter_applies_to_hosted_rooms_and_invite_uses_config(): void
+    {
+        config(['services.trip_rooms.web_base_url' => 'https://example.tarag.test']);
+
+        $host = $this->makeUser('Host');
+        $open = $this->createRoom($host, 5);
+        $done = $this->createRoom($host, 5);
+
+        $this->assertStringStartsWith('https://example.tarag.test/j/', $open['response']->json('data.invite_url'));
+
+        Sanctum::actingAs($host);
+        $this->postJson("/api/v1/trip-rooms/{$done['id']}/complete")->assertOk();
+
+        $this->getJson('/api/v1/trip-rooms?status=completed')->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $done['id']);
+    }
 }
