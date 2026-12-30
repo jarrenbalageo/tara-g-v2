@@ -19,6 +19,7 @@ import 'package:tarag/features/track_records/presentation/pages/check_in_page.da
 import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
 import 'package:tarag/features/community_sites/presentation/pages/community_submissions_page.dart';
 import 'package:tarag/features/community_sites/presentation/pages/submit_site_page.dart';
+import 'package:tarag/features/trail_twin/presentation/pages/trail_twin_page.dart';
 import 'package:tarag/features/trip_rooms/presentation/pages/create_trip_room_page.dart';
 import 'package:tarag/features/trip_rooms/presentation/pages/trip_room_detail_page.dart';
 import 'package:tarag/features/trip_rooms/presentation/pages/trip_rooms_page.dart';
@@ -38,6 +39,7 @@ class AppRouter {
   static const tripRoomNew = '/trip-rooms/new';
   static const communitySites = '/community-sites';
   static const communitySiteNew = '/community-sites/new';
+  static const trailTwin = '/trail-twin';
 
   static String destination(String id) => '$destinations/$id';
 
@@ -69,6 +71,12 @@ class AppRouter {
       return MaterialPageRoute<bool>(
         settings: settings,
         builder: (_) => const SubmitSitePage(),
+      );
+    }
+    if (name == trailTwin) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const TrailTwinPage(),
       );
     }
     if (name == tripRoomNew) {

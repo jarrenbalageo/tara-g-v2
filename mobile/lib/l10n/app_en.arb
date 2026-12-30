@@ -22,8 +22,12 @@
   "stepOf": "Step {step} of {total}",
   "@stepOf": {
     "placeholders": {
-      "step": {"type": "int"},
-      "total": {"type": "int"}
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "register": "Register",
@@ -122,7 +126,7 @@
   "regionXIII": "Region XIII",
   "barmm": "BARMM",
   "summitVerified": "Summit verified",
-  "verifiedNoPoints": "Verified · no points",
+  "verifiedNoPoints": "Verified \u00b7 no points",
   "done": "Done",
   "yourClimbsEmpty": "Your climbs will appear here.",
   "rankings": "Rankings",
@@ -223,5 +227,21 @@
   "gpxFailed": "GPX could not be read",
   "withdrawTitle": "Withdraw this submission?",
   "keepSubmission": "Keep",
-  "submissionSent": "Submission sent for review"
+  "submissionSent": "Submission sent for review",
+  "trailTwin": "Trail Twin",
+  "quarterMonths": "{quarter, select, Q1{Jan – Mar} Q2{Apr – Jun} Q3{Jul – Sep} other{Oct – Dec}}",
+  "@quarterMonths": {"placeholders": {"quarter": {"type": "String"}}},
+  "summitElevation": "Summit elevation",
+  "twinMatchPercent": "{percent}% match",
+  "@twinMatchPercent": {"placeholders": {"percent": {"type": "int"}}},
+  "verifiedSummits": "Verified summits",
+  "activityDays": "Active days",
+  "shareRecap": "Share recap",
+  "recapShareCopied": "Share link copied",
+  "trailTwinOptIn": "Trail Twin matching",
+  "publicRecaps": "Public recaps",
+  "trailTwinOptedOut": "Trail Twin matching is turned off.",
+  "trailTwinInsufficient": "No verified climbs this quarter.",
+  "trailTwinUnmatched": "No Trail Twin match this quarter.",
+  "trailTwinNotReady": "This recap isn't ready yet."
 }

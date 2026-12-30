@@ -1404,6 +1404,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Submission sent for review'**
   String get submissionSent;
+
+  /// No description provided for @trailTwin.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail Twin'**
+  String get trailTwin;
+
+  /// No description provided for @quarterMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'{quarter, select, Q1{Jan – Mar} Q2{Apr – Jun} Q3{Jul – Sep} other{Oct – Dec}}'**
+  String quarterMonths(String quarter);
+
+  /// No description provided for @summitElevation.
+  ///
+  /// In en, this message translates to:
+  /// **'Summit elevation'**
+  String get summitElevation;
+
+  /// No description provided for @twinMatchPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% match'**
+  String twinMatchPercent(int percent);
+
+  /// No description provided for @verifiedSummits.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified summits'**
+  String get verifiedSummits;
+
+  /// No description provided for @activityDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Active days'**
+  String get activityDays;
+
+  /// No description provided for @shareRecap.
+  ///
+  /// In en, this message translates to:
+  /// **'Share recap'**
+  String get shareRecap;
+
+  /// No description provided for @recapShareCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Share link copied'**
+  String get recapShareCopied;
+
+  /// No description provided for @trailTwinOptIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail Twin matching'**
+  String get trailTwinOptIn;
+
+  /// No description provided for @publicRecaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Public recaps'**
+  String get publicRecaps;
+
+  /// No description provided for @trailTwinOptedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Trail Twin matching is turned off.'**
+  String get trailTwinOptedOut;
+
+  /// No description provided for @trailTwinInsufficient.
+  ///
+  /// In en, this message translates to:
+  /// **'No verified climbs this quarter.'**
+  String get trailTwinInsufficient;
+
+  /// No description provided for @trailTwinUnmatched.
+  ///
+  /// In en, this message translates to:
+  /// **'No Trail Twin match this quarter.'**
+  String get trailTwinUnmatched;
+
+  /// No description provided for @trailTwinNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'This recap isn\'t ready yet.'**
+  String get trailTwinNotReady;
 }
 
 class _AppLocalizationsDelegate

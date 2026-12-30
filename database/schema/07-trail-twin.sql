@@ -48,6 +48,8 @@ CREATE TABLE IF NOT EXISTS quarterly_recaps (
     payload jsonb NOT NULL,
     share_token_digest bytea UNIQUE,
     share_expires_at timestamptz,
+    share_card_path text,
+    share_card_status text CHECK (share_card_status IS NULL OR share_card_status IN ('pending', 'ready', 'failed')),
     created_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (period_id, user_id, payload_version),
     CHECK (jsonb_typeof(payload) = 'object'),

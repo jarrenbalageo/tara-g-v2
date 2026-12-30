@@ -670,4 +670,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submissionSent => 'Submission sent for review';
+
+  @override
+  String get trailTwin => 'Trail Twin';
+
+  @override
+  String quarterMonths(String quarter) {
+    String _temp0 = intl.Intl.selectLogic(quarter, {
+      'Q1': 'Jan – Mar',
+      'Q2': 'Apr – Jun',
+      'Q3': 'Jul – Sep',
+      'other': 'Oct – Dec',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get summitElevation => 'Summit elevation';
+
+  @override
+  String twinMatchPercent(int percent) {
+    return '$percent% match';
+  }
+
+  @override
+  String get verifiedSummits => 'Verified summits';
+
+  @override
+  String get activityDays => 'Active days';
+
+  @override
+  String get shareRecap => 'Share recap';
+
+  @override
+  String get recapShareCopied => 'Share link copied';
+
+  @override
+  String get trailTwinOptIn => 'Trail Twin matching';
+
+  @override
+  String get publicRecaps => 'Public recaps';
+
+  @override
+  String get trailTwinOptedOut => 'Trail Twin matching is turned off.';
+
+  @override
+  String get trailTwinInsufficient => 'No verified climbs this quarter.';
+
+  @override
+  String get trailTwinUnmatched => 'No Trail Twin match this quarter.';
+
+  @override
+  String get trailTwinNotReady => 'This recap isn\'t ready yet.';
 }
