@@ -15,6 +15,8 @@ import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart'
 import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
 import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:tarag/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:tarag/features/track_records/presentation/pages/check_in_page.dart';
+import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
 
 class AppRouter {
   static const home = '/';
@@ -26,11 +28,30 @@ class AppRouter {
   static const resetPassword = '/auth/reset-password';
   static const privacy = '/auth/privacy';
   static const destinations = '/destinations';
+  static const trackRecords = '/track-records';
 
   static String destination(String id) => '$destinations/$id';
 
+  static String checkIn(String id) => '$destinations/$id/check-in';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final name = settings.name ?? '';
+    if (name == trackRecords) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const TrackRecordsPage(),
+      );
+    }
+    if (name.startsWith('$destinations/') && name.endsWith('/check-in')) {
+      final rawId = name.substring(
+        destinations.length + 1,
+        name.length - '/check-in'.length,
+      );
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => CheckInPage(destinationId: Uri.decodeComponent(rawId)),
+      );
+    }
     if (name.startsWith('$destinations/')) {
       final id = Uri.decodeComponent(name.substring(destinations.length + 1));
       return MaterialPageRoute<void>(

@@ -53,7 +53,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
         },
         idempotencyKey: idempotencyKey,
       );
-      if (await connectivity.isOnline) {
+      if (await _isOnline()) {
         try {
           return await _syncManual(pending);
         } on Failure catch (failure) {
@@ -80,7 +80,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
     required DateTime loggedAt,
   }) async {
     try {
-      if (await connectivity.isOnline) {
+      if (await _isOnline()) {
         try {
           final json = await remote.createGps(
             destinationId: destinationId,
@@ -282,4 +282,15 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
 
   bool _keepPendingOn(Failure failure) =>
       failure.code == 'offline' || failure.code == 'timeout';
+
+  Future<bool> _isOnline() async {
+    try {
+      return await connectivity.isOnline.timeout(
+        const Duration(seconds: 2),
+        onTimeout: () => true,
+      );
+    } catch (_) {
+      return true;
+    }
+  }
 }

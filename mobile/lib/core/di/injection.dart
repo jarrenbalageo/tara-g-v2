@@ -42,6 +42,8 @@ import 'package:tarag/features/track_records/data/repositories/track_records_rep
 import 'package:tarag/features/track_records/domain/repositories/track_records_repository.dart';
 import 'package:tarag/features/track_records/domain/services/location_service.dart';
 import 'package:tarag/features/track_records/domain/usecases/track_record_usecases.dart';
+import 'package:tarag/features/track_records/presentation/bloc/check_in_bloc.dart';
+import 'package:tarag/features/track_records/presentation/cubit/track_records_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -204,6 +206,19 @@ Future<void> configureDependencies({
   );
   getIt.registerLazySingleton(
     () => GetTrackRecordStats(getIt<TrackRecordsRepository>()),
+  );
+  getIt.registerFactory(
+    () => CheckInBloc(
+      locationService: getIt<LocationService>(),
+      logManualVisit: getIt<LogManualVisit>(),
+      submitGpsCheckIn: getIt<SubmitGpsCheckIn>(),
+    ),
+  );
+  getIt.registerFactory(
+    () => TrackRecordsCubit(
+      listTrackRecords: getIt<ListTrackRecords>(),
+      getTrackRecordStats: getIt<GetTrackRecordStats>(),
+    ),
   );
   getIt.registerLazySingleton(
     () => AuthBloc(

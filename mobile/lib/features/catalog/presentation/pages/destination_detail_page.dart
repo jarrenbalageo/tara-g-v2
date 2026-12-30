@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/error/failure.dart';
+import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/core/widgets/tarag_network_image.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
@@ -40,14 +41,18 @@ class _DestinationDetailView extends StatelessWidget {
         return Scaffold(
           backgroundColor: colors.bg,
           body: Stack(
+            fit: StackFit.expand,
             children: [
               Positioned.fill(
                 child: _body(context, state, destination, l10n, colors),
               ),
               SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.only(left: 20, top: 12),
-                  child: _FloatingBackButton(l10n: l10n),
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 20, top: 12),
+                    child: _FloatingBackButton(l10n: l10n),
+                  ),
                 ),
               ),
             ],
@@ -185,6 +190,18 @@ class _DestinationDetailView extends StatelessWidget {
                     ],
                   ],
                 ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).pushNamed(AppRouter.checkIn(destination.id)),
+                child: Text(l10n.logClimb),
               ),
             ),
           ),
