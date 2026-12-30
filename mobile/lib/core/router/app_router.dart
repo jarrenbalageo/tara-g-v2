@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
+import 'package:tarag/core/widgets/app_shell_page.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/auth/presentation/pages/auth_gate_page.dart';
 import 'package:tarag/features/auth/presentation/pages/consent_page.dart';
 import 'package:tarag/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:tarag/features/auth/presentation/pages/privacy_notice_page.dart';
-import 'package:tarag/features/catalog/presentation/pages/catalog_list_page.dart';
 import 'package:tarag/features/catalog/presentation/pages/destination_detail_page.dart';
 import 'package:tarag/features/auth/presentation/pages/register_page.dart';
 import 'package:tarag/features/auth/presentation/pages/reset_password_page.dart';
@@ -15,6 +15,8 @@ import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart'
 import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
 import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:tarag/features/onboarding/presentation/pages/onboarding_page.dart';
+import 'package:tarag/features/track_records/presentation/pages/check_in_page.dart';
+import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
 
 class AppRouter {
   static const home = '/';
@@ -26,11 +28,30 @@ class AppRouter {
   static const resetPassword = '/auth/reset-password';
   static const privacy = '/auth/privacy';
   static const destinations = '/destinations';
+  static const trackRecords = '/track-records';
 
   static String destination(String id) => '$destinations/$id';
 
+  static String checkIn(String id) => '$destinations/$id/check-in';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final name = settings.name ?? '';
+    if (name == trackRecords) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const TrackRecordsPage(),
+      );
+    }
+    if (name.startsWith('$destinations/') && name.endsWith('/check-in')) {
+      final rawId = name.substring(
+        destinations.length + 1,
+        name.length - '/check-in'.length,
+      );
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => CheckInPage(destinationId: Uri.decodeComponent(rawId)),
+      );
+    }
     if (name.startsWith('$destinations/')) {
       final id = Uri.decodeComponent(name.substring(destinations.length + 1));
       return MaterialPageRoute<void>(
@@ -108,7 +129,7 @@ class _LaunchGate extends StatelessWidget {
           case AuthStatus.submitting:
             return const Scaffold(body: SizedBox.shrink());
           case AuthStatus.authenticated:
-            return const CatalogListPage();
+            return const AppShellPage();
           case AuthStatus.unauthenticated:
           case AuthStatus.failure:
             return const _OnboardingLaunch();

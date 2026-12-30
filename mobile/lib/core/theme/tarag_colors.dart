@@ -16,6 +16,12 @@ class TaragColors {
     required this.hairline,
     required this.border,
     required this.statusError,
+    required this.statusVerified,
+    required this.statusPending,
+    required this.statusReview,
+    required this.statusNeutral,
+    required this.glassFill,
+    required this.glassBorder,
   });
 
   final bool isDark;
@@ -32,6 +38,12 @@ class TaragColors {
   final Color hairline;
   final Color border;
   final Color statusError;
+  final Color statusVerified;
+  final Color statusPending;
+  final Color statusReview;
+  final Color statusNeutral;
+  final Color glassFill;
+  final Color glassBorder;
 
   Color get text => ink;
 
@@ -54,6 +66,12 @@ class TaragColors {
     hairline: Color(0xFFCFCBC8),
     border: Color(0xFF85827E),
     statusError: Color(0xFF7E3B36),
+    statusVerified: Color(0xFF3F5E4A),
+    statusPending: Color(0xFF6B5426),
+    statusReview: Color(0xFF3E5266),
+    statusNeutral: Color(0xFF5C5B59),
+    glassFill: Color(0xE6F4F0ED),
+    glassBorder: Color(0x99FFFFFF),
   );
 
   static const dark = TaragColors(
@@ -71,6 +89,12 @@ class TaragColors {
     hairline: Color(0xFF34322F),
     border: Color(0xFF7A7671),
     statusError: Color(0xFFE0A09A),
+    statusVerified: Color(0xFF9DB8A4),
+    statusPending: Color(0xFFD2BC8C),
+    statusReview: Color(0xFFA6B8C9),
+    statusNeutral: Color(0xFFB5B1AC),
+    glassFill: Color(0xD91C1B19),
+    glassBorder: Color(0x24FFFFFF),
   );
 
   static TaragColors of(BuildContext context) {

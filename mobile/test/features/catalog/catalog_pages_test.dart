@@ -9,7 +9,10 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/storage/app_database.dart';
+import 'package:tarag/core/widgets/tarag_network_image.dart';
 import 'package:tarag/features/catalog/presentation/pages/destination_detail_page.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_filter_chips.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_glass_card.dart';
 import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart';
 import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
 import 'package:tarag/l10n/app_localizations.dart';
@@ -337,6 +340,18 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   }
 }
 
+Future<void> _scrollToAndTap(WidgetTester tester, String label) async {
+  final finder = find.text(label);
+  await tester.scrollUntilVisible(
+    finder,
+    240,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -351,7 +366,7 @@ void main() {
       (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Foundation ready'), findsNothing);
     expect(find.text('Mount Pulag'), findsOneWidget);
     expect(find.text('Mount Daraitan'), findsOneWidget);
@@ -375,7 +390,7 @@ void main() {
   testWidgets('Retry appears only when syncPending is true', (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Retry'), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
@@ -387,7 +402,7 @@ void main() {
       httpClient: _signedInClient(failOnboarding: true),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(
       find.descendant(of: find.byType(AppBar), matching: find.text('Retry')),
       findsOneWidget,
@@ -397,9 +412,10 @@ void main() {
   testWidgets('tapping a row opens detail', (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Pulag'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pulag');
     expect(find.text('Mount Pulag'), findsWidgets);
+    expect(find.byType(CatalogGlassCard), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
     expect(find.text('PHP 150'), findsOneWidget);
     expect(find.text('Catalog'), findsNothing);
   });
@@ -408,8 +424,7 @@ void main() {
       (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Daraitan'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Daraitan');
     expect(find.text('Mount Daraitan'), findsWidgets);
     expect(find.text('Registration'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
@@ -428,8 +443,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Mount Pulag'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pulag');
     expect(find.text('Register at DENR'), findsOneWidget);
     expect(find.text('true'), findsNothing);
     expect(find.text('false'), findsNothing);
@@ -437,8 +451,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Apo'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Apo');
     expect(find.text('true'), findsNothing);
     expect(find.text('false'), findsNothing);
     expect(find.text('Yes'), findsNWidgets(2));
@@ -458,7 +471,7 @@ void main() {
       }),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('No network connection.'), findsOneWidget);
     expect(find.text('No network connection'), findsNothing);
   });
@@ -484,14 +497,14 @@ void main() {
     expect(find.text('No network connection'), findsNothing);
   });
 
-  testWidgets('Pinatubo shows unknown status', (tester) async {
+  testWidgets('Pinatubo shows Status not recently checked', (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Pinatubo'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pinatubo');
     expect(find.text('Mount Pinatubo'), findsWidgets);
-    expect(find.text('Access status'), findsOneWidget);
-    expect(find.text('unknown'), findsWidgets);
+    expect(find.text('STATUS NOT RECENTLY CHECKED'), findsWidgets);
+    expect(find.text('2026-09-01'), findsWidgets);
+    expect(find.byType(TaragImagePlaceholder), findsOneWidget);
   });
 
   testWidgets('empty catalog shows No destinations', (tester) async {
@@ -500,7 +513,7 @@ void main() {
       httpClient: _signedInClient(emptyList: true),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('No destinations'), findsOneWidget);
   });
 
@@ -510,7 +523,7 @@ void main() {
       httpClient: _signedInClient(failList: true),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Could not load destinations'), findsOneWidget);
   });
 
@@ -528,21 +541,49 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(DropdownButton<String?>), findsNWidgets(2));
+    expect(find.byType(DropdownButton<String?>), findsNothing);
+    expect(find.byType(CatalogFilterChips), findsOneWidget);
 
-    await tester.tap(find.byType(DropdownButton<String?>).first);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Viewpoint').last);
+    await tester.ensureVisible(find.text('Viewpoint'));
+    await tester.tap(find.text('Viewpoint'));
     await tester.pumpAndSettle();
     expect(find.text('Mines View Park'), findsOneWidget);
     expect(find.text('Mount Pulag'), findsNothing);
     expect(queries.any((query) => query['category'] == 'viewpoint'), isTrue);
 
-    await tester.tap(find.byType(DropdownButton<String?>).first);
+    await tester.ensureVisible(find.text('All').first);
+    await tester.tap(find.text('All').first);
+    await tester.pumpAndSettle();
+    expect(queries.last.containsKey('category'), isFalse);
+
+    await tester.tap(find.byTooltip('Difficulty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Minor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mines View Park'), findsOneWidget);
+    expect(find.text('Mount Pulag'), findsNothing);
+    expect(queries.any((query) => query['difficulty'] == 'minor'), isTrue);
+
+    await tester.tap(find.byTooltip('Difficulty'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('All').last);
     await tester.pumpAndSettle();
-    expect(queries.last.containsKey('category'), isFalse);
+    expect(queries.last.containsKey('difficulty'), isFalse);
+  });
+
+  testWidgets('list cards show image placeholders and Pinatubo stale status',
+      (tester) async {
+    await _pumpSignedIn(tester, httpClient: _signedInClient());
+    await tester.pumpAndSettle();
+    expect(find.byType(TaragImagePlaceholder), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Mount Pinatubo'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Mount Pinatubo'), findsOneWidget);
+    expect(find.text('STATUS NOT RECENTLY CHECKED'), findsOneWidget);
   });
 
   testWidgets('loadMore requests the next cursor page', (tester) async {
@@ -583,7 +624,7 @@ void main() {
     await _seedCached(db, _pulagDetail);
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Mount Pulag'), findsOneWidget);
     expect(find.text('No network connection.'), findsOneWidget);
 
@@ -683,7 +724,7 @@ void main() {
     await _seedCached(db, _pulagDetail);
     await tester.pumpWidget(const TaragApp());
     await tester.pumpAndSettle();
-    expect(find.text('Catalog'), findsOneWidget);
+    expect(find.text('trails'), findsOneWidget);
     expect(find.text('Mount Pulag'), findsOneWidget);
     expect(find.text('Could not load destinations'), findsOneWidget);
     expect(find.text('No network connection.'), findsNothing);
@@ -725,5 +766,23 @@ void main() {
     await tester.tap(find.text('Missing Peak'));
     await tester.pumpAndSettle();
     expect(find.text('Destination not found.'), findsOneWidget);
+  });
+
+  testWidgets('catalog list and detail do not overflow at 320x568 and 200% text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pumpSignedIn(tester, httpClient: _signedInClient());
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(const TaragApp());
+    await tester.pumpAndSettle();
+    expect(find.text('trails'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await _scrollToAndTap(tester, 'Mount Pulag');
+    expect(find.text('PHP 150'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
