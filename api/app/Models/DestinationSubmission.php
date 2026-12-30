@@ -44,6 +44,7 @@ class DestinationSubmission extends Model
         'possible_duplicate_destination_id',
         'promoted_destination_id',
         'decided_at',
+        'idempotency_key',
     ];
 
     protected function casts(): array

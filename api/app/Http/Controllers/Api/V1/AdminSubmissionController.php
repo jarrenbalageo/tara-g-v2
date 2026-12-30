@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class AdminSubmissionController extends Controller
 {
@@ -52,6 +53,7 @@ class AdminSubmissionController extends Controller
                 (float) $coords->lng,
                 $model->category,
                 $model->id,
+                $request->user(),
             ),
         ]);
     }
@@ -93,10 +95,11 @@ class AdminSubmissionController extends Controller
         $model = $this->resolve($submission);
         $validated = $request->validate([
             'reason' => ['required', 'string', 'max:500'],
+            'difficulty' => ['sometimes', 'nullable', 'string', Rule::in(['minor', 'major', 'technical'])],
         ]);
 
         return $this->handle(fn () => response()->json([
-            'data' => $this->service->present($this->service->approve($request->user(), $model, $validated['reason'])),
+            'data' => $this->service->present($this->service->approve($request->user(), $model, $validated['reason'], $validated['difficulty'] ?? null)),
         ]));
     }
 

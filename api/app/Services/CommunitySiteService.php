@@ -10,6 +10,7 @@ use App\Models\SubmissionModerationEvent;
 use App\Models\SubmissionVerification;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -20,6 +21,9 @@ class CommunitySiteService
     public const DUPLICATE_RADIUS_M = 300;
 
     public const ELIGIBLE_VERIFIED_VISITS = 3;
+
+    /** Matches the default destination claim radius. */
+    public const VERIFICATION_RADIUS_M = 100;
 
     public const REGIONS = [
         'NCR', 'CAR', 'Region I', 'Region II', 'Region III',
@@ -40,16 +44,17 @@ class CommunitySiteService
         float $lng,
         string $category,
         ?string $excludeSubmissionId = null,
+        ?User $viewer = null,
     ): array {
         $destinations = DB::select(
-            "SELECT id, name, slug, category, region,
+            'SELECT id, name, slug, category, region,
                     ROUND(ST_Distance(location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography)::numeric, 2) AS distance_m
              FROM destinations
              WHERE deleted_at IS NULL
                AND category = ?
                AND ST_DWithin(location, ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography, ?)
              ORDER BY distance_m ASC
-             LIMIT 10",
+             LIMIT 10',
             [$lng, $lat, $category, $lng, $lat, self::DUPLICATE_RADIUS_M],
         );
 
@@ -63,6 +68,13 @@ class CommunitySiteService
         if ($excludeSubmissionId !== null) {
             $subSql .= ' AND id <> ?';
             $subParams[] = $excludeSubmissionId;
+        }
+        // Unapproved submissions are private: only their submitter and moderators see them here.
+        if ($viewer === null) {
+            $subSql .= ' AND FALSE';
+        } elseif (! $viewer->is_admin) {
+            $subSql .= ' AND submitted_by_user_id = ?';
+            $subParams[] = $viewer->id;
         }
         $subSql .= ' ORDER BY distance_m ASC LIMIT 10';
         $submissions = DB::select($subSql, $subParams);
@@ -90,6 +102,16 @@ class CommunitySiteService
     /** @param array<string, mixed> $data */
     public function create(User $user, array $data, ?UploadedFile $gpx = null): DestinationSubmission
     {
+        $idempotencyKey = $data['idempotency_key'] ?? null;
+        if ($idempotencyKey !== null) {
+            $existing = DestinationSubmission::where('submitted_by_user_id', $user->id)
+                ->where('idempotency_key', $idempotencyKey)
+                ->first();
+            if ($existing !== null) {
+                return $existing;
+            }
+        }
+
         $lat = (float) $data['latitude'];
         $lng = (float) $data['longitude'];
         $nearby = $this->nearbyCandidates($lat, $lng, $data['category']);
@@ -102,51 +124,64 @@ class CommunitySiteService
             $gpxStatus = 'pending';
         }
 
-        $submission = DB::transaction(function () use ($user, $data, $lat, $lng, $possibleDuplicateId, $gpxPath, $gpxStatus) {
-            $id = Str::uuid()->toString();
-            DB::insert(
-                'INSERT INTO destination_submissions (
+        try {
+            $submission = DB::transaction(function () use ($user, $data, $lat, $lng, $possibleDuplicateId, $gpxPath, $gpxStatus, $idempotencyKey) {
+                $id = Str::uuid()->toString();
+                DB::insert(
+                    'INSERT INTO destination_submissions (
                     id, submitted_by_user_id, name, category, region, province, municipality,
                     location, elevation_m, notes, difficulty, registration_required,
                     registration_note, guide_required, fees_text, access_status,
                     access_status_source_url, access_status_checked_at,
-                    gpx_path, gpx_status, status, possible_duplicate_destination_id
+                    gpx_path, gpx_status, status, possible_duplicate_destination_id, idempotency_key
                  ) VALUES (
                     ?, ?, ?, ?, ?, ?, ?,
                     ST_SetSRID(ST_MakePoint(?, ?), 4326)::geography,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
                  )',
-                [
-                    $id,
-                    $user->id,
-                    $data['name'],
-                    $data['category'],
-                    $data['region'],
-                    $data['province'] ?? null,
-                    $data['municipality'] ?? null,
-                    $lng,
-                    $lat,
-                    $data['elevation_m'] ?? null,
-                    $data['notes'] ?? null,
-                    $data['difficulty'] ?? null,
-                    $data['registration_required'] ?? null,
-                    $data['registration_note'] ?? null,
-                    $data['guide_required'] ?? null,
-                    $data['fees_text'] ?? null,
-                    $data['access_status'] ?? null,
-                    $data['access_status_source_url'] ?? null,
-                    isset($data['access_status_checked_at'])
-                        ? CarbonImmutable::parse($data['access_status_checked_at'])->setTimezone('UTC')->toIso8601String()
-                        : null,
-                    $gpxPath,
-                    $gpxStatus,
-                    'pending',
-                    $possibleDuplicateId,
-                ],
-            );
+                    [
+                        $id,
+                        $user->id,
+                        $data['name'],
+                        $data['category'],
+                        $data['region'],
+                        $data['province'] ?? null,
+                        $data['municipality'] ?? null,
+                        $lng,
+                        $lat,
+                        $data['elevation_m'] ?? null,
+                        $data['notes'] ?? null,
+                        $data['difficulty'] ?? null,
+                        $data['registration_required'] ?? null,
+                        $data['registration_note'] ?? null,
+                        $data['guide_required'] ?? null,
+                        $data['fees_text'] ?? null,
+                        $data['access_status'] ?? null,
+                        $data['access_status_source_url'] ?? null,
+                        isset($data['access_status_checked_at'])
+                            ? CarbonImmutable::parse($data['access_status_checked_at'])->setTimezone('UTC')->toIso8601String()
+                            : null,
+                        $gpxPath,
+                        $gpxStatus,
+                        'pending',
+                        $possibleDuplicateId,
+                        $idempotencyKey,
+                    ],
+                );
 
-            return DestinationSubmission::whereKey($id)->firstOrFail();
-        });
+                return DestinationSubmission::whereKey($id)->firstOrFail();
+            });
+        } catch (UniqueConstraintViolationException $error) {
+            // A concurrent retry with the same key won the insert.
+            $existing = $idempotencyKey === null ? null : DestinationSubmission::where('submitted_by_user_id', $user->id)
+                ->where('idempotency_key', $idempotencyKey)
+                ->first();
+            if ($existing === null) {
+                throw $error;
+            }
+
+            return $existing;
+        }
 
         if ($gpxPath !== null) {
             ParseSubmissionGpxJob::dispatch($submission->id);
@@ -183,7 +218,17 @@ class CommunitySiteService
         float $lat,
         float $lng,
         float $accuracyM,
+        bool $isMock = false,
     ): SubmissionVerification {
+        if ($submission->submitted_by_user_id === $user->id) {
+            $this->fail('forbidden', 'You cannot verify your own submission.', 403);
+        }
+        if ($isMock) {
+            $this->fail('mock_location', 'Mock locations cannot verify a submission.', 422);
+        }
+        if ($accuracyM > 50) {
+            $this->fail('poor_accuracy', 'GPS accuracy is too poor to verify this submission.', 422);
+        }
         if (! in_array($submission->status, ['pending', 'in_review'], true)) {
             $this->fail('invalid_transition', 'This submission is no longer accepting verifications.', 409);
         }
@@ -200,6 +245,9 @@ class CommunitySiteService
             ->first();
         if ($existing !== null) {
             return $existing;
+        }
+        if ($distanceM > self::VERIFICATION_RADIUS_M) {
+            $this->fail('outside_radius', 'You are too far from this site to verify it.', 422);
         }
 
         $id = Str::uuid()->toString();
@@ -231,11 +279,11 @@ class CommunitySiteService
         });
     }
 
-    public function approve(User $admin, DestinationSubmission $submission, string $reason): DestinationSubmission
+    public function approve(User $admin, DestinationSubmission $submission, string $reason, ?string $difficultyOverride = null): DestinationSubmission
     {
         $this->assertAdmin($admin);
 
-        return DB::transaction(function () use ($admin, $submission, $reason) {
+        return DB::transaction(function () use ($admin, $submission, $reason, $difficultyOverride) {
             $locked = DestinationSubmission::whereKey($submission->id)->lockForUpdate()->firstOrFail();
             if ($locked->status === 'approved' || $locked->promoted_destination_id !== null) {
                 $this->fail('already_approved', 'This submission has already been approved.', 409);
@@ -244,7 +292,10 @@ class CommunitySiteService
                 $this->fail('invalid_transition', 'This submission cannot be approved.', 409);
             }
 
-            $difficulty = $locked->difficulty ?? 'minor';
+            $difficulty = $difficultyOverride ?? $locked->difficulty;
+            if ($difficulty === null) {
+                $this->fail('missing_difficulty', 'This submission has no difficulty. Set one when approving.', 422);
+            }
             $basePoints = match ($difficulty) {
                 'major' => 200,
                 'technical' => 300,

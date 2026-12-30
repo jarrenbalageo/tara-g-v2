@@ -111,6 +111,7 @@ class SubmissionDraft {
     this.fees = '',
     this.accessStatus,
     this.gpx,
+    this.idempotencyKey,
   });
 
   final String name;
@@ -130,6 +131,9 @@ class SubmissionDraft {
   /// Not saved with the draft.
   final GpxAttachment? gpx;
 
+  /// Stable for this draft, so a retry after a lost response cannot duplicate it.
+  final String? idempotencyKey;
+
   Map<String, dynamic> toJson() => {
     'name': name,
     'category': category,
@@ -144,6 +148,7 @@ class SubmissionDraft {
     'guide_required': guideRequired,
     'fees': fees,
     'access_status': accessStatus,
+    'idempotency_key': idempotencyKey,
   };
 
   factory SubmissionDraft.fromJson(Map<String, dynamic> json) {
@@ -161,6 +166,7 @@ class SubmissionDraft {
       guideRequired: json['guide_required'] as bool?,
       fees: '${json['fees'] ?? ''}',
       accessStatus: json['access_status'] as String?,
+      idempotencyKey: json['idempotency_key'] as String?,
     );
   }
 }

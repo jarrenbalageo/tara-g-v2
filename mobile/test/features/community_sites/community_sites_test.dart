@@ -53,6 +53,13 @@ class _MockServer {
         'verified_visit_count': 0,
         'eligible_for_review': false,
       };
+      final key = body['idempotency_key'] as String?;
+      if (key != null) {
+        for (final existing in submissions) {
+          if (existing['_key'] == key) return _json({'data': existing}, 201);
+        }
+        created['_key'] = key;
+      }
       submissions.insert(0, created);
       return _json({'data': created}, 201);
     }
@@ -106,6 +113,21 @@ void main() {
 
     await repo.submit(draft);
     expect(await repo.readDraft(), isNull);
+  });
+
+  test('resubmitting a draft reuses its idempotency key', () async {
+    final repo = getIt<CommunitySiteRepository>();
+    const draft = SubmissionDraft(
+      name: 'Retry Ridge',
+      latitude: '16.6',
+      longitude: '120.8',
+      idempotencyKey: '123e4567-e89b-12d3-a456-426614174000',
+    );
+
+    final first = await repo.submit(draft);
+    final second = await repo.submit(draft);
+    expect(second.id, first.id);
+    expect(server.submissions, hasLength(1));
   });
 
   testWidgets('submit flow shows duplicate warning, submits, and withdraws', (

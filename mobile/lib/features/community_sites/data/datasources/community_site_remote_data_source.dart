@@ -46,6 +46,7 @@ class CommunitySiteRemoteDataSource {
       'guide_required': ?draft.guideRequired,
       if (fees.isNotEmpty) 'fees_text': fees,
       'access_status': ?draft.accessStatus,
+      'idempotency_key': ?draft.idempotencyKey,
     };
     final gpx = draft.gpx;
     if (gpx == null) return _api.post('/api/v1/submissions', body: body);

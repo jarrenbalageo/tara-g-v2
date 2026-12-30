@@ -29,6 +29,8 @@ class CommunitySubmissionController extends Controller
                 (float) $validated['latitude'],
                 (float) $validated['longitude'],
                 $validated['category'],
+                null,
+                $request->user(),
             ),
         ]);
     }
@@ -54,6 +56,7 @@ class CommunitySubmissionController extends Controller
             'access_status_source_url' => ['sometimes', 'nullable', 'url', 'max:500'],
             'access_status_checked_at' => ['sometimes', 'nullable', 'date'],
             'gpx' => ['sometimes', 'nullable', 'file', 'max:5120', 'extensions:gpx,xml'],
+            'idempotency_key' => ['sometimes', 'nullable', 'uuid'],
         ]);
 
         return $this->handle(function () use ($request, $validated) {
@@ -107,6 +110,7 @@ class CommunitySubmissionController extends Controller
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'accuracy_m' => ['required', 'numeric', 'between:0,100'],
+            'is_mock' => ['sometimes', 'nullable', 'boolean'],
         ]);
 
         return $this->handle(function () use ($request, $model, $validated) {
@@ -116,6 +120,7 @@ class CommunitySubmissionController extends Controller
                 (float) $validated['latitude'],
                 (float) $validated['longitude'],
                 (float) $validated['accuracy_m'],
+                (bool) ($validated['is_mock'] ?? false),
             );
 
             return response()->json([

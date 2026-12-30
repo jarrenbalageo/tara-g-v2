@@ -302,4 +302,143 @@ XML;
             ->assertJsonPath('data.access_status', 'open')
             ->assertJsonPath('data.gpx_status', 'pending');
     }
+
+    public function test_verifications_require_proximity_accuracy_and_a_different_user(): void
+    {
+        $owner = $this->makeUser('Owner');
+        $visitor = $this->makeUser('Visitor');
+
+        Sanctum::actingAs($owner);
+        $id = $this->postJson('/api/v1/submissions', [
+            'name' => 'North Camp',
+            'category' => 'camp',
+            'region' => 'CAR',
+            'latitude' => 16.6500,
+            'longitude' => 120.8500,
+        ])->assertCreated()->json('data.id');
+
+        // The submitter cannot verify their own site.
+        $this->postJson("/api/v1/submissions/{$id}/verifications", [
+            'latitude' => 16.6500, 'longitude' => 120.8500, 'accuracy_m' => 10,
+        ])->assertStatus(403)->assertJsonPath('code', 'forbidden');
+
+        Sanctum::actingAs($visitor);
+
+        // Far away, poor accuracy and mock locations do not count.
+        $this->postJson("/api/v1/submissions/{$id}/verifications", [
+            'latitude' => 16.7500, 'longitude' => 120.8500, 'accuracy_m' => 10,
+        ])->assertStatus(422)->assertJsonPath('code', 'outside_radius');
+
+        $this->postJson("/api/v1/submissions/{$id}/verifications", [
+            'latitude' => 16.6500, 'longitude' => 120.8500, 'accuracy_m' => 80,
+        ])->assertStatus(422)->assertJsonPath('code', 'poor_accuracy');
+
+        $this->postJson("/api/v1/submissions/{$id}/verifications", [
+            'latitude' => 16.6500, 'longitude' => 120.8500, 'accuracy_m' => 10, 'is_mock' => true,
+        ])->assertStatus(422)->assertJsonPath('code', 'mock_location');
+
+        $this->assertSame(0, DestinationSubmission::findOrFail($id)->verifications()->count());
+
+        $this->postJson("/api/v1/submissions/{$id}/verifications", [
+            'latitude' => 16.6500, 'longitude' => 120.8500, 'accuracy_m' => 10,
+        ])->assertCreated();
+    }
+
+    public function test_resubmitting_with_the_same_idempotency_key_returns_the_same_submission(): void
+    {
+        Sanctum::actingAs($this->makeUser('Hiker'));
+        $payload = [
+            'name' => 'Retry Ridge',
+            'category' => 'peak',
+            'region' => 'CAR',
+            'latitude' => 16.7000,
+            'longitude' => 120.9000,
+            'idempotency_key' => '123e4567-e89b-12d3-a456-426614174000',
+        ];
+
+        $first = $this->postJson('/api/v1/submissions', $payload)->assertCreated();
+        $second = $this->postJson('/api/v1/submissions', $payload)->assertCreated();
+
+        $this->assertSame($first->json('data.id'), $second->json('data.id'));
+        $this->assertSame(1, DestinationSubmission::where('name', 'Retry Ridge')->count());
+
+        $payload['idempotency_key'] = '123e4567-e89b-12d3-a456-426614174001';
+        $third = $this->postJson('/api/v1/submissions', $payload)->assertCreated();
+        $this->assertNotSame($first->json('data.id'), $third->json('data.id'));
+    }
+
+    public function test_nearby_hides_other_users_unapproved_submissions(): void
+    {
+        $owner = $this->makeUser('Owner');
+        $other = $this->makeUser('Other');
+        $admin = $this->makeUser('Admin', true);
+
+        Sanctum::actingAs($owner);
+        $id = $this->postJson('/api/v1/submissions', [
+            'name' => 'Hidden Ridge',
+            'category' => 'peak',
+            'region' => 'CAR',
+            'latitude' => 16.7000,
+            'longitude' => 120.9000,
+        ])->assertCreated()->json('data.id');
+
+        Sanctum::actingAs($other);
+        $this->postJson('/api/v1/submissions', [
+            'name' => 'Neighbor Ridge',
+            'category' => 'peak',
+            'region' => 'CAR',
+            'latitude' => 16.7005,
+            'longitude' => 120.9000,
+        ])->assertCreated();
+
+        // Another signed-in user sees only their own submission, never the owner's.
+        $response = $this->getJson('/api/v1/submissions/nearby?latitude=16.7000&longitude=120.9000&category=peak')
+            ->assertOk()
+            ->assertJsonCount(1, 'data.submissions')
+            ->assertJsonPath('data.submissions.0.name', 'Neighbor Ridge');
+        $this->assertStringNotContainsString('Hidden Ridge', $response->getContent());
+        $this->assertStringNotContainsString($id, $response->getContent());
+
+        // The submitter still sees their own nearby submission.
+        Sanctum::actingAs($owner);
+        $this->getJson('/api/v1/submissions/nearby?latitude=16.7000&longitude=120.9000&category=peak')
+            ->assertOk()
+            ->assertJsonPath('data.submissions.0.id', $id);
+
+        // Moderators see other users' submissions when reviewing duplicates.
+        Sanctum::actingAs($admin);
+        $this->getJson("/api/v1/admin/submissions/{$id}/nearby")
+            ->assertOk()
+            ->assertJsonCount(1, 'data.submissions')
+            ->assertJsonPath('data.submissions.0.name', 'Neighbor Ridge');
+    }
+
+    public function test_approve_without_difficulty_fails_until_the_moderator_sets_one(): void
+    {
+        $hiker = $this->makeUser('Hiker');
+        $admin = $this->makeUser('Admin', true);
+
+        Sanctum::actingAs($hiker);
+        $id = $this->postJson('/api/v1/submissions', [
+            'name' => 'Mystery Peak',
+            'category' => 'peak',
+            'region' => 'CAR',
+            'latitude' => 16.7000,
+            'longitude' => 120.9000,
+        ])->assertCreated()->json('data.id');
+
+        Sanctum::actingAs($admin);
+        $this->postJson("/api/v1/admin/submissions/{$id}/approve", ['reason' => 'ok'])
+            ->assertStatus(422)
+            ->assertJsonPath('code', 'missing_difficulty');
+        $this->assertSame(0, Destination::where('name', 'Mystery Peak')->count());
+
+        $approved = $this->postJson("/api/v1/admin/submissions/{$id}/approve", [
+            'reason' => 'ok', 'difficulty' => 'major',
+        ])->assertOk();
+
+        $destination = Destination::findOrFail($approved->json('data.promoted_destination_id'));
+        $this->assertSame('major', $destination->difficulty);
+        $this->assertSame(200, $destination->base_points);
+    }
 }
