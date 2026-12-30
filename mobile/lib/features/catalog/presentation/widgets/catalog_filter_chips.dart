@@ -45,8 +45,8 @@ class CatalogFilterChips extends StatelessWidget {
               children: [
                 for (var i = 0; i < _categories.length; i++) ...[
                   if (i > 0) const SizedBox(width: 8),
-                  _CategoryChip(
-                    icon: _categoryIcon(_categories[i]),
+                  CatalogFilterChip(
+                    icon: catalogCategoryIcon(_categories[i]),
                     label: _categories[i] == null
                         ? l10n.allCategories
                         : catalogCategoryLabel(l10n, _categories[i]!),
@@ -252,15 +252,16 @@ class _DifficultyOption extends StatelessWidget {
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({
-    required this.icon,
+class CatalogFilterChip extends StatelessWidget {
+  const CatalogFilterChip({
+    super.key,
+    this.icon,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
-  final IconData icon;
+  final IconData? icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -298,8 +299,10 @@ class _CategoryChip extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(icon, size: 16, color: foreground),
-                  const SizedBox(width: 6),
+                  if (icon != null) ...[
+                    Icon(icon, size: 16, color: foreground),
+                    const SizedBox(width: 6),
+                  ],
                   Text(
                     label,
                     style: Theme.of(context).textTheme.labelLarge
@@ -315,7 +318,7 @@ class _CategoryChip extends StatelessWidget {
   }
 }
 
-IconData _categoryIcon(String? category) {
+IconData catalogCategoryIcon(String? category) {
   return switch (category) {
     'peak' => Icons.terrain,
     'trail' => Icons.route,

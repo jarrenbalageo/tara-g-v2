@@ -135,5 +135,14 @@
   "unranked": "Unranked",
   "lastUpdated": "Last updated",
   "thisMonthsClimb": "This month's climb",
-  "vsBestMonth": "vs your best month"
+  "vsBestMonth": "vs your best month",
+  "whatsNext": "What's Next",
+  "yourNextClimb": "Your next climb",
+  "pickForMe": "Pick for me",
+  "shuffle": "Shuffle",
+  "save": "Save",
+  "saved": "Saved",
+  "noMatchHint": "No climbs match. Try removing:",
+  "noClimbsMatch": "No climbs match.",
+  "plannedClimbs": "Planned climbs"
 }

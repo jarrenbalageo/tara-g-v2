@@ -11,6 +11,7 @@ class OutboxEntry {
     required this.idempotencyKey,
     required this.payload,
     required this.synchronized,
+    this.userId,
     this.lastError,
   });
 
@@ -20,6 +21,7 @@ class OutboxEntry {
   final String idempotencyKey;
   final Map<String, dynamic> payload;
   final bool synchronized;
+  final String? userId;
   final String? lastError;
 }
 
@@ -33,6 +35,7 @@ class OutboxStore {
     required String operation,
     required Map<String, dynamic> payload,
     required String idempotencyKey,
+    String? userId,
     DateTime? expiresAt,
   }) async {
     final existing = await (_db.select(_db.outboxMutations)
@@ -44,6 +47,7 @@ class OutboxStore {
     await _db.into(_db.outboxMutations).insert(
       OutboxMutationsCompanion.insert(
         id: idempotencyKey,
+        userId: Value(userId),
         feature: feature,
         operation: operation,
         idempotencyKey: idempotencyKey,
@@ -59,12 +63,15 @@ class OutboxStore {
     return _map(row);
   }
 
-  Future<List<OutboxEntry>> pending() async {
+  Future<List<OutboxEntry>> pending({String? userId}) async {
     final now = DateTime.now().toUtc().toIso8601String();
-    final rows = await (_db.select(_db.outboxMutations)
-          ..where((t) => t.synchronized.equals(0))
-          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
-        .get();
+    final query = _db.select(_db.outboxMutations)
+      ..where((t) => t.synchronized.equals(0))
+      ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]);
+    if (userId != null) {
+      query.where((t) => t.userId.equals(userId));
+    }
+    final rows = await query.get();
     return [
       for (final row in rows)
         if (row.expiresAt == null || row.expiresAt!.compareTo(now) > 0) _map(row),
@@ -98,6 +105,7 @@ class OutboxStore {
       idempotencyKey: row.idempotencyKey,
       payload: jsonDecode(row.payload) as Map<String, dynamic>,
       synchronized: row.synchronized == 1,
+      userId: row.userId,
       lastError: row.lastError,
     );
   }

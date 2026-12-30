@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/features/leaderboards/domain/entities/leaderboard.dart';
 
@@ -79,5 +80,11 @@ class LeaderboardsLocalDataSource {
     final decoded = jsonDecode(row.payload);
     if (decoded is! Map) return null;
     return MyLeaderboardRank.fromJson(Map<String, dynamic>.from(decoded));
+  }
+
+  Future<void> clearMyRanks() async {
+    await (_db.delete(
+      _db.cacheEntries,
+    )..where((t) => t.cacheKey.like('leaderboard:me:%'))).go();
   }
 }

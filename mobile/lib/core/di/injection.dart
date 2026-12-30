@@ -31,6 +31,12 @@ import 'package:tarag/features/auth/domain/usecases/sign_out.dart';
 import 'package:tarag/features/auth/domain/usecases/sync_onboarding_draft.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/leaderboards/data/datasources/leaderboards_local_data_source.dart';
+import 'package:tarag/features/whats_next/data/datasources/whats_next_local_data_source.dart';
+import 'package:tarag/features/whats_next/data/datasources/whats_next_remote_data_source.dart';
+import 'package:tarag/features/whats_next/data/repositories/whats_next_repository_impl.dart';
+import 'package:tarag/features/whats_next/domain/repositories/whats_next_repository.dart';
+import 'package:tarag/features/whats_next/domain/usecases/whats_next_usecases.dart';
+import 'package:tarag/features/whats_next/presentation/pages/whats_next_page.dart';
 import 'package:tarag/features/leaderboards/data/datasources/leaderboards_remote_data_source.dart';
 import 'package:tarag/features/leaderboards/data/repositories/leaderboards_repository_impl.dart';
 import 'package:tarag/features/leaderboards/domain/repositories/leaderboards_repository.dart';
@@ -92,6 +98,7 @@ Future<void> configureDependencies({
   getIt.registerLazySingleton(
     () => OutboxProcessor(
       store: getIt<OutboxStore>(),
+      currentUserId: getIt<SecureTokenStore>().readUserId,
       send: (entry) async {
         if (entry.feature == trackRecordsFeature &&
             entry.operation == manualCheckInOperation) {
@@ -110,8 +117,10 @@ Future<void> configureDependencies({
       connectivity: getIt<ConnectivityMonitor>(),
       outbox: getIt<OutboxProcessor>(),
       gpsQueue: getIt<GpsQueue>(),
+      currentUserId: getIt<SecureTokenStore>().readUserId,
       uploadGps: (capture) =>
           getIt<TrackRecordsRepositoryImpl>().uploadGpsCapture(capture),
+      syncSaves: () => getIt<WhatsNextRepositoryImpl>().syncPendingSaves(),
     ),
   );
   getIt.registerLazySingleton(
@@ -140,6 +149,11 @@ Future<void> configureDependencies({
       remote: getIt<AuthRemoteDataSource>(),
       tokens: getIt<SecureTokenStore>(),
       onboarding: getIt<OnboardingRepository>(),
+      onSignedOut: () async {
+        await getIt<WhatsNextLocalDataSource>().clearUserData();
+        await getIt<TrackRecordsLocalDataSource>().clearSynced();
+        await getIt<LeaderboardsLocalDataSource>().clearMyRanks();
+      },
     ),
   );
   getIt.registerLazySingleton(() => RestoreSession(getIt<AuthRepository>()));
@@ -196,6 +210,7 @@ Future<void> configureDependencies({
       outbox: getIt<OutboxStore>(),
       gpsQueue: getIt<GpsQueue>(),
       connectivity: getIt<ConnectivityMonitor>(),
+      currentUserId: getIt<SecureTokenStore>().readUserId,
     ),
   );
   getIt.registerLazySingleton<TrackRecordsRepository>(
@@ -248,6 +263,45 @@ Future<void> configureDependencies({
     () => LeaderboardCubit(
       getLeaderboard: getIt<GetLeaderboard>(),
       getMyLeaderboardRank: getIt<GetMyLeaderboardRank>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => WhatsNextRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => WhatsNextLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton(
+    () => WhatsNextRepositoryImpl(
+      remote: getIt<WhatsNextRemoteDataSource>(),
+      local: getIt<WhatsNextLocalDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton<WhatsNextRepository>(
+    () => getIt<WhatsNextRepositoryImpl>(),
+  );
+  getIt.registerLazySingleton(
+    () => PickWhatsNext(getIt<WhatsNextRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => FetchWhatsNextDestination(getIt<WhatsNextRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SaveWhatsNextDestination(getIt<WhatsNextRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => UnsaveWhatsNextDestination(getIt<WhatsNextRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ListSavedDestinations(getIt<WhatsNextRepository>()),
+  );
+  getIt.registerFactory(
+    () => WhatsNextCubit(
+      pick: getIt<PickWhatsNext>(),
+      fetchDestination: getIt<FetchWhatsNextDestination>(),
+      save: getIt<SaveWhatsNextDestination>(),
+      unsave: getIt<UnsaveWhatsNextDestination>(),
+      listSaved: getIt<ListSavedDestinations>(),
     ),
   );
   getIt.registerLazySingleton(
