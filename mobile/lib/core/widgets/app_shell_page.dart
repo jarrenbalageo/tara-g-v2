@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/catalog/presentation/pages/catalog_list_page.dart';
+import 'package:tarag/features/leaderboards/presentation/pages/leaderboard_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
@@ -25,6 +26,7 @@ class _AppShellPageState extends State<AppShellPage> {
         children: const [
           CatalogListPage(),
           TrackRecordsPage(),
+          LeaderboardPage(),
         ],
       ),
       bottomNavigationBar: DecoratedBox(
@@ -35,7 +37,7 @@ class _AppShellPageState extends State<AppShellPage> {
         child: SafeArea(
           top: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
               children: [
                 Expanded(
@@ -47,7 +49,7 @@ class _AppShellPageState extends State<AppShellPage> {
                     onTap: () => setState(() => _index = 0),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Expanded(
                   child: _NavItem(
                     icon: Icons.history,
@@ -55,6 +57,16 @@ class _AppShellPageState extends State<AppShellPage> {
                     label: l10n.trackRecords,
                     selected: _index == 1,
                     onTap: () => setState(() => _index = 1),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: _NavItem(
+                    icon: Icons.leaderboard_outlined,
+                    selectedIcon: Icons.leaderboard,
+                    label: l10n.rankings,
+                    selected: _index == 2,
+                    onTap: () => setState(() => _index = 2),
                   ),
                 ),
               ],
