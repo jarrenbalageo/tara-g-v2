@@ -459,6 +459,7 @@ class TripRoomService
             ],
             'host' => $this->userSummary($room->host),
             'is_host' => $viewer !== null && $room->host_user_id === $viewer->id,
+            'my_user_id' => $viewer?->id,
             'my_membership_status' => $myMember?->status,
             'my_attendance_status' => $viewer !== null ? ($attendanceByUser[$viewer->id]?->status ?? null) : null,
             'members' => $joined->map(fn (TripRoomMember $m) => array_merge(
