@@ -12,11 +12,13 @@ class AuthRepositoryImpl implements AuthRepository {
     required this.remote,
     required this.tokens,
     required this.onboarding,
+    this.onSignedOut,
   });
 
   final AuthRemoteDataSource remote;
   final SecureTokenStore tokens;
   final OnboardingRepository onboarding;
+  final Future<void> Function()? onSignedOut;
 
   @override
   Future<AuthSession> register({
@@ -89,6 +91,7 @@ class AuthRepositoryImpl implements AuthRepository {
         // Always drop the local token after a logout attempt.
       }
       await tokens.clear();
+      await onSignedOut?.call();
     } catch (error, stackTrace) {
       debugPrint('AuthRepositoryImpl.signOut: $error\n$stackTrace');
       throw const Failure(

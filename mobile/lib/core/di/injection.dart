@@ -118,6 +118,7 @@ Future<void> configureDependencies({
       gpsQueue: getIt<GpsQueue>(),
       uploadGps: (capture) =>
           getIt<TrackRecordsRepositoryImpl>().uploadGpsCapture(capture),
+      syncSaves: () => getIt<WhatsNextRepositoryImpl>().syncPendingSaves(),
     ),
   );
   getIt.registerLazySingleton(
@@ -146,6 +147,7 @@ Future<void> configureDependencies({
       remote: getIt<AuthRemoteDataSource>(),
       tokens: getIt<SecureTokenStore>(),
       onboarding: getIt<OnboardingRepository>(),
+      onSignedOut: () => getIt<WhatsNextLocalDataSource>().clearUserData(),
     ),
   );
   getIt.registerLazySingleton(() => RestoreSession(getIt<AuthRepository>()));
@@ -262,11 +264,14 @@ Future<void> configureDependencies({
   getIt.registerLazySingleton(
     () => WhatsNextLocalDataSource(getIt<AppDatabase>()),
   );
-  getIt.registerLazySingleton<WhatsNextRepository>(
+  getIt.registerLazySingleton(
     () => WhatsNextRepositoryImpl(
       remote: getIt<WhatsNextRemoteDataSource>(),
       local: getIt<WhatsNextLocalDataSource>(),
     ),
+  );
+  getIt.registerLazySingleton<WhatsNextRepository>(
+    () => getIt<WhatsNextRepositoryImpl>(),
   );
   getIt.registerLazySingleton(
     () => PickWhatsNext(getIt<WhatsNextRepository>()),

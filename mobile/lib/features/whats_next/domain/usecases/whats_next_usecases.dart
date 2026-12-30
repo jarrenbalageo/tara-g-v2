@@ -17,6 +17,8 @@ class FetchWhatsNextDestination {
   final WhatsNextRepository _repository;
 
   Future<Destination> call(String id) => _repository.fetchDestination(id);
+
+  Future<Destination?> last() => _repository.lastPick();
 }
 
 class SaveWhatsNextDestination {

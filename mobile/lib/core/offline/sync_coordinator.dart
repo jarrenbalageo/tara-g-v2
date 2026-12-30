@@ -11,6 +11,7 @@ class SyncCoordinator with WidgetsBindingObserver {
     required this.outbox,
     required this.gpsQueue,
     this.uploadGps,
+    this.syncSaves,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
@@ -18,6 +19,7 @@ class SyncCoordinator with WidgetsBindingObserver {
   final OutboxProcessor outbox;
   final GpsQueue gpsQueue;
   final Future<void> Function(GpsCapture capture)? uploadGps;
+  final Future<void> Function()? syncSaves;
   final DateTime Function() now;
 
   StreamSubscription<bool>? _subscription;
@@ -45,6 +47,11 @@ class SyncCoordinator with WidgetsBindingObserver {
     if (!await connectivity.isOnline) return;
     await gpsQueue.dropExpired(now: now());
     await outbox.processPending();
+    try {
+      await syncSaves?.call();
+    } catch (error) {
+      debugPrint('Saved destinations sync failed: $error');
+    }
     final upload = uploadGps;
     if (upload == null) return;
     final pending = await gpsQueue.pending(now: now());

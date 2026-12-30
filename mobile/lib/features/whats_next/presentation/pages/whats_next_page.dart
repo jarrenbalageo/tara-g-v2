@@ -1,20 +1,20 @@
-import 'dart:math' as math;
-
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/error/failure.dart';
+import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/core/widgets/tarag_network_image.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
 import 'package:tarag/features/catalog/presentation/catalog_format.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_filter_chips.dart';
 import 'package:tarag/features/catalog/presentation/widgets/difficulty_chip.dart';
 import 'package:tarag/features/catalog/presentation/widgets/status_chip.dart';
 import 'package:tarag/features/whats_next/domain/entities/whats_next.dart';
 import 'package:tarag/features/whats_next/domain/usecases/whats_next_usecases.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
-enum WhatsNextStatus { initial, picking, result, empty, saved, error }
+enum WhatsNextStatus { initial, picking, result, empty, error }
 
 class WhatsNextState {
   const WhatsNextState({
@@ -23,7 +23,7 @@ class WhatsNextState {
     this.destination,
     this.relax = const [],
     this.failure,
-    this.saved = false,
+    this.planned = const [],
   });
 
   final WhatsNextStatus status;
@@ -31,9 +31,10 @@ class WhatsNextState {
   final Destination? destination;
   final List<String> relax;
   final Failure? failure;
-  final bool saved;
+  final List<Destination> planned;
 
   bool get busy => status == WhatsNextStatus.picking;
+  bool get saved => planned.any((d) => d.id == destination?.id);
 
   WhatsNextState copyWith({
     WhatsNextStatus? status,
@@ -41,16 +42,15 @@ class WhatsNextState {
     Destination? destination,
     List<String>? relax,
     Failure? failure,
-    bool? saved,
-    bool clearFailure = false,
+    List<Destination>? planned,
   }) {
     return WhatsNextState(
       status: status ?? this.status,
       filter: filter ?? this.filter,
       destination: destination ?? this.destination,
       relax: relax ?? this.relax,
-      failure: clearFailure ? null : (failure ?? this.failure),
-      saved: saved ?? this.saved,
+      failure: failure ?? this.failure,
+      planned: planned ?? this.planned,
     );
   }
 }
@@ -70,37 +70,62 @@ class WhatsNextCubit extends Cubit<WhatsNextState> {
   final UnsaveWhatsNextDestination _unsave;
   final ListSavedDestinations _listSaved;
 
-  final Set<String> _savedIds = {};
-  bool _savedLoaded = false;
+  bool _saving = false;
+
+  /// Shows cached data first, then refreshes planned climbs from the server.
+  Future<void> load() async {
+    try {
+      final last = await _fetchDestination.last();
+      final cached = await _listSaved.cached();
+      if (isClosed) return;
+      final showLast =
+          last != null && state.status == WhatsNextStatus.initial;
+      emit(
+        state.copyWith(
+          status: showLast ? WhatsNextStatus.result : null,
+          destination: showLast ? last : null,
+          planned: cached,
+        ),
+      );
+      final planned = await _listSaved();
+      if (isClosed || _saving) return;
+      emit(state.copyWith(planned: planned));
+    } catch (error) {
+      debugPrint('WhatsNextCubit.load: $error');
+    }
+  }
 
   void setFilter(WhatsNextFilter filter) {
     if (isClosed) return;
     emit(state.copyWith(filter: filter));
   }
 
+  Future<void> relax(String constraint) {
+    setFilter(switch (constraint) {
+      'difficulties' => state.filter.copyWith(difficulties: const []),
+      _ => state.filter.copyWith(categories: const []),
+    });
+    return pick();
+  }
+
   Future<void> pick() async {
-    emit(state.copyWith(status: WhatsNextStatus.picking, clearFailure: true));
+    if (state.busy) return;
+    emit(state.copyWith(status: WhatsNextStatus.picking));
     try {
       final result = await _pick(state.filter);
       if (isClosed) return;
       if (result.destinationId == null) {
         emit(
-          state.copyWith(
-            status: WhatsNextStatus.empty,
-            relax: result.relax,
-          ),
+          state.copyWith(status: WhatsNextStatus.empty, relax: result.relax),
         );
         return;
       }
       final destination = await _fetchDestination(result.destinationId!);
       if (isClosed) return;
-      await _ensureSavedLoaded();
       emit(
         state.copyWith(
           status: WhatsNextStatus.result,
           destination: destination,
-          saved: _savedIds.contains(destination.id),
-          relax: const [],
         ),
       );
     } on Failure catch (failure) {
@@ -111,49 +136,34 @@ class WhatsNextCubit extends Cubit<WhatsNextState> {
 
   Future<void> toggleSave() async {
     final destination = state.destination;
-    if (destination == null || state.busy) return;
-    final currentlySaved = state.saved;
-    emit(state.copyWith(saved: !currentlySaved));
+    if (destination == null || state.busy || _saving) return;
+    _saving = true;
+    final before = state.planned;
+    final wasSaved = state.saved;
+    emit(
+      state.copyWith(
+        status: WhatsNextStatus.result,
+        planned: wasSaved
+            ? [
+                for (final d in before)
+                  if (d.id != destination.id) d,
+              ]
+            : [destination, ...before],
+      ),
+    );
     try {
-      if (currentlySaved) {
-        await _unsave(destination.id);
-        _savedIds.remove(destination.id);
-      } else {
-        await _save(destination.id);
-        _savedIds.add(destination.id);
-      }
-      if (isClosed) return;
-      emit(state.copyWith(status: WhatsNextStatus.saved));
+      await (wasSaved ? _unsave(destination.id) : _save(destination.id));
     } on Failure catch (failure) {
       if (isClosed) return;
       emit(
         state.copyWith(
-          saved: currentlySaved,
+          planned: before,
           status: WhatsNextStatus.error,
           failure: failure,
         ),
       );
-    }
-  }
-
-  Future<void> _ensureSavedLoaded() async {
-    if (_savedLoaded) return;
-    _savedLoaded = true;
-    try {
-      final saved = await _listSaved();
-      _savedIds
-        ..clear()
-        ..addAll(saved.map((d) => d.id));
-    } on Failure {
-      // Offline cache may still have ids; fall through with empty set.
-      try {
-        final cached = await _listSaved.cached();
-        _savedIds
-          ..clear()
-          ..addAll(cached.map((d) => d.id));
-      } catch (_) {
-        // Keep empty set; save state will reflect server on next pick.
-      }
+    } finally {
+      _saving = false;
     }
   }
 }
@@ -164,7 +174,7 @@ class WhatsNextPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<WhatsNextCubit>(),
+      create: (_) => getIt<WhatsNextCubit>()..load(),
       child: const _WhatsNextView(),
     );
   }
@@ -177,39 +187,62 @@ class _WhatsNextView extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final fade = Duration(
+      milliseconds: MediaQuery.disableAnimationsOf(context) ? 120 : 200,
+    );
     return Scaffold(
       backgroundColor: colors.bg,
       appBar: AppBar(title: Text(l10n.whatsNext)),
       body: BlocBuilder<WhatsNextCubit, WhatsNextState>(
         builder: (context, state) {
+          final cubit = context.read<WhatsNextCubit>();
+          final destination = state.destination;
+          final empty = state.status == WhatsNextStatus.empty;
+          final showCard = destination != null && !state.busy && !empty;
           return ListView(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
             children: [
-              _FilterBar(state: state),
+              _Filters(filter: state.filter, onChanged: cubit.setFilter),
               const SizedBox(height: 16),
-              if (state.busy)
-                const _CompassLoader()
-              else if (state.status == WhatsNextStatus.empty)
-                _EmptyCard(relax: state.relax, l10n: l10n, colors: colors)
-              else if (state.destination != null)
-                _NextClimbCard(
-                  destination: state.destination!,
-                  saved: state.saved,
-                  onSave: () => context.read<WhatsNextCubit>().toggleSave(),
-                  onShuffle: () => context.read<WhatsNextCubit>().pick(),
-                )
-              else if (state.status == WhatsNextStatus.error &&
-                  state.failure != null)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 40),
-                  child: Center(
-                    child: Text(
-                      _failureText(state.failure!, l10n),
-                      style: TextStyle(color: colors.inkMuted),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
+              if (state.status == WhatsNextStatus.error &&
+                  state.failure != null) ...[
+                _ErrorRow(message: _failureText(state.failure!, l10n)),
+                const SizedBox(height: 16),
+              ],
+              AnimatedSwitcher(
+                duration: fade,
+                child: state.busy
+                    ? const _CompassLoader()
+                    : empty
+                    ? _EmptyResult(relax: state.relax, onRelax: cubit.relax)
+                    : destination == null
+                    ? const SizedBox.shrink()
+                    : _NextClimbCard(
+                        key: ValueKey(destination.id),
+                        destination: destination,
+                        saved: state.saved,
+                        onSave: cubit.toggleSave,
+                        onShuffle: cubit.pick,
+                      ),
+              ),
+              // Shuffle on the card already picks again.
+              if (!showCard)
+                FilledButton(
+                  onPressed: state.busy ? null : cubit.pick,
+                  child: Text(l10n.pickForMe),
                 ),
+              if (state.planned.isNotEmpty) ...[
+                const SizedBox(height: 32),
+                Text(
+                  l10n.plannedClimbs.toUpperCase(),
+                  semanticsLabel: l10n.plannedClimbs,
+                  style: catalogMono(colors),
+                ),
+                for (final climb in state.planned) ...[
+                  const SizedBox(height: 12),
+                  _PlannedRow(destination: climb),
+                ],
+              ],
             ],
           );
         },
@@ -218,140 +251,108 @@ class _WhatsNextView extends StatelessWidget {
   }
 }
 
-class _FilterBar extends StatelessWidget {
-  const _FilterBar({required this.state});
+class _Filters extends StatelessWidget {
+  const _Filters({required this.filter, required this.onChanged});
 
-  final WhatsNextState state;
+  final WhatsNextFilter filter;
+  final ValueChanged<WhatsNextFilter> onChanged;
 
   @override
   Widget build(BuildContext context) {
-    final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final cubit = context.read<WhatsNextCubit>();
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.hairline, width: 1),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              l10n.yourNextClimb.toUpperCase(),
-              style: catalogMono(colors),
-            ),
-            const SizedBox(height: 10),
-            _FilterRow(
-              label: l10n.difficulty,
-              values: const ['minor', 'major', 'technical'],
-              selected: state.filter.difficulties,
-              onToggle: (value) {
-                final next = [...state.filter.difficulties];
-                next.contains(value) ? next.remove(value) : next.add(value);
-                cubit.setFilter(
-                  state.filter.copyWith(difficulties: next),
-                );
-              },
-            ),
-            const SizedBox(height: 8),
-            _FilterRow(
-              label: l10n.category,
-              values: const ['peak', 'trail', 'camp', 'viewpoint', 'waterfall', 'landmark'],
-              selected: state.filter.categories,
-              onToggle: (value) {
-                final next = [...state.filter.categories];
-                next.contains(value) ? next.remove(value) : next.add(value);
-                cubit.setFilter(state.filter.copyWith(categories: next));
-              },
-            ),
-            const SizedBox(height: 16),
-            FilledButton(
-              onPressed: state.busy ? null : () => cubit.pick(),
-              child: Text(l10n.pickForMe),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _FilterRow extends StatelessWidget {
-  const _FilterRow({
-    required this.label,
-    required this.values,
-    required this.selected,
-    required this.onToggle,
-  });
-
-  final String label;
-  final List<String> values;
-  final List<String> selected;
-  final ValueChanged<String> onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = TaragColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label.toUpperCase(), style: catalogMono(colors)),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        _ChipRow(
+          label: l10n.difficulty,
           children: [
-            for (final value in values)
-              _FilterChip(
-                label: value,
-                selected: selected.contains(value),
-                onTap: () => onToggle(value),
+            for (final value in const ['minor', 'major', 'technical'])
+              CatalogFilterChip(
+                label: catalogDifficultyLabel(l10n, value),
+                selected: filter.difficulties.contains(value),
+                onTap: () => onChanged(
+                  filter.copyWith(
+                    difficulties: _toggled(filter.difficulties, value),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        _ChipRow(
+          label: l10n.category,
+          children: [
+            for (final value in const [
+              'peak',
+              'trail',
+              'camp',
+              'viewpoint',
+              'waterfall',
+              'landmark',
+            ])
+              CatalogFilterChip(
+                icon: catalogCategoryIcon(value),
+                label: catalogCategoryLabel(l10n, value),
+                selected: filter.categories.contains(value),
+                onTap: () => onChanged(
+                  filter.copyWith(
+                    categories: _toggled(filter.categories, value),
+                  ),
+                ),
               ),
           ],
         ),
       ],
     );
   }
+
+  List<String> _toggled(List<String> values, String value) =>
+      values.contains(value)
+      ? [
+          for (final v in values)
+            if (v != value) v,
+        ]
+      : [...values, value];
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+class _ChipRow extends StatelessWidget {
+  const _ChipRow({required this.label, required this.children});
 
   final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: label,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(spacing: 8, children: children),
+      ),
+    );
+  }
+}
+
+class _ErrorRow extends StatelessWidget {
+  const _ErrorRow({required this.message});
+
+  final String message;
 
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
-    return Material(
-      color: selected ? colors.pill : colors.surface,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? colors.pill : colors.hairline,
-          width: 1,
-        ),
-      ),
-      child: InkWell(
-        onTap: onTap,
-        customBorder: const StadiumBorder(),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: selected ? colors.onPill : colors.ink,
-            ),
+    return Semantics(
+      liveRegion: true,
+      child: Row(
+        children: [
+          Icon(Icons.error_outline, size: 18, color: colors.statusError),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(message, style: TextStyle(color: colors.statusError)),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -366,10 +367,26 @@ class _CompassLoader extends StatefulWidget {
 
 class _CompassLoaderState extends State<_CompassLoader>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat();
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
 
   @override
   void dispose() {
@@ -379,25 +396,16 @@ class _CompassLoaderState extends State<_CompassLoader>
 
   @override
   Widget build(BuildContext context) {
-    final colors = TaragColors.of(context);
-    final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-      );
-    }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
+      padding: const EdgeInsets.symmetric(vertical: 48),
       child: Center(
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, _) {
-            return Transform.rotate(
-              angle: _controller.value * 2 * math.pi,
-              child: Icon(Icons.explore_outlined, size: 40, color: colors.inkMuted),
-            );
-          },
+        child: RotationTransition(
+          turns: _controller,
+          child: Icon(
+            Icons.explore_outlined,
+            size: 48,
+            color: TaragColors.of(context).inkMuted,
+          ),
         ),
       ),
     );
@@ -406,6 +414,7 @@ class _CompassLoaderState extends State<_CompassLoader>
 
 class _NextClimbCard extends StatelessWidget {
   const _NextClimbCard({
+    super.key,
     required this.destination,
     required this.saved,
     required this.onSave,
@@ -421,115 +430,207 @@ class _NextClimbCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final isUnknown = destination.accessStatus == 'unknown';
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colors.hairline, width: 1),
+    final radius = BorderRadius.circular(24);
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: colors.hairline, width: 1),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: colors.accent,
-                    shape: BoxShape.circle,
+      child: InkWell(
+        onTap: () => _openDestination(context, destination.id),
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: colors.accent,
+                      shape: BoxShape.circle,
+                    ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.yourNextClimb.toUpperCase(),
-                  style: catalogMono(colors, color: colors.accentInk),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            const TaragNetworkImage(
-              imageUrl: null,
-              width: double.infinity,
-              height: 180,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
-              placeholderIconSize: 44,
-            ),
-            const SizedBox(height: 14),
-            Text(
-              destination.name,
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                DifficultyChip(difficulty: destination.difficulty),
-                StatusChip(status: destination.accessStatus),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: FilledButton(
-                    onPressed: onSave,
-                    child: Text(saved ? l10n.saved : l10n.save),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.yourNextClimb.toUpperCase(),
+                      semanticsLabel: l10n.yourNextClimb,
+                      style: catalogMono(colors, color: colors.accentInk),
+                    ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const TaragNetworkImage(
+                imageUrl: null,
+                width: double.infinity,
+                height: 180,
+                borderRadius: BorderRadius.all(Radius.circular(16)),
+                placeholderIconSize: 44,
+              ),
+              const SizedBox(height: 16),
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  destination.name,
+                  style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  flex: 1,
-                  child: OutlinedButton(
+              ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  DifficultyChip(difficulty: destination.difficulty),
+                  StatusChip(status: destination.accessStatus),
+                  if (destination.accessStatusCheckedAt != null)
+                    Text(
+                      catalogDateLabel(l10n, destination.accessStatusCheckedAt),
+                      semanticsLabel:
+                          '${l10n.lastChecked} ${catalogDateLabel(l10n, destination.accessStatusCheckedAt)}',
+                      style: catalogMono(colors),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton.icon(
+                      onPressed: onSave,
+                      icon: Icon(
+                        saved ? Icons.bookmark : Icons.bookmark_outline,
+                        size: 20,
+                      ),
+                      label: Text(saved ? l10n.saved : l10n.save),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.outlined(
                     onPressed: onShuffle,
-                    child: Text(l10n.shuffle),
+                    tooltip: l10n.shuffle,
+                    icon: const Icon(Icons.shuffle, size: 20),
+                    style: IconButton.styleFrom(
+                      foregroundColor: colors.ink,
+                      side: BorderSide(color: colors.border),
+                      minimumSize: const Size.square(48),
+                    ),
                   ),
-                ),
-              ],
-            ),
-            if (isUnknown) ...[
-              const SizedBox(height: 10),
-              Text(
-                l10n.statusNotRecentlyChecked,
-                style: catalogMono(colors),
+                ],
               ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _EmptyCard extends StatelessWidget {
-  const _EmptyCard({required this.relax, required this.l10n, required this.colors});
+class _EmptyResult extends StatelessWidget {
+  const _EmptyResult({required this.relax, required this.onRelax});
 
   final List<String> relax;
-  final AppLocalizations l10n;
-  final TaragColors colors;
+  final ValueChanged<String> onRelax;
 
   @override
   Widget build(BuildContext context) {
-    final hint = relax.isEmpty
-        ? l10n.noMatchHint
-        : '${l10n.noMatchHint} ${relax.join(', ')}.';
+    final l10n = AppLocalizations.of(context);
+    final removable = {
+      if (relax.contains('difficulties')) 'difficulties': l10n.difficulty,
+      if (relax.contains('categories')) 'categories': l10n.category,
+    };
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Center(
-        child: Text(
-          hint,
-          style: TextStyle(color: colors.inkMuted),
-          textAlign: TextAlign.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              removable.isEmpty ? l10n.noClimbsMatch : l10n.noMatchHint,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+          ),
+          for (final MapEntry(:key, :value) in removable.entries) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => onRelax(key),
+              icon: const Icon(Icons.close, size: 18),
+              label: Text(value),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _PlannedRow extends StatelessWidget {
+  const _PlannedRow({required this.destination});
+
+  final Destination destination;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TaragColors.of(context);
+    final radius = BorderRadius.circular(16);
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: colors.hairline, width: 1),
+      ),
+      child: InkWell(
+        onTap: () => _openDestination(context, destination.id),
+        borderRadius: radius,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
+            children: [
+              const TaragNetworkImage(
+                imageUrl: null,
+                width: 48,
+                height: 48,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
+                placeholderIconSize: 20,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      destination.name,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        DifficultyChip(difficulty: destination.difficulty),
+                        StatusChip(status: destination.accessStatus),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
+
+void _openDestination(BuildContext context, String id) =>
+    Navigator.of(context).pushNamed(AppRouter.destination(id));
 
 String _failureText(Failure failure, AppLocalizations l10n) {
   if (failure.code == 'offline') return l10n.offline;

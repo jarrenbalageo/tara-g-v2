@@ -918,6 +918,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No climbs match. Try removing:'**
   String get noMatchHint;
+
+  /// No description provided for @noClimbsMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No climbs match.'**
+  String get noClimbsMatch;
+
+  /// No description provided for @plannedClimbs.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned climbs'**
+  String get plannedClimbs;
 }
 
 class _AppLocalizationsDelegate

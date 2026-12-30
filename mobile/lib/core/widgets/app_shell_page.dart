@@ -38,50 +38,54 @@ class _AppShellPageState extends State<AppShellPage> {
         ),
         child: SafeArea(
           top: false,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: _NavItem(
-                    icon: Icons.terrain_outlined,
-                    selectedIcon: Icons.terrain,
-                    label: l10n.catalogTitle,
-                    selected: _index == 0,
-                    onTap: () => setState(() => _index = 0),
+          // InkWell needs a Material above the bar's painted background.
+          child: Material(
+            type: MaterialType.transparency,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _NavItem(
+                      icon: Icons.terrain_outlined,
+                      selectedIcon: Icons.terrain,
+                      label: l10n.catalogTitle,
+                      selected: _index == 0,
+                      onTap: () => setState(() => _index = 0),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: _NavItem(
-                    icon: Icons.explore_outlined,
-                    selectedIcon: Icons.explore,
-                    label: l10n.whatsNext,
-                    selected: _index == 1,
-                    onTap: () => setState(() => _index = 1),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _NavItem(
+                      icon: Icons.explore_outlined,
+                      selectedIcon: Icons.explore,
+                      label: l10n.whatsNext,
+                      selected: _index == 1,
+                      onTap: () => setState(() => _index = 1),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: _NavItem(
-                    icon: Icons.history,
-                    selectedIcon: Icons.history,
-                    label: l10n.trackRecords,
-                    selected: _index == 2,
-                    onTap: () => setState(() => _index = 2),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _NavItem(
+                      icon: Icons.history,
+                      selectedIcon: Icons.history,
+                      label: l10n.trackRecords,
+                      selected: _index == 2,
+                      onTap: () => setState(() => _index = 2),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: _NavItem(
-                    icon: Icons.leaderboard_outlined,
-                    selectedIcon: Icons.leaderboard,
-                    label: l10n.rankings,
-                    selected: _index == 3,
-                    onTap: () => setState(() => _index = 3),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _NavItem(
+                      icon: Icons.leaderboard_outlined,
+                      selectedIcon: Icons.leaderboard,
+                      label: l10n.rankings,
+                      selected: _index == 3,
+                      onTap: () => setState(() => _index = 3),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -108,44 +112,49 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
-    final fg = selected ? colors.onPill : colors.inkMuted;
     return Semantics(
       button: true,
       selected: selected,
       label: label,
+      excludeSemantics: true,
+      onTap: onTap,
       child: Tooltip(
         message: label,
-        child: Material(
-          color: selected ? colors.pill : Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(999),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: selected ? colors.pill : null,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                  child: Icon(
+                    selected ? selectedIcon : icon,
+                    size: 20,
+                    color: selected ? colors.onPill : colors.inkMuted,
+                  ),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(selected ? selectedIcon : icon, size: 20, color: fg),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(
-                          context,
-                        ).textTheme.labelLarge?.copyWith(color: fg),
-                      ),
+                const SizedBox(height: 4),
+                // Large text shrinks to the tab width instead of truncating.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                      fontSize: 12,
+                      color: selected ? colors.ink : colors.inkMuted,
                     ),
-                  ],
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ),

@@ -6,6 +6,8 @@ abstract class WhatsNextRepository {
 
   Future<Destination> fetchDestination(String id);
 
+  Future<Destination?> lastPick();
+
   Future<void> saveDestination(String destinationId);
 
   Future<void> unsaveDestination(String destinationId);

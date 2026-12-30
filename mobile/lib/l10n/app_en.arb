@@ -142,5 +142,7 @@
   "shuffle": "Shuffle",
   "save": "Save",
   "saved": "Saved",
-  "noMatchHint": "No climbs match. Try removing:"
+  "noMatchHint": "No climbs match. Try removing:",
+  "noClimbsMatch": "No climbs match.",
+  "plannedClimbs": "Planned climbs"
 }

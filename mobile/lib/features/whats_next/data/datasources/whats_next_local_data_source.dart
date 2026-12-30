@@ -4,6 +4,12 @@ import 'package:drift/drift.dart';
 import 'package:tarag/core/storage/app_database.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
 
+// Values of CachedSavedDestinations.synchronized.
+const _pendingSave = 0;
+const _synced = 1;
+const _pendingRemoval = 2;
+const _lastPickKey = 'whats_next:last_pick';
+
 class WhatsNextLocalDataSource {
   WhatsNextLocalDataSource(this._db);
 
@@ -49,7 +55,7 @@ class WhatsNextLocalDataSource {
             CachedSavedDestinationsCompanion.insert(
               destinationId: destinationId,
               savedAt: DateTime.now().toUtc().toIso8601String(),
-              synchronized: const Value(1),
+              synchronized: const Value(_synced),
             ),
           );
     } else {
@@ -59,37 +65,94 @@ class WhatsNextLocalDataSource {
     }
   }
 
-  Future<void> markSavedPending(String destinationId) async {
+  Future<void> markSavedPending(String destinationId) =>
+      _queue(destinationId, _pendingSave);
+
+  Future<void> markUnsavedPending(String destinationId) =>
+      _queue(destinationId, _pendingRemoval);
+
+  Future<void> _queue(String destinationId, int state) async {
     await _db
         .into(_db.cachedSavedDestinations)
         .insertOnConflictUpdate(
           CachedSavedDestinationsCompanion.insert(
             destinationId: destinationId,
             savedAt: DateTime.now().toUtc().toIso8601String(),
-            synchronized: const Value(0),
+            synchronized: Value(state),
           ),
         );
   }
 
+  /// Unsynced changes: destination id to whether it should end up saved.
+  Future<Map<String, bool>> pendingSaves() async {
+    final rows = await (_db.select(
+      _db.cachedSavedDestinations,
+    )..where((t) => t.synchronized.equals(_synced).not())).get();
+    return {
+      for (final row in rows)
+        row.destinationId: row.synchronized == _pendingSave,
+    };
+  }
+
   Future<List<String>> savedIds() async {
-    final rows = await _db.select(_db.cachedSavedDestinations).get();
+    final rows =
+        await (_db.select(_db.cachedSavedDestinations)
+              ..where((t) => t.synchronized.equals(_pendingRemoval).not())
+              ..orderBy([(t) => OrderingTerm.desc(t.savedAt)]))
+            .get();
     return [for (final row in rows) row.destinationId];
   }
 
+  /// Replaces synced rows with the server list; unsynced changes win.
   Future<void> replaceSavedIds(List<String> ids) async {
+    final now = DateTime.now().toUtc();
     await _db.transaction(() async {
-      await _db.delete(_db.cachedSavedDestinations).go();
-      for (final id in ids) {
+      await (_db.delete(
+        _db.cachedSavedDestinations,
+      )..where((t) => t.synchronized.equals(_synced))).go();
+      for (var i = 0; i < ids.length; i++) {
         await _db
             .into(_db.cachedSavedDestinations)
             .insert(
               CachedSavedDestinationsCompanion.insert(
-                destinationId: id,
-                savedAt: DateTime.now().toUtc().toIso8601String(),
-                synchronized: const Value(1),
+                destinationId: ids[i],
+                // Keeps the server's newest-first order.
+                savedAt: now.subtract(Duration(seconds: i)).toIso8601String(),
+                synchronized: const Value(_synced),
               ),
+              mode: InsertMode.insertOrIgnore,
             );
       }
+    });
+  }
+
+  Future<void> rememberPick(String destinationId) async {
+    await _db
+        .into(_db.cacheEntries)
+        .insertOnConflictUpdate(
+          CacheEntriesCompanion.insert(
+            cacheKey: _lastPickKey,
+            payload: jsonEncode({'id': destinationId}),
+            fetchedAt: DateTime.now().toUtc().toIso8601String(),
+          ),
+        );
+  }
+
+  Future<Destination?> lastPick() async {
+    final row = await (_db.select(
+      _db.cacheEntries,
+    )..where((t) => t.cacheKey.equals(_lastPickKey))).getSingleOrNull();
+    if (row == null) return null;
+    final decoded = jsonDecode(row.payload);
+    return decoded is Map ? readDestination('${decoded['id']}') : null;
+  }
+
+  Future<void> clearUserData() async {
+    await _db.transaction(() async {
+      await _db.delete(_db.cachedSavedDestinations).go();
+      await (_db.delete(
+        _db.cacheEntries,
+      )..where((t) => t.cacheKey.equals(_lastPickKey))).go();
     });
   }
 

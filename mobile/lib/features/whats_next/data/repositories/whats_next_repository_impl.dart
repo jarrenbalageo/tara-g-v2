@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
 import 'package:tarag/features/whats_next/data/datasources/whats_next_local_data_source.dart';
@@ -32,6 +33,7 @@ class WhatsNextRepositoryImpl implements WhatsNextRepository {
         Map<String, dynamic>.from(data),
       );
       await local.cacheDestination(destination);
+      await local.rememberPick(destination.id);
       return destination;
     } on Failure catch (failure) {
       if (_canFallback(failure)) {
@@ -43,25 +45,44 @@ class WhatsNextRepositoryImpl implements WhatsNextRepository {
   }
 
   @override
+  Future<Destination?> lastPick() => local.lastPick();
+
+  @override
   Future<void> saveDestination(String destinationId) async {
     await local.markSavedPending(destinationId);
     try {
       await remote.save(destinationId);
       await local.markSaved(destinationId, true);
     } on Failure catch (failure) {
-      if (!_canFallback(failure)) rethrow;
+      if (_canFallback(failure)) return;
+      await local.markSaved(destinationId, false);
+      rethrow;
     }
   }
 
   @override
   Future<void> unsaveDestination(String destinationId) async {
-    await local.markSaved(destinationId, false);
+    await local.markUnsavedPending(destinationId);
     try {
       await remote.unsave(destinationId);
+      await local.markSaved(destinationId, false);
     } on Failure catch (failure) {
-      if (!_canFallback(failure)) {
-        await local.markSaved(destinationId, true);
-        rethrow;
+      if (_canFallback(failure)) return;
+      await local.markSaved(destinationId, true);
+      rethrow;
+    }
+  }
+
+  /// Sends saves and removals made offline. Both calls are idempotent.
+  Future<void> syncPendingSaves() async {
+    final pending = await local.pendingSaves();
+    for (final MapEntry(key: id, value: saved) in pending.entries) {
+      try {
+        await (saved ? remote.save(id) : remote.unsave(id));
+        await local.markSaved(id, saved);
+      } on Failure catch (failure) {
+        if (_canFallback(failure)) return;
+        debugPrint('WhatsNextRepositoryImpl.syncPendingSaves $id: $failure');
       }
     }
   }
@@ -69,6 +90,7 @@ class WhatsNextRepositoryImpl implements WhatsNextRepository {
   @override
   Future<List<Destination>> savedDestinations() async {
     try {
+      await syncPendingSaves();
       final json = await remote.saved();
       final data = json['data'];
       final destinations = <Destination>[];
@@ -84,7 +106,7 @@ class WhatsNextRepositoryImpl implements WhatsNextRepository {
         }
       }
       await local.replaceSavedIds([for (final d in destinations) d.id]);
-      return destinations;
+      return await cachedSavedDestinations();
     } on Failure catch (failure) {
       if (_canFallback(failure)) {
         return cachedSavedDestinations();

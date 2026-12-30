@@ -427,4 +427,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noMatchHint => 'No climbs match. Try removing:';
+
+  @override
+  String get noClimbsMatch => 'No climbs match.';
+
+  @override
+  String get plannedClimbs => 'Planned climbs';
 }
