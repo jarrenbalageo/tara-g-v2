@@ -1230,6 +1230,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @communitySites.
+  ///
+  /// In en, this message translates to:
+  /// **'Community sites'**
+  String get communitySites;
+
+  /// No description provided for @submitSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a site'**
+  String get submitSite;
+
+  /// No description provided for @noSubmissionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No submissions yet.'**
+  String get noSubmissionsYet;
+
+  /// No description provided for @possibleDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicate'**
+  String get possibleDuplicate;
+
+  /// No description provided for @withdrawSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdrawSubmission;
+
+  /// No description provided for @submissionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get submissionPending;
+
+  /// No description provided for @submissionInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get submissionInReview;
+
+  /// No description provided for @submissionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get submissionApproved;
+
+  /// No description provided for @submissionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get submissionRejected;
+
+  /// No description provided for @submissionWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get submissionWithdrawn;
+
+  /// No description provided for @siteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Site name'**
+  String get siteName;
+
+  /// No description provided for @latitudeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get latitudeLabel;
+
+  /// No description provided for @longitudeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get longitudeLabel;
+
+  /// No description provided for @regionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get regionLabel;
+
+  /// No description provided for @elevationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation (m)'**
+  String get elevationLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @requiredField.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get requiredField;
+
+  /// No description provided for @invalidValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value'**
+  String get invalidValue;
+
+  /// No description provided for @registrationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration required'**
+  String get registrationRequired;
+
+  /// No description provided for @guideRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide required'**
+  String get guideRequired;
+
+  /// No description provided for @registrationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration details'**
+  String get registrationDetails;
+
+  /// No description provided for @gpxAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Add GPX track'**
+  String get gpxAttach;
+
+  /// No description provided for @gpxRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove GPX track'**
+  String get gpxRemove;
+
+  /// No description provided for @gpxInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a GPX file up to 5 MB.'**
+  String get gpxInvalid;
+
+  /// No description provided for @gpxProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'GPX processing'**
+  String get gpxProcessing;
+
+  /// No description provided for @gpxFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'GPX could not be read'**
+  String get gpxFailed;
+
+  /// No description provided for @withdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this submission?'**
+  String get withdrawTitle;
+
+  /// No description provided for @keepSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get keepSubmission;
+
+  /// No description provided for @submissionSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission sent for review'**
+  String get submissionSent;
 }
 
 class _AppLocalizationsDelegate

@@ -583,4 +583,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get communitySites => 'Community sites';
+
+  @override
+  String get submitSite => 'Submit a site';
+
+  @override
+  String get noSubmissionsYet => 'No submissions yet.';
+
+  @override
+  String get possibleDuplicate => 'Possible duplicate';
+
+  @override
+  String get withdrawSubmission => 'Withdraw';
+
+  @override
+  String get submissionPending => 'Pending';
+
+  @override
+  String get submissionInReview => 'In review';
+
+  @override
+  String get submissionApproved => 'Approved';
+
+  @override
+  String get submissionRejected => 'Rejected';
+
+  @override
+  String get submissionWithdrawn => 'Withdrawn';
+
+  @override
+  String get siteName => 'Site name';
+
+  @override
+  String get latitudeLabel => 'Latitude';
+
+  @override
+  String get longitudeLabel => 'Longitude';
+
+  @override
+  String get regionLabel => 'Region';
+
+  @override
+  String get elevationLabel => 'Elevation (m)';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get requiredField => 'Required';
+
+  @override
+  String get invalidValue => 'Check this value';
+
+  @override
+  String get registrationRequired => 'Registration required';
+
+  @override
+  String get guideRequired => 'Guide required';
+
+  @override
+  String get registrationDetails => 'Registration details';
+
+  @override
+  String get gpxAttach => 'Add GPX track';
+
+  @override
+  String get gpxRemove => 'Remove GPX track';
+
+  @override
+  String get gpxInvalid => 'Choose a GPX file up to 5 MB.';
+
+  @override
+  String get gpxProcessing => 'GPX processing';
+
+  @override
+  String get gpxFailed => 'GPX could not be read';
+
+  @override
+  String get withdrawTitle => 'Withdraw this submission?';
+
+  @override
+  String get keepSubmission => 'Keep';
+
+  @override
+  String get submissionSent => 'Submission sent for review';
 }

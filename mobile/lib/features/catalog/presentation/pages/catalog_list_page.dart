@@ -97,6 +97,12 @@ class _CatalogListViewState extends State<_CatalogListView> {
                   );
                 },
               ),
+              IconButton(
+                tooltip: l10n.communitySites,
+                icon: const Icon(Icons.add_location_alt_outlined),
+                onPressed: () =>
+                    Navigator.of(context).pushNamed(AppRouter.communitySites),
+              ),
               TextButton(
                 onPressed: () => context.read<AuthBloc>().add(
                   const AuthSignOutRequested(),

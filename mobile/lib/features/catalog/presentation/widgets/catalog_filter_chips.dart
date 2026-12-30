@@ -286,7 +286,6 @@ class CatalogFilterChip extends StatelessWidget {
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: AnimatedContainer(
               duration: duration,
-              alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 color: selected ? colors.pill : colors.surface,
@@ -298,6 +297,7 @@ class CatalogFilterChip extends StatelessWidget {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (icon != null) ...[
                     Icon(icon, size: 16, color: foreground),

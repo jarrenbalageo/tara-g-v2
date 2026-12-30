@@ -56,6 +56,12 @@ import 'package:tarag/features/track_records/domain/services/location_service.da
 import 'package:tarag/features/track_records/domain/usecases/track_record_usecases.dart';
 import 'package:tarag/features/track_records/presentation/bloc/check_in_bloc.dart';
 import 'package:tarag/features/track_records/presentation/cubit/track_records_cubit.dart';
+import 'package:tarag/features/community_sites/data/datasources/community_site_local_data_source.dart';
+import 'package:tarag/features/community_sites/data/datasources/community_site_remote_data_source.dart';
+import 'package:tarag/features/community_sites/data/repositories/community_site_repository_impl.dart';
+import 'package:tarag/features/community_sites/domain/repositories/community_site_repository.dart';
+import 'package:tarag/features/community_sites/domain/usecases/community_site_usecases.dart';
+import 'package:tarag/features/community_sites/presentation/cubit/community_sites_cubit.dart';
 import 'package:tarag/features/trip_rooms/data/datasources/trip_room_local_data_source.dart';
 import 'package:tarag/features/trip_rooms/data/datasources/trip_room_remote_data_source.dart';
 import 'package:tarag/features/trip_rooms/data/repositories/trip_room_repository_impl.dart';
@@ -158,6 +164,7 @@ Future<void> configureDependencies({
         await getIt<TrackRecordsLocalDataSource>().clearSynced();
         await getIt<LeaderboardsLocalDataSource>().clearMyRanks();
         await getIt<TripRoomLocalDataSource>().clearUserData();
+        await getIt<CommunitySiteLocalDataSource>().clearDraft();
       },
     ),
   );
@@ -377,6 +384,42 @@ Future<void> configureDependencies({
       confirmAttendance: getIt<ConfirmTripAttendance>(),
       report: getIt<ReportTripMember>(),
       block: getIt<BlockTripUser>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => CommunitySiteRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => CommunitySiteLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<CommunitySiteRepository>(
+    () => CommunitySiteRepositoryImpl(
+      remote: getIt<CommunitySiteRemoteDataSource>(),
+      local: getIt<CommunitySiteLocalDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => ListMySubmissions(getIt<CommunitySiteRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => CheckNearbySites(getIt<CommunitySiteRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SubmitCommunitySite(getIt<CommunitySiteRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => WithdrawCommunitySubmission(getIt<CommunitySiteRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ManageSubmissionDraft(getIt<CommunitySiteRepository>()),
+  );
+  getIt.registerFactory(
+    () => CommunitySitesCubit(
+      listMine: getIt<ListMySubmissions>(),
+      checkNearby: getIt<CheckNearbySites>(),
+      submit: getIt<SubmitCommunitySite>(),
+      withdraw: getIt<WithdrawCommunitySubmission>(),
+      draft: getIt<ManageSubmissionDraft>(),
     ),
   );
   getIt.registerLazySingleton(

@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AdminCheckInController;
+use App\Http\Controllers\Api\V1\AdminSubmissionController;
 use App\Http\Controllers\Api\V1\AdminTripRoomReportController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CheckInController;
+use App\Http\Controllers\Api\V1\CommunitySubmissionController;
 use App\Http\Controllers\Api\V1\DestinationController;
 use App\Http\Controllers\Api\V1\DiscoveryController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -62,6 +64,19 @@ Route::post('/users/{user}/blocks', [UserBlockController::class, 'store'])->midd
 Route::delete('/users/{user}/blocks/{blocked}', [UserBlockController::class, 'destroy'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::get('/admin/trip-room-reports', [AdminTripRoomReportController::class, 'index'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::patch('/admin/trip-room-reports/{report}', [AdminTripRoomReportController::class, 'update'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+
+Route::get('/submissions/nearby', [CommunitySubmissionController::class, 'nearby'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/submissions', [CommunitySubmissionController::class, 'store'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/me/submissions', [CommunitySubmissionController::class, 'mine'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/submissions/{submission}', [CommunitySubmissionController::class, 'show'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/submissions/{submission}/withdraw', [CommunitySubmissionController::class, 'withdraw'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/submissions/{submission}/verifications', [CommunitySubmissionController::class, 'verify'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/admin/submissions', [AdminSubmissionController::class, 'index'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/admin/submissions/{submission}/nearby', [AdminSubmissionController::class, 'nearby'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/admin/submissions/{submission}/events', [AdminSubmissionController::class, 'events'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/admin/submissions/{submission}/review', [AdminSubmissionController::class, 'review'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/admin/submissions/{submission}/approve', [AdminSubmissionController::class, 'approve'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/admin/submissions/{submission}/reject', [AdminSubmissionController::class, 'reject'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 
 Route::get('/private-check', function () {
     return response()->json([
