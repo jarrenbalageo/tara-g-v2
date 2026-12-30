@@ -36,6 +36,12 @@ import 'package:tarag/features/onboarding/domain/repositories/onboarding_reposit
 import 'package:tarag/features/onboarding/domain/usecases/load_onboarding_draft.dart';
 import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
 import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.dart';
+import 'package:tarag/features/track_records/data/datasources/track_records_local_data_source.dart';
+import 'package:tarag/features/track_records/data/datasources/track_records_remote_data_source.dart';
+import 'package:tarag/features/track_records/data/repositories/track_records_repository_impl.dart';
+import 'package:tarag/features/track_records/domain/repositories/track_records_repository.dart';
+import 'package:tarag/features/track_records/domain/services/location_service.dart';
+import 'package:tarag/features/track_records/domain/usecases/track_record_usecases.dart';
 
 final getIt = GetIt.instance;
 
@@ -78,8 +84,12 @@ Future<void> configureDependencies({
   getIt.registerLazySingleton(
     () => OutboxProcessor(
       store: getIt<OutboxStore>(),
-      send: (_) async {
-        // Write endpoints land with later slices; keep mutations unsynced.
+      send: (entry) async {
+        if (entry.feature == trackRecordsFeature &&
+            entry.operation == manualCheckInOperation) {
+          await getIt<TrackRecordsRepositoryImpl>().syncManualEntry(entry);
+          return;
+        }
         throw const Failure(
           code: 'server_error',
           message: 'No outbox handler registered',
@@ -92,6 +102,8 @@ Future<void> configureDependencies({
       connectivity: getIt<ConnectivityMonitor>(),
       outbox: getIt<OutboxProcessor>(),
       gpsQueue: getIt<GpsQueue>(),
+      uploadGps: (capture) =>
+          getIt<TrackRecordsRepositoryImpl>().uploadGpsCapture(capture),
     ),
   );
   getIt.registerLazySingleton(
@@ -161,6 +173,37 @@ Future<void> configureDependencies({
   );
   getIt.registerFactory(
     () => DestinationDetailBloc(getDestination: getIt<GetDestination>()),
+  );
+  getIt.registerLazySingleton<LocationService>(StubLocationService.new);
+  getIt.registerLazySingleton(
+    () => TrackRecordsRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => TrackRecordsLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton(
+    () => TrackRecordsRepositoryImpl(
+      remote: getIt<TrackRecordsRemoteDataSource>(),
+      local: getIt<TrackRecordsLocalDataSource>(),
+      outbox: getIt<OutboxStore>(),
+      gpsQueue: getIt<GpsQueue>(),
+      connectivity: getIt<ConnectivityMonitor>(),
+    ),
+  );
+  getIt.registerLazySingleton<TrackRecordsRepository>(
+    () => getIt<TrackRecordsRepositoryImpl>(),
+  );
+  getIt.registerLazySingleton(
+    () => LogManualVisit(getIt<TrackRecordsRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SubmitGpsCheckIn(getIt<TrackRecordsRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ListTrackRecords(getIt<TrackRecordsRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetTrackRecordStats(getIt<TrackRecordsRepository>()),
   );
   getIt.registerLazySingleton(
     () => AuthBloc(

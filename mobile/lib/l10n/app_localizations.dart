@@ -373,6 +373,96 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retrySync;
 
+  /// No description provided for @trackRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Records'**
+  String get trackRecords;
+
+  /// No description provided for @logClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'Log climb'**
+  String get logClimb;
+
+  /// No description provided for @manualVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual visit'**
+  String get manualVisit;
+
+  /// No description provided for @gpsCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS check-in'**
+  String get gpsCheckIn;
+
+  /// No description provided for @captureGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in with GPS'**
+  String get captureGps;
+
+  /// No description provided for @pendingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending upload'**
+  String get pendingUpload;
+
+  /// No description provided for @verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verified;
+
+  /// No description provided for @needsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get needsReview;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejected;
+
+  /// No description provided for @notVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get notVerified;
+
+  /// No description provided for @savedManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit saved'**
+  String get savedManual;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied'**
+  String get permissionDenied;
+
+  /// No description provided for @noRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get noRecords;
+
+  /// No description provided for @totalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get totalPoints;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
   /// No description provided for @catalogTitle.
   ///
   /// In en, this message translates to:

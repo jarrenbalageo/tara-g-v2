@@ -154,6 +154,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retrySync => 'Retry';
 
   @override
+  String get trackRecords => 'Track Records';
+
+  @override
+  String get logClimb => 'Log climb';
+
+  @override
+  String get manualVisit => 'Manual visit';
+
+  @override
+  String get gpsCheckIn => 'GPS check-in';
+
+  @override
+  String get captureGps => 'Check in with GPS';
+
+  @override
+  String get pendingUpload => 'Pending upload';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get needsReview => 'Needs review';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get notVerified => 'Not verified';
+
+  @override
+  String get savedManual => 'Visit saved';
+
+  @override
+  String get permissionDenied => 'Location permission denied';
+
+  @override
+  String get noRecords => 'No records yet';
+
+  @override
+  String get totalPoints => 'Total points';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
   String get catalogTitle => 'Catalog';
 
   @override
