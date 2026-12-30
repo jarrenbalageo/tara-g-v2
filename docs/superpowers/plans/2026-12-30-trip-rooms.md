@@ -53,7 +53,7 @@
   - `confirmAttendance(User $user, TripRoom $room, ?string $checkinId): TripRoomAttendance`
   - `report(User $reporter, TripRoom $room, string $reportedId, string $reason): TripRoomReport`
   - `block(User $user, string $blockedId): void`, `unblock(User $user, string $blockedId): void`
-  - `present(TripRoom $room, ?User $viewer): array` — room + destination summary + host/member/addon/attendance summaries, display name + avatar only; `invite_url` only for host.
+  - `present(TripRoom $room, ?User $viewer): array` — room + destination summary + host/member/addon/attendance summaries, display name + avatar only. Raw invite token/url appear ONLY in create/rotate responses (added by controllers), never in `present()`.
 
 - [ ] **Step 1:** Token helpers: `$token = Str::random(48); $digest = hash('sha256', $token, true);` store digest; lookup `where('invite_token_digest', $digest)`.
 - [ ] **Step 2:** `create`: transaction — room row, host member (`role=host, status=joined`), host attendance (`pending`). Expiry default `now+7d`.
