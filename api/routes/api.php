@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CheckInController;
 use App\Http\Controllers\Api\V1\DestinationController;
 use App\Http\Controllers\Api\V1\HealthController;
+use App\Http\Controllers\Api\V1\LeaderboardController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MyCheckInsController;
 use App\Http\Middleware\EnsureAccountIsActive;
@@ -27,6 +28,9 @@ Route::get('/me/check-ins', [MyCheckInsController::class, 'index'])->middleware(
 Route::get('/me/stats', [MyCheckInsController::class, 'stats'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::post('/admin/check-ins/{checkIn}/approve', [AdminCheckInController::class, 'approve'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::post('/admin/check-ins/{checkIn}/reject', [AdminCheckInController::class, 'reject'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/leaderboards/{period}', [LeaderboardController::class, 'index'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/leaderboards/{period}/me', [LeaderboardController::class, 'me'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/admin/leaderboards/adjustments', [LeaderboardController::class, 'adjust'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 
 Route::get('/private-check', function () {
     return response()->json([
