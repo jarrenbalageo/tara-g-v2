@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -40,12 +41,6 @@ class _MockTrailTwinServer {
               'activity_days': 5,
               'difficulty_mix': {'minor': 1, 'major': 2, 'technical': 0},
               'preferred_regions': ['CAR'],
-              'twin': {
-                'display_name': 'Alex',
-                'avatar_url': null,
-                'match_score': 0.88,
-                'shared_regions': ['CAR'],
-              },
             },
             'share_card_status': null,
           },
@@ -90,7 +85,7 @@ class _MockTrailTwinServer {
       shareCalls++;
       return _json({
         'data': {
-          'share_url': 'https://tarag.test/api/v1/recaps/share/tok-1',
+          'share_url': 'https://tarag.test/recaps/tok-1',
           'share_card_status': 'pending',
         },
       }, 201);
@@ -142,27 +137,85 @@ void main() {
   });
 
   testWidgets('renders recap, privacy toggle enables share', (tester) async {
+    tester.view
+      ..physicalSize = const Size(400, 900)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
     await tester.pumpWidget(app());
     await tester.pumpAndSettle();
 
     expect(find.text('3'), findsOneWidget);
-    expect(find.text('7200 m'), findsOneWidget);
+    expect(find.text('7,200 m'), findsOneWidget);
 
     // Enable public recaps so Share button activates.
+    await tester.ensureVisible(find.text('Public recaps'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Public recaps'));
     await tester.pumpAndSettle();
     expect(server.publicRecaps, isTrue);
 
+    await tester.ensureVisible(find.text('Share recap'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Share recap'));
     await tester.pumpAndSettle();
     expect(server.shareCalls, 1);
+    expect(copied, 'https://tarag.test/recaps/tok-1');
+    expect(find.text('Share link copied'), findsOneWidget);
 
     // Swipe to the Trail Twin reveal card.
+    await tester.ensureVisible(find.byType(PageView));
+    await tester.pumpAndSettle();
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await tester.pumpAndSettle();
     await tester.drag(find.byType(PageView), const Offset(-400, 0));
     await tester.pumpAndSettle();
     expect(find.text('Alex'), findsOneWidget);
-    expect(find.text('88%'), findsOneWidget);
+    expect(find.text('88% MATCH'), findsOneWidget);
+  });
+
+  testWidgets('opting out hides the twin; layout survives 200% text', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 780)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await tester.pumpWidget(app());
+    await tester.pumpAndSettle();
+    for (var i = 0; i < 2; i++) {
+      await tester.drag(find.byType(PageView), const Offset(-340, 0));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Alex'), findsOneWidget);
+
+    await tester.scrollUntilVisible(
+      find.text('Trail Twin matching'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(find.text('Trail Twin matching'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trail Twin matching'));
+    await tester.pumpAndSettle();
+    expect(server.optIn, isFalse);
+    expect(find.text('Alex'), findsNothing);
   });
 }

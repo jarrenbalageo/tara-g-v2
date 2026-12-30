@@ -54,7 +54,7 @@ class TrailTwinTest extends TestCase
             'id' => Str::uuid()->toString(),
             'user_id' => $user->id,
             'destination_id' => $dest->id,
-            'method' => $status === 'verified' ? 'gps' : 'manual',
+            'method' => $status === 'manual' ? 'manual' : 'gps',
             'verification_status' => $status,
             'logged_at' => CarbonImmutable::parse($loggedAt, 'UTC'),
             'verified_at' => $status === 'verified' ? CarbonImmutable::parse($loggedAt, 'UTC') : null,
@@ -132,6 +132,7 @@ class TrailTwinTest extends TestCase
         $this->addCheckin($hiker, $this->pulag, '2026-07-05 06:00:00');
         $this->addCheckin($hiker, $this->apo, '2026-07-20 06:00:00');
         $this->addCheckin($hiker, $this->pulag, '2026-08-01 06:00:00', status: 'manual');
+        $this->addCheckin($hiker, $this->pulag, '2026-08-09 06:00:00', status: 'rejected');
         $this->addCheckin($twin, $this->pulag, '2026-07-10 06:00:00');
 
         $service = app(TrailTwinService::class);
@@ -168,10 +169,39 @@ class TrailTwinTest extends TestCase
         $this->assertStringNotContainsString('latitude', $public->getContent());
         $this->assertStringContainsString('<svg', (string) $public->json('data.share_card_svg'));
 
+        $this->assertStringNotContainsString('Twin', $public->getContent());
+        $page = $this->get($shared->json('data.share_url'))->assertOk()->assertSee('<svg', false);
+        $page->assertDontSee('Twin');
+
         // Expired share returns 410.
         $recap->update(['share_expires_at' => CarbonImmutable::now('UTC')->subMinute()]);
         $this->getJson("/api/v1/recaps/share/{$token}")
             ->assertStatus(410)
             ->assertJsonPath('code', 'share_expired');
+        $this->get("/recaps/{$token}")->assertStatus(410)->assertSee('no longer available');
+    }
+
+    public function test_command_generates_closed_quarter_and_twin_can_withdraw(): void
+    {
+        $this->travelTo(CarbonImmutable::parse('2026-10-04 01:00:00', 'UTC'));
+        $hiker = $this->makeUser('Hiker');
+        $twin = $this->makeUser('Alex');
+        $this->addCheckin($hiker, $this->pulag, '2026-07-05 06:00:00');
+        $this->addCheckin($twin, $this->pulag, '2026-07-10 06:00:00');
+
+        $this->artisan('trail-twin:generate 2026-Q4')->assertFailed();
+        $this->artisan('trail-twin:generate')->assertSuccessful();
+
+        Sanctum::actingAs($hiker);
+        $this->getJson('/api/v1/me/trail-twin/latest')->assertJsonPath('data.match.twin.display_name', 'Alex');
+
+        $twin->profile->update(['trail_twin_opt_in' => false]);
+        $response = $this->getJson('/api/v1/me/trail-twin/latest')->assertJsonPath('data.status', 'unmatched');
+        $this->assertStringNotContainsString('Alex', $response->getContent());
+        $this->assertStringNotContainsString('Alex', $this->getJson('/api/v1/me/recaps/latest')->getContent());
+
+        $twin->profile->update(['trail_twin_opt_in' => true]);
+        DB::table('user_blocks')->insert(['blocker_user_id' => $twin->id, 'blocked_user_id' => $hiker->id]);
+        $this->getJson('/api/v1/me/trail-twin/latest')->assertJsonPath('data.status', 'unmatched');
     }
 }

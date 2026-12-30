@@ -68,10 +68,15 @@ class TrailTwinCubit extends Cubit<TrailTwinState> {
         publicRecaps: publicRecaps,
       );
       if (isClosed) return;
+      final updated = state.overview?.copyWith(privacy: privacy);
+      emit(state.copyWith(overview: updated));
+      // Opting in or out changes the match, so refetch it and refresh the cache.
+      final fresh = updated == null ? null : await _load(updated.period);
+      if (isClosed) return;
       emit(
         state.copyWith(
           busy: false,
-          overview: state.overview?.copyWith(privacy: privacy),
+          overview: fresh == null || fresh.fromCache ? updated : fresh,
         ),
       );
     } on Failure catch (failure) {
@@ -90,7 +95,7 @@ class TrailTwinCubit extends Cubit<TrailTwinState> {
       return (link, null);
     } on Failure catch (failure) {
       if (isClosed) return (null, failure);
-      emit(state.copyWith(busy: false, failure: failure));
+      emit(state.copyWith(busy: false));
       return (null, failure);
     }
   }

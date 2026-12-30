@@ -229,7 +229,11 @@
   "keepSubmission": "Keep",
   "submissionSent": "Submission sent for review",
   "trailTwin": "Trail Twin",
-  "quarterlyRecap": "Quarterly recap",
+  "quarterMonths": "{quarter, select, Q1{Jan – Mar} Q2{Apr – Jun} Q3{Jul – Sep} other{Oct – Dec}}",
+  "@quarterMonths": {"placeholders": {"quarter": {"type": "String"}}},
+  "summitElevation": "Summit elevation",
+  "twinMatchPercent": "{percent}% match",
+  "@twinMatchPercent": {"placeholders": {"percent": {"type": "int"}}},
   "verifiedSummits": "Verified summits",
   "activityDays": "Active days",
   "shareRecap": "Share recap",
@@ -237,7 +241,7 @@
   "trailTwinOptIn": "Trail Twin matching",
   "publicRecaps": "Public recaps",
   "trailTwinOptedOut": "Trail Twin matching is turned off.",
-  "trailTwinInsufficient": "Log a verified climb to unlock your Trail Twin.",
+  "trailTwinInsufficient": "No verified climbs this quarter.",
   "trailTwinUnmatched": "No Trail Twin match this quarter.",
-  "trailTwinNotReady": "Your quarterly recap will appear after the quarter closes."
+  "trailTwinNotReady": "This recap isn't ready yet."
 }

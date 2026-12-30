@@ -8,6 +8,7 @@ use App\Services\TrailTwinService;
 use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class TrailTwinController extends Controller
 {
@@ -39,6 +40,24 @@ class TrailTwinController extends Controller
         return $this->handle(fn () => response()->json([
             'data' => $this->service->resolveShare($token),
         ]));
+    }
+
+    public function sharePage(string $token): Response
+    {
+        $share = null;
+        $status = 200;
+        try {
+            $share = $this->service->resolveShare($token);
+        } catch (TrailTwinDomainException $error) {
+            $status = $error->status;
+        } catch (\Throwable $error) {
+            report($error);
+            $status = 500;
+        }
+
+        return response()->view('recap-share', ['share' => $share], $status)
+            ->header('Cache-Control', 'no-store')
+            ->header('X-Robots-Tag', 'noindex');
     }
 
     public function updatePrivacy(Request $request): JsonResponse

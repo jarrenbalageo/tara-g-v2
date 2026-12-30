@@ -69,7 +69,6 @@ class QuarterlyRecapData {
     required this.majorCount,
     required this.technicalCount,
     required this.preferredRegions,
-    this.twin,
     this.shareCardStatus,
   });
 
@@ -82,7 +81,6 @@ class QuarterlyRecapData {
   final int majorCount;
   final int technicalCount;
   final List<String> preferredRegions;
-  final TrailTwinMatchInfo? twin;
   final String? shareCardStatus;
 
   factory QuarterlyRecapData.fromJson(
@@ -95,7 +93,6 @@ class QuarterlyRecapData {
     final regions = payload['preferred_regions'] is List
         ? [for (final r in payload['preferred_regions'] as List) '$r']
         : const <String>[];
-    final twinRaw = payload['twin'];
     return QuarterlyRecapData(
       period: '${payload['period'] ?? ''}',
       visitCount: (payload['visit_count'] as num?)?.toInt() ?? 0,
@@ -106,9 +103,6 @@ class QuarterlyRecapData {
       majorCount: (mix['major'] as num?)?.toInt() ?? 0,
       technicalCount: (mix['technical'] as num?)?.toInt() ?? 0,
       preferredRegions: regions,
-      twin: twinRaw is Map
-          ? TrailTwinMatchInfo.fromJson(Map<String, dynamic>.from(twinRaw))
-          : null,
       shareCardStatus: shareCardStatus,
     );
   }
@@ -125,7 +119,6 @@ class QuarterlyRecapData {
       'technical': technicalCount,
     },
     'preferred_regions': preferredRegions,
-    'twin': twin?.toJson(),
   };
 }
 

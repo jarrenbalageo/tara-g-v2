@@ -118,7 +118,7 @@ class TripAvatar extends StatelessWidget {
         style: catalogMono(
           colors,
           color: colors.ink,
-        ).copyWith(letterSpacing: 0),
+        ).copyWith(letterSpacing: 0, fontSize: size * 0.3),
       ),
     );
     return ExcludeSemantics(

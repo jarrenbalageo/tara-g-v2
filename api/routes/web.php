@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\TrailTwinController;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
 
@@ -20,3 +21,5 @@ Route::get('/email/verify/{id}/{hash}', function (string $id, string $hash) {
 
     return response()->json(['data' => ['verified' => true]]);
 })->middleware('signed')->name('verification.verify');
+
+Route::get('/recaps/{token}', [TrailTwinController::class, 'sharePage']);

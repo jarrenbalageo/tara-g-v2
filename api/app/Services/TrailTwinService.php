@@ -5,12 +5,12 @@ namespace App\Services;
 use App\Exceptions\TrailTwinDomainException;
 use App\Jobs\RenderRecapShareCardJob;
 use App\Models\LeaderboardPeriod;
+use App\Models\Profile;
 use App\Models\QuarterlyRecap;
 use App\Models\TrailTwinMatch;
 use App\Models\TrailTwinMatchMember;
 use App\Models\TrailTwinProfileSnapshot;
 use App\Models\User;
-use App\Models\Profile;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -142,7 +142,15 @@ class TrailTwinService
             ->first();
         $partnerProfile = $partnerMember === null
             ? null
-            : Profile::where('user_id', $partnerMember->user_id)->first();
+            : $this->visibleTwinProfile($user->id, $partnerMember->user_id);
+
+        if ($partnerProfile === null) {
+            return [
+                'period' => $parsed['label'],
+                'status' => 'unmatched',
+                'match' => null,
+            ];
+        }
 
         return [
             'period' => $parsed['label'],
@@ -152,12 +160,26 @@ class TrailTwinService
                 'algorithm_version' => $match->algorithm_version,
                 'match_score' => round((float) $match->match_score, 4),
                 'explanation' => $match->explanation,
-                'twin' => $partnerProfile === null ? null : [
+                'twin' => [
                     'display_name' => $partnerProfile->display_name,
                     'avatar_url' => $partnerProfile->avatar_url,
                 ],
             ],
         ];
+    }
+
+    /** Matches are frozen, but opting out, blocking or leaving hides a twin at once. */
+    private function visibleTwinProfile(string $userId, string $twinId): ?Profile
+    {
+        $blocked = DB::table('user_blocks')
+            ->where(fn ($q) => $q->where('blocker_user_id', $userId)->where('blocked_user_id', $twinId))
+            ->orWhere(fn ($q) => $q->where('blocker_user_id', $twinId)->where('blocked_user_id', $userId))
+            ->exists();
+        $active = User::where('id', $twinId)->where('status', 'active')->whereNull('deleted_at')->exists();
+
+        return $blocked || ! $active
+            ? null
+            : Profile::where('user_id', $twinId)->where('trail_twin_opt_in', true)->first();
     }
 
     /** @return array<string, mixed> */
@@ -234,7 +256,7 @@ class TrailTwinService
 
         return [
             'token' => $token,
-            'share_url' => url("/api/v1/recaps/share/{$token}"),
+            'share_url' => url("/recaps/{$token}"),
             'expires_at' => $expiresAt->toIso8601String(),
             'share_card_status' => 'pending',
         ];
@@ -251,6 +273,7 @@ class TrailTwinService
                     qr.share_card_path, qr.share_card_status, up.public_recaps
              FROM quarterly_recaps qr
              JOIN user_profiles up ON up.user_id = qr.user_id
+             JOIN users u ON u.id = qr.user_id AND u.status = \'active\' AND u.deleted_at IS NULL
              WHERE qr.share_token_digest = decode(?, \'hex\')
              LIMIT 1',
             [$digestHex],
@@ -325,6 +348,7 @@ class TrailTwinService
              JOIN destinations d ON d.id = uc.destination_id AND d.deleted_at IS NULL
              JOIN users u ON u.id = uc.user_id AND u.status = 'active' AND u.deleted_at IS NULL
              WHERE uc.deleted_at IS NULL
+               AND (uc.verification_status = 'verified' OR uc.method = 'manual')
                AND uc.logged_at >= ?
                AND uc.logged_at < ?
              GROUP BY uc.user_id",
@@ -346,6 +370,7 @@ class TrailTwinService
                  JOIN destinations d ON d.id = uc.destination_id AND d.deleted_at IS NULL
                  WHERE uc.user_id = ?
                    AND uc.deleted_at IS NULL
+                   AND (uc.verification_status = \'verified\' OR uc.method = \'manual\')
                    AND uc.logged_at >= ?
                    AND uc.logged_at < ?
                  GROUP BY d.region
@@ -519,29 +544,6 @@ class TrailTwinService
                 continue;
             }
 
-            $membership = TrailTwinMatchMember::where('period_id', $period->id)
-                ->where('user_id', $snapshot->user_id)
-                ->first();
-
-            $twinSummary = null;
-            if ($membership !== null) {
-                $match = TrailTwinMatch::find($membership->match_id);
-                $partner = TrailTwinMatchMember::where('match_id', $membership->match_id)
-                    ->where('user_id', '<>', $snapshot->user_id)
-                    ->first();
-                $partnerProfile = $partner === null
-                    ? null
-                    : Profile::where('user_id', $partner->user_id)->first();
-                if ($match !== null && $partnerProfile !== null) {
-                    $twinSummary = [
-                        'display_name' => $partnerProfile->display_name,
-                        'avatar_url' => $partnerProfile->avatar_url,
-                        'match_score' => round((float) $match->match_score, 4),
-                        'shared_regions' => $match->explanation['shared_regions'] ?? [],
-                    ];
-                }
-            }
-
             QuarterlyRecap::create([
                 'id' => Str::uuid()->toString(),
                 'period_id' => $period->id,
@@ -559,7 +561,6 @@ class TrailTwinService
                         'technical' => $snapshot->technical_count,
                     ],
                     'preferred_regions' => $snapshot->preferred_regions ?? [],
-                    'twin' => $twinSummary,
                 ],
             ]);
         }

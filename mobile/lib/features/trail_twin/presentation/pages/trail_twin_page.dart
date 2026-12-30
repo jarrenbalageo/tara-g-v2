@@ -5,6 +5,9 @@ import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/core/widgets/tarag_network_image.dart';
 import 'package:tarag/features/catalog/presentation/catalog_format.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_glass_card.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_header.dart';
+import 'package:tarag/features/catalog/presentation/widgets/difficulty_chip.dart';
 import 'package:tarag/features/trail_twin/domain/entities/trail_twin.dart';
 import 'package:tarag/features/trail_twin/presentation/cubit/trail_twin_cubit.dart';
 import 'package:tarag/features/trip_rooms/presentation/cubit/trip_room_cubit.dart';
@@ -98,7 +101,7 @@ class _TrailTwinViewState extends State<_TrailTwinView> {
                     _EmptyRecapCard(status: overview.twinStatus)
                   else ...[
                     SizedBox(
-                      height: 260,
+                      height: MediaQuery.textScalerOf(context).scale(16) * 21,
                       child: PageView(
                         controller: _pages,
                         onPageChanged: (i) => setState(() => _pageIndex = i),
@@ -113,7 +116,10 @@ class _TrailTwinViewState extends State<_TrailTwinView> {
                     _PageDots(count: 3, active: _pageIndex),
                     const SizedBox(height: 16),
                     FilledButton(
-                      onPressed: state.busy || !overview.privacy.publicRecaps
+                      onPressed:
+                          state.busy ||
+                              overview.fromCache ||
+                              !overview.privacy.publicRecaps
                           ? null
                           : () => _share(overview),
                       child: Text(l10n.shareRecap),
@@ -122,7 +128,7 @@ class _TrailTwinViewState extends State<_TrailTwinView> {
                   const SizedBox(height: 24),
                   _PrivacySection(
                     privacy: overview.privacy,
-                    busy: state.busy,
+                    busy: state.busy || overview.fromCache,
                     onOptInChanged: (v) => cubit.setPrivacy(trailTwinOptIn: v),
                     onPublicChanged: (v) => cubit.setPrivacy(publicRecaps: v),
                   ),
@@ -145,24 +151,20 @@ class _PeriodHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    return Row(
+    final [year, quarter] = overview.period.split('-');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 8,
-          height: 8,
-          decoration: BoxDecoration(
-            color: colors.accent,
-            shape: BoxShape.circle,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Text(
-          '${l10n.quarterlyRecap} · ${overview.period}'.toUpperCase(),
-          style: catalogMono(colors),
-        ),
+        CatalogHeader(primary: l10n.quarterMonths(quarter), secondary: year),
         if (overview.fromCache) ...[
-          const Spacer(),
-          Text(l10n.saved.toUpperCase(), style: catalogMono(colors)),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(Icons.cloud_off_outlined, size: 16, color: colors.inkMuted),
+              const SizedBox(width: 8),
+              Text(l10n.saved.toUpperCase(), style: catalogMono(colors)),
+            ],
+          ),
         ],
       ],
     );
@@ -179,7 +181,6 @@ class _EmptyRecapCard extends StatelessWidget {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
     final message = switch (status) {
-      'opted_out' => l10n.trailTwinOptedOut,
       'insufficient_activity' => l10n.trailTwinInsufficient,
       _ => l10n.trailTwinNotReady,
     };
@@ -221,34 +222,71 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    return _RecapSurface(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(l10n.verifiedSummits.toUpperCase(), style: catalogMono(colors)),
-          Text(
-            '${recap.verifiedCount}',
-            style: Theme.of(context).textTheme.headlineMedium,
+    final elevation = MaterialLocalizations.of(context)
+        .formatDecimal(recap.totalElevationM);
+    return Stack(
+      children: [
+        const Positioned.fill(
+          child: TaragImagePlaceholder(
+            borderRadius: BorderRadius.all(Radius.circular(24)),
+            iconSize: 0,
           ),
-          Row(
+        ),
+        Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: _StatPair(
-                  label: l10n.elevationLabel,
-                  value: '${recap.totalElevationM} m',
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: FittedBox(
+                            alignment: Alignment.bottomLeft,
+                            child: Text(
+                              '${recap.verifiedCount}',
+                              style: Theme.of(context).textTheme.displayMedium,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          l10n.verifiedSummits.toUpperCase(),
+                          style: catalogMono(colors, color: colors.ink),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-              Expanded(
-                child: _StatPair(
-                  label: l10n.activityDays,
-                  value: '${recap.activityDays}',
+              CatalogGlassCard(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: _StatPair(
+                        label: l10n.summitElevation,
+                        value: '$elevation m',
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatPair(
+                        label: l10n.activityDays,
+                        value: '${recap.activityDays}',
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -261,35 +299,48 @@ class _BreakdownCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
-    final l10n = AppLocalizations.of(context);
     return _RecapSurface(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(l10n.difficulty.toUpperCase(), style: catalogMono(colors)),
-          Row(
-            children: [
-              Expanded(
-                child: _StatPair(
-                  label: catalogDifficultyLabel(l10n, 'minor'),
-                  value: '${recap.minorCount}',
-                ),
+          for (final (difficulty, count) in [
+            ('minor', recap.minorCount),
+            ('major', recap.majorCount),
+            ('technical', recap.technicalCount),
+          ])
+            MergeSemantics(
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: DifficultyChip(difficulty: difficulty),
+                        ),
+                      ),
+                      Text(
+                        '$count',
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ExcludeSemantics(
+                    child: LinearProgressIndicator(
+                      value: recap.verifiedCount == 0
+                          ? 0
+                          : count / recap.verifiedCount,
+                      minHeight: 8,
+                      borderRadius: BorderRadius.circular(999),
+                      color: colors.ink,
+                      backgroundColor: colors.sunken,
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: _StatPair(
-                  label: catalogDifficultyLabel(l10n, 'major'),
-                  value: '${recap.majorCount}',
-                ),
-              ),
-              Expanded(
-                child: _StatPair(
-                  label: catalogDifficultyLabel(l10n, 'technical'),
-                  value: '${recap.technicalCount}',
-                ),
-              ),
-            ],
-          ),
+            ),
           if (recap.preferredRegions.isNotEmpty)
             Text(
               recap.preferredRegions.join(' · ').toUpperCase(),
@@ -310,55 +361,58 @@ class _MatchCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final match = overview.match ?? overview.recap?.twin;
+    final text = Theme.of(context).textTheme;
+    final match = overview.match;
     return _RecapSurface(
-      child: match == null
-          ? Center(
-              child: Text(
-                overview.twinStatus == 'opted_out'
-                    ? l10n.trailTwinOptedOut
-                    : l10n.trailTwinUnmatched,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (match == null) ...[
+              Icon(Icons.people_outline, size: 48, color: colors.inkMuted),
+              const SizedBox(height: 16),
+              Text(
+                switch (overview.twinStatus) {
+                  'opted_out' => l10n.trailTwinOptedOut,
+                  'insufficient_activity' => l10n.trailTwinInsufficient,
+                  _ => l10n.trailTwinUnmatched,
+                },
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.titleMedium,
+                style: text.titleMedium,
               ),
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(l10n.trailTwin.toUpperCase(), style: catalogMono(colors)),
-                Row(
-                  children: [
-                    TripAvatar(
-                      name: match.displayName,
-                      url: match.avatarUrl,
-                      size: 48,
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            match.displayName,
-                            style: Theme.of(context).textTheme.titleMedium,
-                          ),
-                          Text(
-                            '${(match.matchScore * 100).round()}%',
-                            style: catalogMono(colors),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+            ] else ...[
+              TripAvatar(
+                name: match.displayName,
+                url: match.avatarUrl,
+                size: 112,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                match.displayName,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: text.headlineMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l10n
+                    .twinMatchPercent((match.matchScore * 100).round())
+                    .toUpperCase(),
+                style: catalogMono(colors, color: colors.ink),
+              ),
+              if (match.sharedRegions.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Text(
+                  match.sharedRegions.join(' · ').toUpperCase(),
+                  textAlign: TextAlign.center,
+                  style: catalogMono(colors),
                 ),
-                if (match.sharedRegions.isNotEmpty)
-                  Text(
-                    match.sharedRegions.join(' · ').toUpperCase(),
-                    style: catalogMono(colors),
-                  ),
               ],
-            ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
@@ -371,16 +425,13 @@ class _RecapSurface extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2),
-      child: Material(
-        color: colors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: colors.hairline),
-        ),
-        child: Padding(padding: const EdgeInsets.all(20), child: child),
+    return Material(
+      color: colors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colors.hairline),
       ),
+      child: Padding(padding: const EdgeInsets.all(20), child: child),
     );
   }
 }

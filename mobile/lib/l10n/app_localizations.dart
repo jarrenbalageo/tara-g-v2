@@ -1411,11 +1411,23 @@ abstract class AppLocalizations {
   /// **'Trail Twin'**
   String get trailTwin;
 
-  /// No description provided for @quarterlyRecap.
+  /// No description provided for @quarterMonths.
   ///
   /// In en, this message translates to:
-  /// **'Quarterly recap'**
-  String get quarterlyRecap;
+  /// **'{quarter, select, Q1{Jan – Mar} Q2{Apr – Jun} Q3{Jul – Sep} other{Oct – Dec}}'**
+  String quarterMonths(String quarter);
+
+  /// No description provided for @summitElevation.
+  ///
+  /// In en, this message translates to:
+  /// **'Summit elevation'**
+  String get summitElevation;
+
+  /// No description provided for @twinMatchPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% match'**
+  String twinMatchPercent(int percent);
 
   /// No description provided for @verifiedSummits.
   ///
@@ -1462,7 +1474,7 @@ abstract class AppLocalizations {
   /// No description provided for @trailTwinInsufficient.
   ///
   /// In en, this message translates to:
-  /// **'Log a verified climb to unlock your Trail Twin.'**
+  /// **'No verified climbs this quarter.'**
   String get trailTwinInsufficient;
 
   /// No description provided for @trailTwinUnmatched.
@@ -1474,7 +1486,7 @@ abstract class AppLocalizations {
   /// No description provided for @trailTwinNotReady.
   ///
   /// In en, this message translates to:
-  /// **'Your quarterly recap will appear after the quarter closes.'**
+  /// **'This recap isn\'t ready yet.'**
   String get trailTwinNotReady;
 }
 
