@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
@@ -266,35 +268,139 @@ class _MyRankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final reduceMotion = MediaQuery.disableAnimationsOf(context);
     final rankLabel = myRank.rank != null ? '#${myRank.rank}' : l10n.unranked;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: colors.ink, width: 1.5),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            Text(
-              rankLabel.toUpperCase(),
-              style: catalogMono(colors, color: colors.ink),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                l10n.youLabel,
-                style: Theme.of(context).textTheme.titleMedium,
+    final best = myRank.bestPreviousMonthPoints;
+    final progress = best > 0
+        ? math.min(1.0, myRank.points / best)
+        : 0.0;
+
+    return Semantics(
+      label: '${myRank.points} points this month',
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surface,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: colors.ink, width: 1.5),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    l10n.thisMonthsClimb.toUpperCase(),
+                    style: catalogMono(colors),
+                  ),
+                  const Spacer(),
+                  Text(
+                    rankLabel.toUpperCase(),
+                    style: catalogMono(colors, color: colors.ink),
+                  ),
+                ],
               ),
-            ),
-            Text(
-              '${myRank.points} PTS',
-              style: catalogMono(colors, color: colors.ink),
-            ),
-          ],
+              const SizedBox(height: 6),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Text(
+                    '${myRank.points} PTS',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      color: colors.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    l10n.youLabel.toUpperCase(),
+                    style: catalogMono(colors),
+                  ),
+                ],
+              ),
+              if (best > 0) ...[
+                const SizedBox(height: 12),
+                _PointsTrack(
+                  progress: progress,
+                  reduceMotion: reduceMotion,
+                  colors: colors,
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  '${l10n.vsBestMonth.toUpperCase()}: $best PTS',
+                  style: catalogMono(colors),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+class _PointsTrack extends StatelessWidget {
+  const _PointsTrack({
+    required this.progress,
+    required this.reduceMotion,
+    required this.colors,
+  });
+
+  final double progress;
+  final bool reduceMotion;
+  final TaragColors colors;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = constraints.maxWidth;
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: progress),
+          duration: reduceMotion
+              ? Duration.zero
+              : const Duration(milliseconds: 320),
+          curve: const Cubic(0.2, 0, 0, 1),
+          builder: (context, value, _) {
+            final fillWidth = math.max(8.0, width * value);
+            return Stack(
+              alignment: Alignment.centerLeft,
+              children: [
+                Container(
+                  height: 8,
+                  width: width,
+                  decoration: BoxDecoration(
+                    color: colors.sunken,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                Container(
+                  height: 8,
+                  width: value > 0 ? fillWidth : 0,
+                  decoration: BoxDecoration(
+                    color: colors.ink,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+                if (value > 0)
+                  Positioned(
+                    left: math.max(0.0, fillWidth - 8),
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        color: colors.accent,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+              ],
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -308,6 +414,11 @@ class _LeaderboardRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final isTop3 = entry.rank >= 1 && entry.rank <= 3;
+    final rankText = isTop3 ? _ordinal(entry.rank) : '${entry.rank}';
+    final initial = entry.displayName.trim().isNotEmpty
+        ? entry.displayName.trim()[0].toUpperCase()
+        : 'H';
+
     return DecoratedBox(
       decoration: BoxDecoration(
         color: isTop3 ? colors.sunken : colors.surface,
@@ -319,7 +430,7 @@ class _LeaderboardRow extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: 36,
+              width: 52,
               child: Row(
                 children: [
                   if (isTop3) ...[
@@ -331,15 +442,30 @@ class _LeaderboardRow extends StatelessWidget {
                         shape: BoxShape.circle,
                       ),
                     ),
-                    const SizedBox(width: 4),
+                    const SizedBox(width: 5),
                   ],
                   Text(
-                    '${entry.rank}',
+                    rankText,
                     style: catalogMono(colors, color: colors.ink),
                   ),
                 ],
               ),
             ),
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: isTop3 ? colors.surface : colors.sunken,
+                shape: BoxShape.circle,
+                border: Border.all(color: colors.hairline, width: 1),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                initial,
+                style: catalogMono(colors, color: colors.ink),
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 entry.displayName,
@@ -356,6 +482,13 @@ class _LeaderboardRow extends StatelessWidget {
       ),
     );
   }
+
+  String _ordinal(int rank) => switch (rank) {
+    1 => '1ST',
+    2 => '2ND',
+    3 => '3RD',
+    _ => '$rank',
+  };
 }
 
 String _failureText(Failure failure, AppLocalizations l10n) {

@@ -133,5 +133,7 @@
   "noRankingsYet": "Rankings appear after the first verified climbs this month.",
   "youLabel": "You",
   "unranked": "Unranked",
-  "lastUpdated": "Last updated"
+  "lastUpdated": "Last updated",
+  "thisMonthsClimb": "This month's climb",
+  "vsBestMonth": "vs your best month"
 }

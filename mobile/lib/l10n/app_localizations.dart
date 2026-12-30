@@ -864,6 +864,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Last updated'**
   String get lastUpdated;
+
+  /// No description provided for @thisMonthsClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s climb'**
+  String get thisMonthsClimb;
+
+  /// No description provided for @vsBestMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'vs your best month'**
+  String get vsBestMonth;
 }
 
 class _AppLocalizationsDelegate

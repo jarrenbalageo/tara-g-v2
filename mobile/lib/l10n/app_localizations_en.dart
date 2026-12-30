@@ -400,4 +400,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastUpdated => 'Last updated';
+
+  @override
+  String get thisMonthsClimb => 'This month\'s climb';
+
+  @override
+  String get vsBestMonth => 'vs your best month';
 }
