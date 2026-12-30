@@ -786,6 +786,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BARMM'**
   String get barmm;
+
+  /// No description provided for @summitVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Summit verified'**
+  String get summitVerified;
+
+  /// No description provided for @verifiedNoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified · no points'**
+  String get verifiedNoPoints;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @yourClimbsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your climbs will appear here.'**
+  String get yourClimbsEmpty;
 }
 
 class _AppLocalizationsDelegate

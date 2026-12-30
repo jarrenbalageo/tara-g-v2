@@ -120,5 +120,9 @@
   "regionXI": "Region XI",
   "regionXII": "Region XII",
   "regionXIII": "Region XIII",
-  "barmm": "BARMM"
+  "barmm": "BARMM",
+  "summitVerified": "Summit verified",
+  "verifiedNoPoints": "Verified · no points",
+  "done": "Done",
+  "yourClimbsEmpty": "Your climbs will appear here."
 }

@@ -166,7 +166,8 @@ void main() {
 
     await tester.tap(find.text('Manual visit'));
     await tester.pumpAndSettle();
-    expect(find.text('Visit saved'), findsOneWidget);
+    expect(find.text('VISIT SAVED'), findsOneWidget);
+    expect(find.text('SUMMIT VERIFIED'), findsNothing);
   });
 
   testWidgets('Track Records page shows stats and verified record', (
@@ -177,9 +178,10 @@ void main() {
     await tester.tap(find.byTooltip('Track Records'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Total points 200'), findsOneWidget);
-    expect(find.text('This month 200'), findsOneWidget);
+    expect(find.text('TOTAL POINTS'), findsOneWidget);
+    expect(find.text('THIS MONTH'), findsOneWidget);
+    expect(find.text('200'), findsNWidgets(2));
     expect(find.text('Mount Pulag'), findsOneWidget);
-    expect(find.text('Verified · 200 pts'), findsOneWidget);
+    expect(find.text('VERIFIED · +200 PTS'), findsOneWidget);
   });
 }

@@ -359,4 +359,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barmm => 'BARMM';
+
+  @override
+  String get summitVerified => 'Summit verified';
+
+  @override
+  String get verifiedNoPoints => 'Verified · no points';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get yourClimbsEmpty => 'Your climbs will appear here.';
 }
