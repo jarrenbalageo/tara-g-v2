@@ -62,6 +62,12 @@ import 'package:tarag/features/community_sites/data/repositories/community_site_
 import 'package:tarag/features/community_sites/domain/repositories/community_site_repository.dart';
 import 'package:tarag/features/community_sites/domain/usecases/community_site_usecases.dart';
 import 'package:tarag/features/community_sites/presentation/cubit/community_sites_cubit.dart';
+import 'package:tarag/features/trail_twin/data/datasources/trail_twin_local_data_source.dart';
+import 'package:tarag/features/trail_twin/data/datasources/trail_twin_remote_data_source.dart';
+import 'package:tarag/features/trail_twin/data/repositories/trail_twin_repository_impl.dart';
+import 'package:tarag/features/trail_twin/domain/repositories/trail_twin_repository.dart';
+import 'package:tarag/features/trail_twin/domain/usecases/trail_twin_usecases.dart';
+import 'package:tarag/features/trail_twin/presentation/cubit/trail_twin_cubit.dart';
 import 'package:tarag/features/trip_rooms/data/datasources/trip_room_local_data_source.dart';
 import 'package:tarag/features/trip_rooms/data/datasources/trip_room_remote_data_source.dart';
 import 'package:tarag/features/trip_rooms/data/repositories/trip_room_repository_impl.dart';
@@ -165,6 +171,7 @@ Future<void> configureDependencies({
         await getIt<LeaderboardsLocalDataSource>().clearMyRanks();
         await getIt<TripRoomLocalDataSource>().clearUserData();
         await getIt<CommunitySiteLocalDataSource>().clearDraft();
+        await getIt<TrailTwinLocalDataSource>().clearUserData();
       },
     ),
   );
@@ -420,6 +427,34 @@ Future<void> configureDependencies({
       submit: getIt<SubmitCommunitySite>(),
       withdraw: getIt<WithdrawCommunitySubmission>(),
       draft: getIt<ManageSubmissionDraft>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => TrailTwinRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => TrailTwinLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<TrailTwinRepository>(
+    () => TrailTwinRepositoryImpl(
+      remote: getIt<TrailTwinRemoteDataSource>(),
+      local: getIt<TrailTwinLocalDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => LoadTrailTwin(getIt<TrailTwinRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => UpdateTrailTwinPrivacy(getIt<TrailTwinRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ShareQuarterlyRecap(getIt<TrailTwinRepository>()),
+  );
+  getIt.registerFactory(
+    () => TrailTwinCubit(
+      load: getIt<LoadTrailTwin>(),
+      updatePrivacy: getIt<UpdateTrailTwinPrivacy>(),
+      share: getIt<ShareQuarterlyRecap>(),
     ),
   );
   getIt.registerLazySingleton(

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\AdminTripRoomReportController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CheckInController;
 use App\Http\Controllers\Api\V1\CommunitySubmissionController;
+use App\Http\Controllers\Api\V1\TrailTwinController;
 use App\Http\Controllers\Api\V1\DestinationController;
 use App\Http\Controllers\Api\V1\DiscoveryController;
 use App\Http\Controllers\Api\V1\HealthController;
@@ -77,6 +78,12 @@ Route::get('/admin/submissions/{submission}/events', [AdminSubmissionController:
 Route::post('/admin/submissions/{submission}/review', [AdminSubmissionController::class, 'review'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::post('/admin/submissions/{submission}/approve', [AdminSubmissionController::class, 'approve'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::post('/admin/submissions/{submission}/reject', [AdminSubmissionController::class, 'reject'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+
+Route::get('/me/trail-twin/{period}', [TrailTwinController::class, 'showTwin'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/me/recaps/{period}', [TrailTwinController::class, 'showRecap'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/me/recaps/{period}/share', [TrailTwinController::class, 'createShare'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/recaps/share/{token}', [TrailTwinController::class, 'showShared']);
+Route::patch('/me/privacy', [TrailTwinController::class, 'updatePrivacy'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 
 Route::get('/private-check', function () {
     return response()->json([

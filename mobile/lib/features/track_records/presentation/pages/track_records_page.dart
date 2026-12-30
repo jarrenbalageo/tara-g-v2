@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
+import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/core/widgets/tarag_network_image.dart';
@@ -31,7 +32,18 @@ class _TrackRecordsView extends StatelessWidget {
     final colors = TaragColors.of(context);
     return Scaffold(
       backgroundColor: colors.bg,
-      appBar: AppBar(title: Text(l10n.trackRecords)),
+      appBar: AppBar(
+        title: Text(l10n.trackRecords),
+        actions: [
+          IconButton(
+            tooltip: l10n.trailTwin,
+            icon: const Icon(Icons.auto_awesome_outlined),
+            onPressed: () =>
+                Navigator.of(context).pushNamed(AppRouter.trailTwin),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       body: BlocBuilder<TrackRecordsCubit, TrackRecordsState>(
         builder: (context, state) {
           if (state.loading && state.records.isEmpty) {

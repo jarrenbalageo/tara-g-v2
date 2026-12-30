@@ -670,4 +670,42 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get submissionSent => 'Submission sent for review';
+
+  @override
+  String get trailTwin => 'Trail Twin';
+
+  @override
+  String get quarterlyRecap => 'Quarterly recap';
+
+  @override
+  String get verifiedSummits => 'Verified summits';
+
+  @override
+  String get activityDays => 'Active days';
+
+  @override
+  String get shareRecap => 'Share recap';
+
+  @override
+  String get recapShareCopied => 'Share link copied';
+
+  @override
+  String get trailTwinOptIn => 'Trail Twin matching';
+
+  @override
+  String get publicRecaps => 'Public recaps';
+
+  @override
+  String get trailTwinOptedOut => 'Trail Twin matching is turned off.';
+
+  @override
+  String get trailTwinInsufficient =>
+      'Log a verified climb to unlock your Trail Twin.';
+
+  @override
+  String get trailTwinUnmatched => 'No Trail Twin match this quarter.';
+
+  @override
+  String get trailTwinNotReady =>
+      'Your quarterly recap will appear after the quarter closes.';
 }
