@@ -97,12 +97,6 @@ class _CatalogListViewState extends State<_CatalogListView> {
                   );
                 },
               ),
-              IconButton(
-                tooltip: l10n.trackRecords,
-                icon: const Icon(Icons.history),
-                onPressed: () =>
-                    Navigator.of(context).pushNamed(AppRouter.trackRecords),
-              ),
               TextButton(
                 onPressed: () => context.read<AuthBloc>().add(
                   const AuthSignOutRequested(),

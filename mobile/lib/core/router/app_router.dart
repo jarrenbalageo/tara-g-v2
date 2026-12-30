@@ -1,12 +1,12 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
+import 'package:tarag/core/widgets/app_shell_page.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:tarag/features/auth/presentation/pages/auth_gate_page.dart';
 import 'package:tarag/features/auth/presentation/pages/consent_page.dart';
 import 'package:tarag/features/auth/presentation/pages/forgot_password_page.dart';
 import 'package:tarag/features/auth/presentation/pages/privacy_notice_page.dart';
-import 'package:tarag/features/catalog/presentation/pages/catalog_list_page.dart';
 import 'package:tarag/features/catalog/presentation/pages/destination_detail_page.dart';
 import 'package:tarag/features/auth/presentation/pages/register_page.dart';
 import 'package:tarag/features/auth/presentation/pages/reset_password_page.dart';
@@ -129,7 +129,7 @@ class _LaunchGate extends StatelessWidget {
           case AuthStatus.submitting:
             return const Scaffold(body: SizedBox.shrink());
           case AuthStatus.authenticated:
-            return const CatalogListPage();
+            return const AppShellPage();
           case AuthStatus.unauthenticated:
           case AuthStatus.failure:
             return const _OnboardingLaunch();
