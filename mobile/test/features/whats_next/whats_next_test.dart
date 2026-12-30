@@ -84,6 +84,9 @@ class _Server {
       });
     }
     if (offline) throw http.ClientException('offline');
+    if (request.url.path == '/api/v1/trip-rooms') {
+      return _json({'data': []});
+    }
     if (request.url.path == '/api/v1/discovery/pick') {
       lastPickBody = jsonDecode(request.body) as Map<String, dynamic>;
       if (noMatch && lastPickBody!.containsKey('difficulties')) {

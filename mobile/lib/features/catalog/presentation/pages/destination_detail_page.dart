@@ -21,8 +21,8 @@ class DestinationDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => getIt<DestinationDetailBloc>()
-        ..add(DestinationDetailRequested(id)),
+      create: (_) =>
+          getIt<DestinationDetailBloc>()..add(DestinationDetailRequested(id)),
       child: const _DestinationDetailView(),
     );
   }
@@ -198,10 +198,26 @@ class _DestinationDetailView extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: () => Navigator.of(
-                  context,
-                ).pushNamed(AppRouter.checkIn(destination.id)),
+                onPressed: () =>
+                    Navigator.of(context)
+                        .pushNamed(AppRouter.checkIn(destination.id)),
                 child: Text(l10n.logClimb),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+            child: SizedBox(
+              width: double.infinity,
+              child: OutlinedButton(
+                onPressed: () => Navigator.of(context).pushNamed(
+                  AppRouter.tripRoomNew,
+                  arguments: {
+                    'destinationId': destination.id,
+                    'destinationName': destination.name,
+                  },
+                ),
+                child: Text(l10n.planTrip),
               ),
             ),
           ),

@@ -78,8 +78,7 @@ class WhatsNextCubit extends Cubit<WhatsNextState> {
       final last = await _fetchDestination.last();
       final cached = await _listSaved.cached();
       if (isClosed) return;
-      final showLast =
-          last != null && state.status == WhatsNextStatus.initial;
+      final showLast = last != null && state.status == WhatsNextStatus.initial;
       emit(
         state.copyWith(
           status: showLast ? WhatsNextStatus.result : null,
@@ -523,6 +522,21 @@ class _NextClimbCard extends StatelessWidget {
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => Navigator.of(context).pushNamed(
+                    AppRouter.tripRoomNew,
+                    arguments: {
+                      'destinationId': destination.id,
+                      'destinationName': destination.name,
+                    },
+                  ),
+                  icon: const Icon(Icons.group_add_outlined, size: 18),
+                  label: Text(l10n.planTrip),
+                ),
               ),
             ],
           ),

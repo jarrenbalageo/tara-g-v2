@@ -56,6 +56,12 @@ import 'package:tarag/features/track_records/domain/services/location_service.da
 import 'package:tarag/features/track_records/domain/usecases/track_record_usecases.dart';
 import 'package:tarag/features/track_records/presentation/bloc/check_in_bloc.dart';
 import 'package:tarag/features/track_records/presentation/cubit/track_records_cubit.dart';
+import 'package:tarag/features/trip_rooms/data/datasources/trip_room_local_data_source.dart';
+import 'package:tarag/features/trip_rooms/data/datasources/trip_room_remote_data_source.dart';
+import 'package:tarag/features/trip_rooms/data/repositories/trip_room_repository_impl.dart';
+import 'package:tarag/features/trip_rooms/domain/repositories/trip_room_repository.dart';
+import 'package:tarag/features/trip_rooms/domain/usecases/trip_room_usecases.dart';
+import 'package:tarag/features/trip_rooms/presentation/cubit/trip_room_cubit.dart';
 
 final getIt = GetIt.instance;
 
@@ -141,9 +147,7 @@ Future<void> configureDependencies({
       saveDraft: getIt<SaveOnboardingDraft>(),
     ),
   );
-  getIt.registerLazySingleton(
-    () => AuthRemoteDataSource(getIt<ApiClient>()),
-  );
+  getIt.registerLazySingleton(() => AuthRemoteDataSource(getIt<ApiClient>()));
   getIt.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       remote: getIt<AuthRemoteDataSource>(),
@@ -153,15 +157,14 @@ Future<void> configureDependencies({
         await getIt<WhatsNextLocalDataSource>().clearUserData();
         await getIt<TrackRecordsLocalDataSource>().clearSynced();
         await getIt<LeaderboardsLocalDataSource>().clearMyRanks();
+        await getIt<TripRoomLocalDataSource>().clearUserData();
       },
     ),
   );
   getIt.registerLazySingleton(() => RestoreSession(getIt<AuthRepository>()));
   getIt.registerLazySingleton(
-    () => RegisterAccount(
-      getIt<AuthRepository>(),
-      getIt<LoadOnboardingDraft>(),
-    ),
+    () =>
+        RegisterAccount(getIt<AuthRepository>(), getIt<LoadOnboardingDraft>()),
   );
   getIt.registerLazySingleton(() => SignIn(getIt<AuthRepository>()));
   getIt.registerLazySingleton(() => SignOut(getIt<AuthRepository>()));
@@ -187,9 +190,7 @@ Future<void> configureDependencies({
   getIt.registerLazySingleton(
     () => ListDestinations(getIt<CatalogRepository>()),
   );
-  getIt.registerLazySingleton(
-    () => GetDestination(getIt<CatalogRepository>()),
-  );
+  getIt.registerLazySingleton(() => GetDestination(getIt<CatalogRepository>()));
   getIt.registerFactory(
     () => CatalogListCubit(listDestinations: getIt<ListDestinations>()),
   );
@@ -302,6 +303,80 @@ Future<void> configureDependencies({
       save: getIt<SaveWhatsNextDestination>(),
       unsave: getIt<UnsaveWhatsNextDestination>(),
       listSaved: getIt<ListSavedDestinations>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => TripRoomRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => TripRoomLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<TripRoomRepository>(
+    () => TripRoomRepositoryImpl(
+      remote: getIt<TripRoomRemoteDataSource>(),
+      local: getIt<TripRoomLocalDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => GetMyTripRooms(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(() => GetTripRoom(getIt<TripRoomRepository>()));
+  getIt.registerLazySingleton(
+    () => CreateTripRoom(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(() => JoinTripRoom(getIt<TripRoomRepository>()));
+  getIt.registerLazySingleton(() => LockTripRoom(getIt<TripRoomRepository>()));
+  getIt.registerLazySingleton(
+    () => CompleteTripRoom(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => CancelTripRoom(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(() => LeaveTripRoom(getIt<TripRoomRepository>()));
+  getIt.registerLazySingleton(
+    () => RotateTripRoomInvite(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => AddTripRoomAddon(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => SelectTripRoomAddon(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => DeselectTripRoomAddon(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => MarkTripAttendance(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ConfirmTripAttendance(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => ReportTripMember(getIt<TripRoomRepository>()),
+  );
+  getIt.registerLazySingleton(() => BlockTripUser(getIt<TripRoomRepository>()));
+  getIt.registerFactory(
+    () => TripRoomsCubit(
+      getMyRooms: getIt<GetMyTripRooms>(),
+      create: getIt<CreateTripRoom>(),
+      join: getIt<JoinTripRoom>(),
+    ),
+  );
+  getIt.registerFactory(
+    () => TripRoomCubit(
+      getRoom: getIt<GetTripRoom>(),
+      lock: getIt<LockTripRoom>(),
+      complete: getIt<CompleteTripRoom>(),
+      cancel: getIt<CancelTripRoom>(),
+      leave: getIt<LeaveTripRoom>(),
+      rotateInvite: getIt<RotateTripRoomInvite>(),
+      addAddon: getIt<AddTripRoomAddon>(),
+      selectAddon: getIt<SelectTripRoomAddon>(),
+      deselectAddon: getIt<DeselectTripRoomAddon>(),
+      markAttendance: getIt<MarkTripAttendance>(),
+      confirmAttendance: getIt<ConfirmTripAttendance>(),
+      report: getIt<ReportTripMember>(),
+      block: getIt<BlockTripUser>(),
     ),
   );
   getIt.registerLazySingleton(

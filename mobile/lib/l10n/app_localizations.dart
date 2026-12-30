@@ -930,6 +930,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planned climbs'**
   String get plannedClimbs;
+
+  /// No description provided for @trips.
+  ///
+  /// In en, this message translates to:
+  /// **'Trips'**
+  String get trips;
+
+  /// No description provided for @planTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip'**
+  String get planTrip;
+
+  /// No description provided for @joinTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a trip'**
+  String get joinTrip;
+
+  /// No description provided for @joinButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get joinButton;
+
+  /// No description provided for @inviteLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link or code'**
+  String get inviteLink;
+
+  /// No description provided for @createTripRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Create trip room'**
+  String get createTripRoom;
+
+  /// No description provided for @roomTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get roomTitle;
+
+  /// No description provided for @pickDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose destination'**
+  String get pickDestination;
+
+  /// No description provided for @tripDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date and time'**
+  String get tripDate;
+
+  /// No description provided for @maxSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Max slots'**
+  String get maxSlots;
+
+  /// No description provided for @inviteExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite expiry'**
+  String get inviteExpiry;
+
+  /// No description provided for @expiry24Hours.
+  ///
+  /// In en, this message translates to:
+  /// **'24 hours'**
+  String get expiry24Hours;
+
+  /// No description provided for @expiry7Days.
+  ///
+  /// In en, this message translates to:
+  /// **'7 days'**
+  String get expiry7Days;
+
+  /// No description provided for @lockRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock room'**
+  String get lockRoom;
+
+  /// No description provided for @completeRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete room'**
+  String get completeRoom;
+
+  /// No description provided for @cancelRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel room'**
+  String get cancelRoom;
+
+  /// No description provided for @leaveRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave room'**
+  String get leaveRoom;
+
+  /// No description provided for @rotateInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate invite'**
+  String get rotateInvite;
+
+  /// No description provided for @inviteCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite link copied'**
+  String get inviteCopied;
+
+  /// No description provided for @addons.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-ons'**
+  String get addons;
+
+  /// No description provided for @addAddon.
+  ///
+  /// In en, this message translates to:
+  /// **'Add add-on'**
+  String get addAddon;
+
+  /// No description provided for @addonName.
+  ///
+  /// In en, this message translates to:
+  /// **'Add-on name'**
+  String get addonName;
+
+  /// No description provided for @capacityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Capacity (optional)'**
+  String get capacityLabel;
+
+  /// No description provided for @selectAddon.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get selectAddon;
+
+  /// No description provided for @removeAddon.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeAddon;
+
+  /// No description provided for @members.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get members;
+
+  /// No description provided for @confirmAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm attendance'**
+  String get confirmAttendance;
+
+  /// No description provided for @attended.
+  ///
+  /// In en, this message translates to:
+  /// **'Attended'**
+  String get attended;
+
+  /// No description provided for @absent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get absent;
+
+  /// No description provided for @pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get pending;
+
+  /// No description provided for @reportMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get reportMember;
+
+  /// No description provided for @blockMember.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get blockMember;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason'**
+  String get reportReason;
+
+  /// No description provided for @reportSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Report sent'**
+  String get reportSent;
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked'**
+  String get userBlocked;
+
+  /// No description provided for @locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get locked;
+
+  /// No description provided for @completed.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get completed;
+
+  /// No description provided for @cancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get cancelled;
+
+  /// No description provided for @noTripsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No trip rooms yet. Create one or join with an invite.'**
+  String get noTripsYet;
+
+  /// No description provided for @tripFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Full'**
+  String get tripFull;
+
+  /// No description provided for @host.
+  ///
+  /// In en, this message translates to:
+  /// **'Host'**
+  String get host;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
 }
 
 class _AppLocalizationsDelegate

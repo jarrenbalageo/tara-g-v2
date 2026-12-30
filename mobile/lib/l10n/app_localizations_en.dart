@@ -433,4 +433,131 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get plannedClimbs => 'Planned climbs';
+
+  @override
+  String get trips => 'Trips';
+
+  @override
+  String get planTrip => 'Plan a trip';
+
+  @override
+  String get joinTrip => 'Join a trip';
+
+  @override
+  String get joinButton => 'Join';
+
+  @override
+  String get inviteLink => 'Invite link or code';
+
+  @override
+  String get createTripRoom => 'Create trip room';
+
+  @override
+  String get roomTitle => 'Title';
+
+  @override
+  String get pickDestination => 'Choose destination';
+
+  @override
+  String get tripDate => 'Date and time';
+
+  @override
+  String get maxSlots => 'Max slots';
+
+  @override
+  String get inviteExpiry => 'Invite expiry';
+
+  @override
+  String get expiry24Hours => '24 hours';
+
+  @override
+  String get expiry7Days => '7 days';
+
+  @override
+  String get lockRoom => 'Lock room';
+
+  @override
+  String get completeRoom => 'Complete room';
+
+  @override
+  String get cancelRoom => 'Cancel room';
+
+  @override
+  String get leaveRoom => 'Leave room';
+
+  @override
+  String get rotateInvite => 'Rotate invite';
+
+  @override
+  String get inviteCopied => 'Invite link copied';
+
+  @override
+  String get addons => 'Add-ons';
+
+  @override
+  String get addAddon => 'Add add-on';
+
+  @override
+  String get addonName => 'Add-on name';
+
+  @override
+  String get capacityLabel => 'Capacity (optional)';
+
+  @override
+  String get selectAddon => 'Select';
+
+  @override
+  String get removeAddon => 'Remove';
+
+  @override
+  String get members => 'Members';
+
+  @override
+  String get confirmAttendance => 'Confirm attendance';
+
+  @override
+  String get attended => 'Attended';
+
+  @override
+  String get absent => 'Absent';
+
+  @override
+  String get pending => 'Pending';
+
+  @override
+  String get reportMember => 'Report';
+
+  @override
+  String get blockMember => 'Block';
+
+  @override
+  String get reportReason => 'Reason';
+
+  @override
+  String get reportSent => 'Report sent';
+
+  @override
+  String get userBlocked => 'User blocked';
+
+  @override
+  String get locked => 'Locked';
+
+  @override
+  String get completed => 'Completed';
+
+  @override
+  String get cancelled => 'Cancelled';
+
+  @override
+  String get noTripsYet =>
+      'No trip rooms yet. Create one or join with an invite.';
+
+  @override
+  String get tripFull => 'Full';
+
+  @override
+  String get host => 'Host';
+
+  @override
+  String get cancel => 'Cancel';
 }
