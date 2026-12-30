@@ -50,6 +50,7 @@ class User extends Authenticatable implements CanResetPassword, MustVerifyEmail
     protected function casts(): array
     {
         return [
+            'is_admin' => 'boolean',
             'email_verified_at' => 'datetime',
             'location_evidence_consent_at' => 'datetime',
             'terms_accepted_at' => 'datetime',
@@ -64,5 +65,10 @@ class User extends Authenticatable implements CanResetPassword, MustVerifyEmail
     public function onboardingState(): HasOne
     {
         return $this->hasOne(UserOnboardingState::class, 'user_id');
+    }
+
+    public function checkins(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(UserCheckin::class, 'user_id');
     }
 }
