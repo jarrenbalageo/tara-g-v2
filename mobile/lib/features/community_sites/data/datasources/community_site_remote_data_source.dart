@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:tarag/core/error/exception_mapper.dart';
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/network/api_client.dart';
@@ -29,41 +27,38 @@ class CommunitySiteRemoteDataSource {
   );
 
   Future<Map<String, dynamic>> submit(SubmissionDraft draft) => _guard(() {
-    final fields = <String, String>{
+    final elevation = int.tryParse(draft.elevation.trim());
+    final notes = draft.notes.trim();
+    final registrationNote = draft.registrationNote.trim();
+    final fees = draft.fees.trim();
+    final body = <String, dynamic>{
       'name': draft.name.trim(),
       'category': draft.category,
       'region': draft.region,
-      'latitude': draft.latitude.trim(),
-      'longitude': draft.longitude.trim(),
-      if (draft.elevation.trim().isNotEmpty)
-        'elevation_m': draft.elevation.trim(),
-      if (draft.notes.trim().isNotEmpty) 'notes': draft.notes.trim(),
-      if (draft.difficulty != null) 'difficulty': draft.difficulty!,
-      if (draft.accessStatus != null) 'access_status': draft.accessStatus!,
+      'latitude': double.parse(draft.latitude.trim()),
+      'longitude': double.parse(draft.longitude.trim()),
+      'elevation_m': ?elevation,
+      if (notes.isNotEmpty) 'notes': notes,
+      'difficulty': ?draft.difficulty,
+      'registration_required': ?draft.registrationRequired,
+      if (draft.registrationRequired == true && registrationNote.isNotEmpty)
+        'registration_note': registrationNote,
+      'guide_required': ?draft.guideRequired,
+      if (fees.isNotEmpty) 'fees_text': fees,
+      'access_status': ?draft.accessStatus,
     };
-    if (draft.gpxContent != null && draft.gpxFileName != null) {
-      return _api.postMultipart(
-        '/api/v1/submissions',
-        fields: fields,
-        fileField: 'gpx',
-        fileName: draft.gpxFileName,
-        fileBytes: utf8.encode(draft.gpxContent!),
-      );
-    }
-    return _api.post(
+    final gpx = draft.gpx;
+    if (gpx == null) return _api.post('/api/v1/submissions', body: body);
+    return _api.postMultipart(
       '/api/v1/submissions',
-      body: {
-        'name': draft.name.trim(),
-        'category': draft.category,
-        'region': draft.region,
-        'latitude': double.parse(draft.latitude.trim()),
-        'longitude': double.parse(draft.longitude.trim()),
-        if (draft.elevation.trim().isNotEmpty)
-          'elevation_m': int.tryParse(draft.elevation.trim()),
-        if (draft.notes.trim().isNotEmpty) 'notes': draft.notes.trim(),
-        if (draft.difficulty != null) 'difficulty': draft.difficulty,
-        if (draft.accessStatus != null) 'access_status': draft.accessStatus,
+      fields: {
+        // Laravel's boolean rule rejects the strings "true" and "false".
+        for (final MapEntry(:key, :value) in body.entries)
+          key: value is bool ? (value ? '1' : '0') : '$value',
       },
+      fileField: 'gpx',
+      fileName: gpx.name,
+      fileBytes: gpx.bytes,
     );
   });
 

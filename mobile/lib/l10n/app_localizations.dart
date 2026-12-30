@@ -1327,11 +1327,77 @@ abstract class AppLocalizations {
   /// **'Notes'**
   String get notesLabel;
 
-  /// No description provided for @fillRequiredFields.
+  /// No description provided for @requiredField.
   ///
   /// In en, this message translates to:
-  /// **'Enter name, latitude, and longitude.'**
-  String get fillRequiredFields;
+  /// **'Required'**
+  String get requiredField;
+
+  /// No description provided for @invalidValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Check this value'**
+  String get invalidValue;
+
+  /// No description provided for @registrationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration required'**
+  String get registrationRequired;
+
+  /// No description provided for @guideRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide required'**
+  String get guideRequired;
+
+  /// No description provided for @registrationDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration details'**
+  String get registrationDetails;
+
+  /// No description provided for @gpxAttach.
+  ///
+  /// In en, this message translates to:
+  /// **'Add GPX track'**
+  String get gpxAttach;
+
+  /// No description provided for @gpxRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove GPX track'**
+  String get gpxRemove;
+
+  /// No description provided for @gpxInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a GPX file up to 5 MB.'**
+  String get gpxInvalid;
+
+  /// No description provided for @gpxProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'GPX processing'**
+  String get gpxProcessing;
+
+  /// No description provided for @gpxFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'GPX could not be read'**
+  String get gpxFailed;
+
+  /// No description provided for @withdrawTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this submission?'**
+  String get withdrawTitle;
+
+  /// No description provided for @keepSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get keepSubmission;
 
   /// No description provided for @submissionSent.
   ///

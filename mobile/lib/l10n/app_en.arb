@@ -211,6 +211,17 @@
   "regionLabel": "Region",
   "elevationLabel": "Elevation (m)",
   "notesLabel": "Notes",
-  "fillRequiredFields": "Enter name, latitude, and longitude.",
+  "requiredField": "Required",
+  "invalidValue": "Check this value",
+  "registrationRequired": "Registration required",
+  "guideRequired": "Guide required",
+  "registrationDetails": "Registration details",
+  "gpxAttach": "Add GPX track",
+  "gpxRemove": "Remove GPX track",
+  "gpxInvalid": "Choose a GPX file up to 5 MB.",
+  "gpxProcessing": "GPX processing",
+  "gpxFailed": "GPX could not be read",
+  "withdrawTitle": "Withdraw this submission?",
+  "keepSubmission": "Keep",
   "submissionSent": "Submission sent for review"
 }

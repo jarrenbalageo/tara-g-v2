@@ -50,6 +50,7 @@ class CommunitySitesCubit extends Cubit<CommunitySitesState> {
   final SubmitCommunitySite _submit;
   final WithdrawCommunitySubmission _withdraw;
   final ManageSubmissionDraft _draft;
+  int _nearbyRequest = 0;
 
   Future<void> load() async {
     emit(state.copyWith(loading: true, clearFailure: true));
@@ -68,18 +69,24 @@ class CommunitySitesCubit extends Cubit<CommunitySitesState> {
     required double longitude,
     required String category,
   }) async {
+    final request = ++_nearbyRequest;
     try {
       final items = await _checkNearby(
         latitude: latitude,
         longitude: longitude,
         category: category,
       );
-      if (isClosed) return;
+      if (isClosed || request != _nearbyRequest) return;
       emit(state.copyWith(nearby: items));
     } on Failure {
-      if (isClosed) return;
+      if (isClosed || request != _nearbyRequest) return;
       emit(state.copyWith(nearby: const []));
     }
+  }
+
+  void clearNearby() {
+    _nearbyRequest++;
+    if (state.nearby.isNotEmpty) emit(state.copyWith(nearby: const []));
   }
 
   Future<(CommunitySubmission?, Failure?)> submit(SubmissionDraft draft) async {

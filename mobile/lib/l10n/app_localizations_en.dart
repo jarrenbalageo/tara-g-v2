@@ -633,7 +633,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notesLabel => 'Notes';
 
   @override
-  String get fillRequiredFields => 'Enter name, latitude, and longitude.';
+  String get requiredField => 'Required';
+
+  @override
+  String get invalidValue => 'Check this value';
+
+  @override
+  String get registrationRequired => 'Registration required';
+
+  @override
+  String get guideRequired => 'Guide required';
+
+  @override
+  String get registrationDetails => 'Registration details';
+
+  @override
+  String get gpxAttach => 'Add GPX track';
+
+  @override
+  String get gpxRemove => 'Remove GPX track';
+
+  @override
+  String get gpxInvalid => 'Choose a GPX file up to 5 MB.';
+
+  @override
+  String get gpxProcessing => 'GPX processing';
+
+  @override
+  String get gpxFailed => 'GPX could not be read';
+
+  @override
+  String get withdrawTitle => 'Withdraw this submission?';
+
+  @override
+  String get keepSubmission => 'Keep';
 
   @override
   String get submissionSent => 'Submission sent for review';

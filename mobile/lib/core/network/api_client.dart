@@ -73,7 +73,7 @@ class ApiClient {
           http.MultipartFile.fromBytes(fileField, fileBytes, filename: fileName),
         );
       }
-      final streamed = await _http.send(request).timeout(timeout);
+      final streamed = await _http.send(request).timeout(timeout * 4);
       final response = await http.Response.fromStream(streamed);
       if (response.statusCode >= 400) {
         throw _failureFromError(response, requestId);

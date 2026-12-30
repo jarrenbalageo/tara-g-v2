@@ -32,12 +32,21 @@ class _CommunitySubmissionsView extends StatelessWidget {
     final cubit = context.read<CommunitySitesCubit>();
 
     Future<void> openSubmit() async {
-      final created = await Navigator.of(
-        context,
-      ).pushNamed(AppRouter.communitySiteNew);
+      final created = await Navigator.of(context)
+          .pushNamed(AppRouter.communitySiteNew);
       if (created == true && context.mounted) {
         await cubit.load();
       }
+    }
+
+    Future<void> withdraw(String id) async {
+      final confirmed = await confirmTripAction(
+        context,
+        title: l10n.withdrawTitle,
+        action: l10n.withdrawSubmission,
+        dismiss: l10n.keepSubmission,
+      );
+      if (confirmed) await cubit.withdraw(id);
     }
 
     return Scaffold(
@@ -99,7 +108,7 @@ class _CommunitySubmissionsView extends StatelessWidget {
                   _SubmissionCard(
                     submission: item,
                     busy: state.busy,
-                    onWithdraw: () => cubit.withdraw(item.id),
+                    onWithdraw: () => withdraw(item.id),
                   ),
                   const SizedBox(height: 12),
                 ],
@@ -154,29 +163,74 @@ class _SubmissionCard extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(submission.name, style: text.titleMedium),
-            if (submission.possibleDuplicateName != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                '${l10n.possibleDuplicate}: ${submission.possibleDuplicateName}',
-                style: TextStyle(color: colors.statusPending),
+            if (submission.possibleDuplicateName != null)
+              _CardNote(
+                icon: Icons.warning_amber_outlined,
+                text:
+                    '${l10n.possibleDuplicate}: ${submission.possibleDuplicateName}',
+                color: colors.statusPending,
               ),
-            ],
-            if (submission.gpxStatus != null) ...[
-              const SizedBox(height: 6),
-              Text(
-                'GPX · ${submission.gpxStatus!.toUpperCase()}',
-                style: catalogMono(colors),
-              ),
-            ],
+            if (submission.gpxStatus != null)
+              switch (submission.gpxStatus) {
+                'parsed' => _CardNote(
+                  icon: Icons.route,
+                  text: submission.gpxDistanceM == null
+                      ? 'GPX'
+                      : 'GPX · ${(submission.gpxDistanceM! / 1000).toStringAsFixed(1)} km',
+                  color: colors.inkMuted,
+                ),
+                'failed' => _CardNote(
+                  icon: Icons.error_outline,
+                  text: l10n.gpxFailed,
+                  color: colors.statusError,
+                ),
+                _ => _CardNote(
+                  icon: Icons.schedule,
+                  text: l10n.gpxProcessing,
+                  color: colors.statusPending,
+                ),
+              },
             if (submission.status == 'pending') ...[
               const SizedBox(height: 12),
               OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(48, 48),
+                ),
                 onPressed: busy ? null : onWithdraw,
                 child: Text(l10n.withdrawSubmission),
               ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CardNote extends StatelessWidget {
+  const _CardNote({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(text, style: TextStyle(color: color)),
+          ),
+        ],
       ),
     );
   }

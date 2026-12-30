@@ -86,6 +86,15 @@ class CommunitySubmission {
   }
 }
 
+class GpxAttachment {
+  const GpxAttachment({required this.name, required this.bytes});
+
+  static const maxBytes = 5 * 1024 * 1024;
+
+  final String name;
+  final List<int> bytes;
+}
+
 class SubmissionDraft {
   const SubmissionDraft({
     this.name = '',
@@ -96,9 +105,12 @@ class SubmissionDraft {
     this.elevation = '',
     this.notes = '',
     this.difficulty,
+    this.registrationRequired,
+    this.registrationNote = '',
+    this.guideRequired,
+    this.fees = '',
     this.accessStatus,
-    this.gpxFileName,
-    this.gpxContent,
+    this.gpx,
   });
 
   final String name;
@@ -109,9 +121,14 @@ class SubmissionDraft {
   final String elevation;
   final String notes;
   final String? difficulty;
+  final bool? registrationRequired;
+  final String registrationNote;
+  final bool? guideRequired;
+  final String fees;
   final String? accessStatus;
-  final String? gpxFileName;
-  final String? gpxContent;
+
+  /// Not saved with the draft.
+  final GpxAttachment? gpx;
 
   Map<String, dynamic> toJson() => {
     'name': name,
@@ -122,6 +139,10 @@ class SubmissionDraft {
     'elevation': elevation,
     'notes': notes,
     'difficulty': difficulty,
+    'registration_required': registrationRequired,
+    'registration_note': registrationNote,
+    'guide_required': guideRequired,
+    'fees': fees,
     'access_status': accessStatus,
   };
 
@@ -135,6 +156,10 @@ class SubmissionDraft {
       elevation: '${json['elevation'] ?? ''}',
       notes: '${json['notes'] ?? ''}',
       difficulty: json['difficulty'] as String?,
+      registrationRequired: json['registration_required'] as bool?,
+      registrationNote: '${json['registration_note'] ?? ''}',
+      guideRequired: json['guide_required'] as bool?,
+      fees: '${json['fees'] ?? ''}',
       accessStatus: json['access_status'] as String?,
     );
   }

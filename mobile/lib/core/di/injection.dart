@@ -164,6 +164,7 @@ Future<void> configureDependencies({
         await getIt<TrackRecordsLocalDataSource>().clearSynced();
         await getIt<LeaderboardsLocalDataSource>().clearMyRanks();
         await getIt<TripRoomLocalDataSource>().clearUserData();
+        await getIt<CommunitySiteLocalDataSource>().clearDraft();
       },
     ),
   );

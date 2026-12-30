@@ -46,6 +46,7 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   connectivity_plus: ^7.0.0
   rive: ^0.15.0
+  file_selector: ^1.1.0
 
 dev_dependencies:
   flutter_test:

@@ -274,4 +274,32 @@ XML;
         $this->assertSame('failed', $failed->gpx_status);
         $this->assertNotNull($failed->gpx_error);
     }
+
+    public function test_catalog_fields_are_stored_from_a_multipart_submission(): void
+    {
+        Queue::fake();
+        Storage::fake('local');
+        Sanctum::actingAs($this->makeUser('Hiker'));
+
+        $this->post('/api/v1/submissions', [
+            'name' => 'North Ridge',
+            'category' => 'peak',
+            'region' => 'CAR',
+            'latitude' => '16.9',
+            'longitude' => '120.1',
+            'registration_required' => '1',
+            'registration_note' => 'Register at the hall',
+            'guide_required' => '0',
+            'fees_text' => 'PHP 200',
+            'access_status' => 'open',
+            'gpx' => UploadedFile::fake()->createWithContent('ridge.gpx', '<gpx/>'),
+        ], ['Accept' => 'application/json'])
+            ->assertCreated()
+            ->assertJsonPath('data.registration_required', true)
+            ->assertJsonPath('data.registration_note', 'Register at the hall')
+            ->assertJsonPath('data.guide_required', false)
+            ->assertJsonPath('data.fees_text', 'PHP 200')
+            ->assertJsonPath('data.access_status', 'open')
+            ->assertJsonPath('data.gpx_status', 'pending');
+    }
 }
