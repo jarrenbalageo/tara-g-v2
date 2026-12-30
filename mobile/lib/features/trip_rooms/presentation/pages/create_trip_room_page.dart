@@ -4,7 +4,8 @@ import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/router/app_router.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
-import 'package:tarag/features/catalog/domain/usecases/list_destinations.dart';
+import 'package:tarag/features/catalog/presentation/cubit/catalog_list_cubit.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_filter_chips.dart';
 import 'package:tarag/features/trip_rooms/presentation/cubit/trip_room_cubit.dart';
 import 'package:tarag/features/trip_rooms/presentation/widgets/trip_room_widgets.dart';
 import 'package:tarag/l10n/app_localizations.dart';
@@ -67,48 +68,19 @@ class _CreateTripRoomViewState extends State<_CreateTripRoomView> {
   }
 
   Future<void> _pickDestination() async {
-    final colors = TaragColors.of(context);
-    final picked = await showModalBottomSheet<Destination>(
-      context: context,
-      backgroundColor: colors.surface,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    final picked = await showTripSheet<Destination>(
+      context,
+      title: AppLocalizations.of(context).pickDestination,
+      builder: (_) => BlocProvider(
+        create: (_) => getIt<CatalogListCubit>()..load(),
+        child: const _DestinationPicker(),
       ),
-      builder: (sheetContext) {
-        return SafeArea(
-          child: StreamBuilder(
-            stream: getIt<ListDestinations>()(),
-            builder: (context, snapshot) {
-              final items = snapshot.data?.items ?? const <Destination>[];
-              if (items.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(24),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              return ListView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-                itemCount: items.length,
-                itemBuilder: (context, index) {
-                  final destination = items[index];
-                  return ListTile(
-                    title: Text(destination.name),
-                    subtitle: Text(destination.region),
-                    onTap: () => Navigator.of(sheetContext).pop(destination),
-                  );
-                },
-              );
-            },
-          ),
-        );
-      },
     );
-    if (picked != null && mounted) {
-      setState(() {
-        _destinationId = picked.id;
-        _destinationName = picked.name;
-      });
-    }
+    if (picked == null || !mounted) return;
+    setState(() {
+      _destinationId = picked.id;
+      _destinationName = picked.name;
+    });
   }
 
   Future<void> _pickDateTime() async {
@@ -171,112 +143,164 @@ class _CreateTripRoomViewState extends State<_CreateTripRoomView> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: colors.bg,
-      appBar: AppBar(title: Text(l10n.createTripRoom)),
+      appBar: AppBar(title: Text(l10n.planTrip)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _pickDestination,
-            icon: const Icon(Icons.place_outlined, size: 18),
-            label: Text(_destinationName ?? l10n.pickDestination),
+          TripRowGroup(
+            children: [
+              TripInfoRow(
+                icon: Icons.place_outlined,
+                label: _destinationName ?? l10n.pickDestination,
+                onTap: _busy ? null : _pickDestination,
+              ),
+              TripInfoRow(
+                icon: Icons.calendar_today_outlined,
+                label: l10n.tripDate,
+                value: tripDateLabel(context, _dateTime),
+                onTap: _busy ? null : _pickDateTime,
+              ),
+              _slotsRow(context),
+            ],
           ),
           const SizedBox(height: 16),
           TextField(
             controller: _titleController,
-            decoration: InputDecoration(labelText: l10n.roomTitle),
+            maxLength: 120,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: tripInputDecoration(
+              colors,
+              l10n.roomTitle,
+            ).copyWith(hintText: _destinationName, counterText: ''),
           ),
-          const SizedBox(height: 16),
-          Material(
-            color: colors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: BorderSide(color: colors.hairline),
-            ),
-            child: InkWell(
-              onTap: _busy ? null : _pickDateTime,
-              borderRadius: BorderRadius.circular(16),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: Row(
-                    children: [
-                      Icon(
-                        Icons.calendar_today_outlined,
-                        size: 20,
-                        color: colors.inkMuted,
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(l10n.tripDate)),
-                      Text(
-                        tripDateLabel(_dateTime),
-                        style: Theme.of(context).textTheme.labelLarge,
-                      ),
-                    ],
+          const SizedBox(height: 24),
+          Text(
+            l10n.inviteExpires,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            spacing: 8,
+            children: [
+              for (final (days, label) in [
+                (1, l10n.expiry24Hours),
+                (7, l10n.expiry7Days),
+              ])
+                Expanded(
+                  child: CatalogFilterChip(
+                    label: label,
+                    selected: _expiryDays == days,
+                    onTap: () => setState(() => _expiryDays = days),
                   ),
                 ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(child: Text(l10n.maxSlots)),
-              IconButton(
-                tooltip: '-',
-                onPressed: _slots <= 2 ? null : () => setState(() => _slots--),
-                icon: const Icon(Icons.remove),
-              ),
-              Semantics(
-                liveRegion: true,
-                label: '${l10n.maxSlots} $_slots',
-                child: Text(
-                  '$_slots',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-              IconButton(
-                tooltip: '+',
-                onPressed: _slots >= 100
-                    ? null
-                    : () => setState(() => _slots++),
-                icon: const Icon(Icons.add),
-              ),
             ],
           ),
-          const SizedBox(height: 8),
-          RadioGroup<int>(
-            groupValue: _expiryDays,
-            onChanged: (value) {
-              if (value != null) setState(() => _expiryDays = value);
-            },
-            child: Column(
-              children: [
-                RadioListTile<int>(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.expiry24Hours),
-                  value: 1,
-                ),
-                RadioListTile<int>(
-                  dense: true,
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.expiry7Days),
-                  value: 7,
-                ),
-              ],
-            ),
-          ),
+          const SizedBox(height: 32),
           if (_error != null) ...[
+            Semantics(
+              liveRegion: true,
+              child: Text(_error!, style: TextStyle(color: colors.statusError)),
+            ),
             const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: colors.statusError)),
           ],
-          const SizedBox(height: 20),
           FilledButton(
             onPressed: _destinationId == null || _busy ? null : _submit,
             child: Text(l10n.createTripRoom),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _slotsRow(BuildContext context) {
+    final colors = TaragColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final body = Theme.of(context).textTheme.bodyLarge;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+      child: Row(
+        children: [
+          Icon(Icons.group_outlined, size: 20, color: colors.inkMuted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              l10n.maxSlots,
+              style: body?.copyWith(color: colors.inkMuted),
+            ),
+          ),
+          IconButton(
+            tooltip: l10n.fewerSlots,
+            onPressed: _busy || _slots <= 2
+                ? null
+                : () => setState(() => _slots--),
+            icon: const Icon(Icons.remove),
+          ),
+          Semantics(
+            liveRegion: true,
+            label: '${l10n.maxSlots} $_slots',
+            excludeSemantics: true,
+            child: Text('$_slots', style: body),
+          ),
+          IconButton(
+            tooltip: l10n.moreSlots,
+            onPressed: _busy || _slots >= 100
+                ? null
+                : () => setState(() => _slots++),
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DestinationPicker extends StatelessWidget {
+  const _DestinationPicker();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TaragColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final cubit = context.read<CatalogListCubit>();
+    return BlocBuilder<CatalogListCubit, CatalogListState>(
+      builder: (context, state) => SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.5,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: (scroll) {
+            if (scroll.metrics.extentAfter < 240) cubit.loadMore();
+            return false;
+          },
+          child: ListView(
+            children: [
+              for (final destination in state.items)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(destination.name),
+                  subtitle: Text(
+                    destination.region,
+                    style: TextStyle(color: colors.inkMuted),
+                  ),
+                  onTap: () => Navigator.of(context).pop(destination),
+                ),
+              if (state.failure != null) ...[
+                TripRoomErrorBanner(failure: state.failure!),
+                const SizedBox(height: 16),
+                OutlinedButton(
+                  onPressed: cubit.refresh,
+                  child: Text(l10n.retrySync),
+                ),
+              ] else if (state.loading)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Center(
+                    child: CircularProgressIndicator(color: colors.inkMuted),
+                  ),
+                )
+              else if (state.empty)
+                Text(l10n.noRecords, style: TextStyle(color: colors.inkMuted)),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/features/trip_rooms/domain/entities/trip_room.dart';
@@ -53,8 +55,16 @@ class TripRoomsCubit extends Cubit<TripRoomsState> {
   final GetMyTripRooms _getMyRooms;
   final CreateTripRoom _create;
   final JoinTripRoom _join;
+  StreamSubscription<void>? _changes;
+
+  @override
+  Future<void> close() async {
+    await _changes?.cancel();
+    return super.close();
+  }
 
   Future<void> load() async {
+    _changes ??= _getMyRooms.changes.listen((_) => load());
     try {
       final cached = await _getMyRooms.cached();
       if (isClosed) return;
@@ -251,7 +261,19 @@ class TripRoomCubit extends Cubit<TripRoomState> {
     emit(state.copyWith(busy: true));
     try {
       final invite = await _rotateInvite(_roomId!);
-      if (!isClosed) emit(state.copyWith(busy: false, clearFailure: true));
+      if (!isClosed) {
+        emit(
+          state.copyWith(
+            busy: false,
+            clearFailure: true,
+            room: TripRoom.fromJson({
+              ...state.room!.toJson(),
+              'invite_url': invite.url,
+              'invite_expires_at': invite.expiresAt?.toIso8601String(),
+            }),
+          ),
+        );
+      }
       return invite;
     } on Failure catch (failure) {
       if (!isClosed) emit(state.copyWith(busy: false, failure: failure));
@@ -259,14 +281,16 @@ class TripRoomCubit extends Cubit<TripRoomState> {
     }
   }
 
-  Future<void> addAddon(String name, int? capacity) async {
-    if (_roomId == null || state.busy) return;
+  Future<bool> addAddon(String name, int? capacity) async {
+    if (_roomId == null || state.busy) return false;
     emit(state.copyWith(busy: true));
     try {
       await _addAddon(_roomId!, name: name, capacity: capacity);
       await _reload();
+      return true;
     } on Failure catch (failure) {
       if (!isClosed) emit(state.copyWith(busy: false, failure: failure));
+      return false;
     }
   }
 

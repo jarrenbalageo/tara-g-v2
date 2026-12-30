@@ -30,6 +30,7 @@ class _TripRoomsView extends StatelessWidget {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
     final cubit = context.read<TripRoomsCubit>();
+    void create() => Navigator.of(context).pushNamed(AppRouter.tripRoomNew);
     return Scaffold(
       backgroundColor: colors.bg,
       appBar: AppBar(
@@ -37,78 +38,89 @@ class _TripRoomsView extends StatelessWidget {
         actions: [
           IconButton(
             tooltip: l10n.joinTrip,
-            icon: const Icon(Icons.vpn_key_outlined),
-            onPressed: () => showTripSheet(
-              context,
-              builder: (_) => _JoinSheet(cubit: cubit),
-            ),
+            icon: const Icon(Icons.link),
+            onPressed: () => _join(context, cubit),
           ),
           IconButton(
             tooltip: l10n.createTripRoom,
             icon: const Icon(Icons.add),
-            onPressed: () =>
-                Navigator.of(context).pushNamed(AppRouter.tripRoomNew),
+            onPressed: create,
           ),
+          const SizedBox(width: 8),
         ],
       ),
       body: BlocBuilder<TripRoomsCubit, TripRoomsState>(
         builder: (context, state) {
           if (state.loading && state.rooms.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state.rooms.isEmpty && state.failure != null) {
             return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: TripRoomErrorBanner(failure: state.failure!),
-              ),
+              child: CircularProgressIndicator(color: colors.inkMuted),
             );
           }
           return RefreshIndicator(
             onRefresh: cubit.load,
             child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
                 if (state.failure != null) ...[
-                  TripRoomErrorBanner(failure: state.failure!),
+                  TripRoomErrorBanner(
+                    failure: state.failure!,
+                    cachedAt: state.fromCache ? state.fetchedAt : null,
+                  ),
                   const SizedBox(height: 16),
                 ],
-                if (state.fromCache && state.fetchedAt != null) ...[
-                  Text(
-                    '${l10n.lastUpdated} ${catalogDateLabel(l10n, state.fetchedAt!.toIso8601String())}',
-                    style: catalogMono(colors),
-                  ),
+                if (state.rooms.isEmpty && state.failure == null)
+                  _EmptyTrips(onCreate: create),
+                for (final room in state.rooms) ...[
+                  _RoomCard(room: room),
                   const SizedBox(height: 12),
                 ],
-                if (state.rooms.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 48),
-                    child: Column(
-                      children: [
-                        const TaragImagePlaceholder(
-                          width: 88,
-                          height: 88,
-                          borderRadius: BorderRadius.all(Radius.circular(16)),
-                          iconSize: 32,
-                        ),
-                        const SizedBox(height: 16),
-                        Text(
-                          l10n.noTripsYet,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: colors.inkMuted),
-                        ),
-                      ],
-                    ),
-                  )
-                else
-                  for (final room in state.rooms) ...[
-                    _RoomCard(room: room),
-                    const SizedBox(height: 12),
-                  ],
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  Future<void> _join(BuildContext context, TripRoomsCubit cubit) async {
+    final id = await showTripSheet<String>(
+      context,
+      title: AppLocalizations.of(context).joinTrip,
+      builder: (_) => _JoinForm(cubit: cubit),
+    );
+    if (id == null || !context.mounted) return;
+    await Navigator.of(context).pushNamed(AppRouter.tripRoom(id));
+  }
+}
+
+class _EmptyTrips extends StatelessWidget {
+  const _EmptyTrips({required this.onCreate});
+
+  final VoidCallback onCreate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 48),
+      child: Column(
+        children: [
+          const TaragImagePlaceholder(
+            width: 120,
+            height: 120,
+            borderRadius: BorderRadius.all(Radius.circular(40)),
+            iconSize: 40,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            l10n.noTripsYet,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(onPressed: onCreate, child: Text(l10n.planTrip)),
+        ],
       ),
     );
   }
@@ -123,84 +135,105 @@ class _RoomCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
     final radius = BorderRadius.circular(16);
+    final place = room.destination?.name;
+    final host = room.host;
+    final hostName = room.isHost ? l10n.youLabel : host?.displayName ?? '';
     return Material(
       color: colors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: radius,
-        side: BorderSide(color: colors.hairline, width: 1),
+        side: BorderSide(color: colors.hairline),
       ),
       child: InkWell(
         onTap: () =>
             Navigator.of(context).pushNamed(AppRouter.tripRoom(room.id)),
         borderRadius: radius,
         child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const TaragNetworkImage(
-                imageUrl: null,
-                width: 56,
-                height: 56,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
-                placeholderIconSize: 24,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      room.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      [
-                        if (room.destination != null) room.destination!.name,
-                        tripDayLabel(room.targetAt),
-                      ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: colors.inkMuted),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      crossAxisAlignment: WrapCrossAlignment.center,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const TaragNetworkImage(
+                    imageUrl: null,
+                    width: 72,
+                    height: 72,
+                    borderRadius: BorderRadius.all(Radius.circular(24)),
+                    placeholderIconSize: 28,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        RoomStatusChip(status: room.status),
-                        Semantics(
-                          label:
-                              '${room.joinedCount}/${room.maxSlots} ${room.isFull ? l10n.tripFull : ''}',
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.group_outlined,
-                                size: 16,
-                                color: colors.inkMuted,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                '${room.joinedCount}/${room.maxSlots}',
-                                style: catalogMono(colors),
-                              ),
-                            ],
-                          ),
+                        Text(
+                          room.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.titleMedium,
                         ),
-                        if (room.isHost)
+                        // An untitled room is named after its destination.
+                        if (place != null && place != room.title)
                           Text(
-                            l10n.host.toUpperCase(),
-                            style: catalogMono(colors, color: colors.accentInk),
+                            place,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: text.bodyLarge?.copyWith(
+                              color: colors.inkMuted,
+                            ),
                           ),
+                        const SizedBox(height: 4),
+                        Text(
+                          tripDateLabel(context, room.targetAt).toUpperCase(),
+                          style: catalogMono(colors),
+                        ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  if (host != null)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TripAvatar(
+                          name: host.displayName,
+                          url: host.avatarUrl,
+                          size: 28,
+                        ),
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            hostName,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            semanticsLabel: '${l10n.host} $hostName',
+                            style: text.labelLarge?.copyWith(color: colors.ink),
+                          ),
+                        ),
+                      ],
+                    ),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 12,
+                    runSpacing: 8,
+                    children: [
+                      RoomSlots(room: room),
+                      RoomStatusChip(status: room.status),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -210,16 +243,16 @@ class _RoomCard extends StatelessWidget {
   }
 }
 
-class _JoinSheet extends StatefulWidget {
-  const _JoinSheet({required this.cubit});
+class _JoinForm extends StatefulWidget {
+  const _JoinForm({required this.cubit});
 
   final TripRoomsCubit cubit;
 
   @override
-  State<_JoinSheet> createState() => _JoinSheetState();
+  State<_JoinForm> createState() => _JoinFormState();
 }
 
-class _JoinSheetState extends State<_JoinSheet> {
+class _JoinFormState extends State<_JoinForm> {
   final _controller = TextEditingController();
   bool _busy = false;
   String? _error;
@@ -240,10 +273,7 @@ class _JoinSheetState extends State<_JoinSheet> {
     final (room, failure) = await widget.cubit.join(token);
     if (!mounted) return;
     if (room != null) {
-      Navigator.of(context).pop();
-      if (mounted) {
-        Navigator.of(context).pushNamed(AppRouter.tripRoom(room.id));
-      }
+      Navigator.of(context).pop(room.id);
       return;
     }
     setState(() {
@@ -256,39 +286,26 @@ class _JoinSheetState extends State<_JoinSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SheetHandle(),
-          const SizedBox(height: 16),
-          Text(l10n.joinTrip, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _controller,
-            decoration: InputDecoration(labelText: l10n.inviteLink),
-            onSubmitted: (_) => _submit(),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: colors.statusError)),
-          ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _busy ? null : _submit,
-            child: Text(l10n.joinButton),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _controller,
+          autofocus: true,
+          autocorrect: false,
+          decoration: tripInputDecoration(
+            TaragColors.of(context),
+            l10n.inviteLink,
+          ).copyWith(errorText: _error, errorMaxLines: 3),
+          onSubmitted: (_) => _submit(),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(l10n.joinButton),
+        ),
+      ],
     );
   }
 }

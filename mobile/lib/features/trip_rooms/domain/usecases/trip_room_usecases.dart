@@ -10,6 +10,8 @@ class GetMyTripRooms {
       _repository.myRooms(status: status);
 
   Future<(List<TripRoom>, DateTime?)?> cached() => _repository.cachedMyRooms();
+
+  Stream<void> get changes => _repository.changes;
 }
 
 class GetTripRoom {

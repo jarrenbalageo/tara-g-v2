@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/features/trip_rooms/data/datasources/trip_room_local_data_source.dart';
 import 'package:tarag/features/trip_rooms/data/datasources/trip_room_remote_data_source.dart';
@@ -10,39 +12,29 @@ class TripRoomRepositoryImpl implements TripRoomRepository {
   final TripRoomRemoteDataSource remote;
   final TripRoomLocalDataSource local;
 
+  final _changes = StreamController<void>.broadcast();
+
+  // The server returns a raw invite once. Keep it in memory, never on disk.
+  final _inviteUrls = <String, String>{};
+
+  @override
+  Stream<void> get changes => _changes.stream;
+
   @override
   Future<List<TripRoom>> myRooms({String? status}) async {
-    try {
-      final json = await remote.list(status: status);
-      final rooms = _rooms(json);
-      await local.cacheMyRooms(rooms);
-      for (final room in rooms) {
-        await local.cacheRoom(room);
-      }
-      return rooms;
-    } on Failure catch (failure) {
-      if (_canFallback(failure)) {
-        final cached = await local.readMyRooms();
-        if (cached != null) return cached.$1;
-      }
-      rethrow;
+    final rooms = _rooms(await remote.list(status: status));
+    await local.cacheMyRooms(rooms);
+    for (final room in rooms) {
+      await local.cacheRoom(room);
     }
+    return rooms;
   }
 
   @override
   Future<TripRoom> room(String id) async {
-    try {
-      final json = await remote.get(id);
-      final room = TripRoom.fromJson(_data(json));
-      await local.cacheRoom(room);
-      return room;
-    } on Failure catch (failure) {
-      if (_canFallback(failure)) {
-        final cached = await local.readRoom(id);
-        if (cached != null) return cached.$1;
-      }
-      rethrow;
-    }
+    final room = TripRoom.fromJson(_data(await remote.get(id)));
+    await local.cacheRoom(room);
+    return _withInvite(room);
   }
 
   @override
@@ -62,7 +54,9 @@ class TripRoomRepositoryImpl implements TripRoomRepository {
         'invite_expires_at': inviteExpiresAt.toUtc().toIso8601String(),
     });
     final room = TripRoom.fromJson(_data(json));
+    if (room.inviteUrl != null) _inviteUrls[room.id] = room.inviteUrl!;
     await local.cacheRoom(room);
+    _changes.add(null);
     return room;
   }
 
@@ -91,7 +85,9 @@ class TripRoomRepositoryImpl implements TripRoomRepository {
       if (inviteExpiresAt != null)
         'invite_expires_at': inviteExpiresAt.toUtc().toIso8601String(),
     });
-    return TripRoomInvite.fromJson(_data(json));
+    final invite = TripRoomInvite.fromJson(_data(json));
+    _inviteUrls[id] = invite.url;
+    return invite;
   }
 
   @override
@@ -137,7 +133,10 @@ class TripRoomRepositoryImpl implements TripRoomRepository {
   Future<void> unblock(String userId) => remote.unblock(userId);
 
   @override
-  Future<(TripRoom, DateTime?)?> cachedRoom(String id) => local.readRoom(id);
+  Future<(TripRoom, DateTime?)?> cachedRoom(String id) async {
+    final cached = await local.readRoom(id);
+    return cached == null ? null : (_withInvite(cached.$1), cached.$2);
+  }
 
   @override
   Future<(List<TripRoom>, DateTime?)?> cachedMyRooms() => local.readMyRooms();
@@ -150,7 +149,14 @@ class TripRoomRepositoryImpl implements TripRoomRepository {
   ) async {
     final room = TripRoom.fromJson(_data(await call()));
     await local.cacheRoom(room);
-    return room;
+    _changes.add(null);
+    return _withInvite(room);
+  }
+
+  TripRoom _withInvite(TripRoom room) {
+    final url = _inviteUrls[room.id];
+    if (url == null || !room.isHost) return room;
+    return TripRoom.fromJson({...room.toJson(), 'invite_url': url});
   }
 
   List<TripRoom> _rooms(Map<String, dynamic> json) {
@@ -172,7 +178,4 @@ class TripRoomRepositoryImpl implements TripRoomRepository {
     }
     return Map<String, dynamic>.from(data);
   }
-
-  bool _canFallback(Failure failure) =>
-      failure.code == 'offline' || failure.code == 'timeout';
 }

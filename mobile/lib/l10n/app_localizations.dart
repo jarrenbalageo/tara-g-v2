@@ -1036,8 +1036,56 @@ abstract class AppLocalizations {
   /// No description provided for @rotateInvite.
   ///
   /// In en, this message translates to:
-  /// **'Rotate invite'**
+  /// **'New invite link'**
   String get rotateInvite;
+
+  /// No description provided for @rotateInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the invite link?'**
+  String get rotateInviteTitle;
+
+  /// No description provided for @rotateInviteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The current link will stop working.'**
+  String get rotateInviteBody;
+
+  /// No description provided for @copyInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy invite link'**
+  String get copyInvite;
+
+  /// No description provided for @keepRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep room'**
+  String get keepRoom;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @fewerSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer slots'**
+  String get fewerSlots;
+
+  /// No description provided for @moreSlots.
+  ///
+  /// In en, this message translates to:
+  /// **'More slots'**
+  String get moreSlots;
+
+  /// No description provided for @inviteExpires.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite expires'**
+  String get inviteExpires;
 
   /// No description provided for @inviteCopied.
   ///
@@ -1162,7 +1210,7 @@ abstract class AppLocalizations {
   /// No description provided for @noTripsYet.
   ///
   /// In en, this message translates to:
-  /// **'No trip rooms yet. Create one or join with an invite.'**
+  /// **'No trips yet.'**
   String get noTripsYet;
 
   /// No description provided for @tripFull.

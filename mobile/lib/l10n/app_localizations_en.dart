@@ -486,7 +486,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leaveRoom => 'Leave room';
 
   @override
-  String get rotateInvite => 'Rotate invite';
+  String get rotateInvite => 'New invite link';
+
+  @override
+  String get rotateInviteTitle => 'Replace the invite link?';
+
+  @override
+  String get rotateInviteBody => 'The current link will stop working.';
+
+  @override
+  String get copyInvite => 'Copy invite link';
+
+  @override
+  String get keepRoom => 'Keep room';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get fewerSlots => 'Fewer slots';
+
+  @override
+  String get moreSlots => 'More slots';
+
+  @override
+  String get inviteExpires => 'Invite expires';
 
   @override
   String get inviteCopied => 'Invite link copied';
@@ -549,8 +573,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancelled => 'Cancelled';
 
   @override
-  String get noTripsYet =>
-      'No trip rooms yet. Create one or join with an invite.';
+  String get noTripsYet => 'No trips yet.';
 
   @override
   String get tripFull => 'Full';

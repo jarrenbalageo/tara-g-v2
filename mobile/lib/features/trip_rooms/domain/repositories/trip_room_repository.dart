@@ -1,6 +1,9 @@
 import 'package:tarag/features/trip_rooms/domain/entities/trip_room.dart';
 
 abstract class TripRoomRepository {
+  /// Fires after a room is created, joined, left or changes status.
+  Stream<void> get changes;
+
   Future<List<TripRoom>> myRooms({String? status});
 
   Future<TripRoom> room(String id);

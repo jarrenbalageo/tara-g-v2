@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
-import 'package:tarag/core/error/failure.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/catalog/presentation/catalog_format.dart';
 import 'package:tarag/features/trip_rooms/domain/entities/trip_room.dart';
@@ -19,238 +18,317 @@ class TripRoomDetailPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<TripRoomCubit>()..load(roomId),
-      child: const _TripRoomDetailView(),
+      child: _TripRoomDetailView(roomId: roomId),
     );
   }
 }
 
 class _TripRoomDetailView extends StatelessWidget {
-  const _TripRoomDetailView();
+  const _TripRoomDetailView({required this.roomId});
+
+  final String roomId;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TaragColors.of(context);
+    final cubit = context.read<TripRoomCubit>();
+    return BlocBuilder<TripRoomCubit, TripRoomState>(
+      builder: (context, state) {
+        final room = state.room;
+        final Widget body;
+        if (room != null) {
+          body = RefreshIndicator(
+            onRefresh: () => cubit.load(roomId),
+            child: _RoomBody(room: room, state: state, cubit: cubit),
+          );
+        } else if (state.failure != null) {
+          body = Padding(
+            padding: const EdgeInsets.all(20),
+            child: TripRoomErrorBanner(failure: state.failure!),
+          );
+        } else {
+          body = Center(
+            child: CircularProgressIndicator(color: colors.inkMuted),
+          );
+        }
+        return Scaffold(
+          backgroundColor: colors.bg,
+          appBar: AppBar(
+            actions: [
+              if (room != null)
+                _RoomMenu(room: room, busy: state.busy, cubit: cubit),
+              const SizedBox(width: 8),
+            ],
+          ),
+          body: body,
+        );
+      },
+    );
+  }
+}
+
+bool _isGuest(TripRoom room) =>
+    !room.isHost && room.myMembershipStatus == 'joined';
+
+/// Holds everything except the one action the room needs next.
+class _RoomMenu extends StatelessWidget {
+  const _RoomMenu({
+    required this.room,
+    required this.busy,
+    required this.cubit,
+  });
+
+  final TripRoom room;
+  final bool busy;
+  final TripRoomCubit cubit;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final actions = <(String, VoidCallback)>[
+      if (room.isHost) ...[
+        if (room.status == 'open') ...[
+          (l10n.rotateInvite, () => _rotateInvite(context, cubit)),
+          (l10n.lockRoom, cubit.lock),
+        ],
+        (l10n.completeRoom, () => _complete(context, cubit)),
+        (l10n.cancelRoom, () => _cancel(context)),
+      ] else if (_isGuest(room))
+        (l10n.leaveRoom, () => _leave(context)),
+    ];
+    if (room.isTerminal || actions.isEmpty) return const SizedBox.shrink();
+    return PopupMenuButton<VoidCallback>(
+      tooltip: l10n.moreActions,
+      enabled: !busy,
+      onSelected: (action) => action(),
+      itemBuilder: (_) => [
+        for (final (label, action) in actions)
+          PopupMenuItem(value: action, child: Text(label)),
+      ],
+    );
+  }
+
+  Future<void> _cancel(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await confirmTripAction(
+      context,
+      title: '${l10n.cancelRoom}?',
+      action: l10n.cancelRoom,
+      dismiss: l10n.keepRoom,
+    );
+    if (confirmed) await cubit.cancel();
+  }
+
+  Future<void> _leave(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final navigator = Navigator.of(context);
+    final confirmed = await confirmTripAction(
+      context,
+      title: '${l10n.leaveRoom}?',
+      action: l10n.leaveRoom,
+    );
+    if (confirmed && await cubit.leave()) navigator.pop();
+  }
+}
+
+Future<void> _complete(BuildContext context, TripRoomCubit cubit) async {
+  final l10n = AppLocalizations.of(context);
+  final confirmed = await confirmTripAction(
+    context,
+    title: '${l10n.completeRoom}?',
+    action: l10n.completeRoom,
+  );
+  if (confirmed) await cubit.complete();
+}
+
+Future<void> _rotateInvite(BuildContext context, TripRoomCubit cubit) async {
+  final l10n = AppLocalizations.of(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final confirmed = await confirmTripAction(
+    context,
+    title: l10n.rotateInviteTitle,
+    body: l10n.rotateInviteBody,
+    action: l10n.rotateInvite,
+  );
+  if (!confirmed) return;
+  final invite = await cubit.rotateInvite();
+  if (invite != null) await _copyInvite(messenger, l10n, invite.url);
+}
+
+Future<void> _copyInvite(
+  ScaffoldMessengerState messenger,
+  AppLocalizations l10n,
+  String url,
+) async {
+  await Clipboard.setData(ClipboardData(text: url));
+  messenger.showSnackBar(SnackBar(content: Text(l10n.inviteCopied)));
+}
+
+class _RoomBody extends StatelessWidget {
+  const _RoomBody({
+    required this.room,
+    required this.state,
+    required this.cubit,
+  });
+
+  final TripRoom room;
+  final TripRoomState state;
+  final TripRoomCubit cubit;
 
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final cubit = context.read<TripRoomCubit>();
-    return Scaffold(
-      backgroundColor: colors.bg,
-      appBar: AppBar(title: Text(l10n.trips)),
-      body: BlocBuilder<TripRoomCubit, TripRoomState>(
-        builder: (context, state) {
-          final room = state.room;
-          if (room == null) {
-            if (state.failure != null) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: TripRoomErrorBanner(failure: state.failure!),
-                ),
-              );
-            }
-            return const Center(child: CircularProgressIndicator());
-          }
-          final isAlive = !room.isTerminal;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
-            children: [
-              if (state.failure != null) ...[
-                TripRoomErrorBanner(failure: state.failure!),
-                const SizedBox(height: 16),
-              ],
-              Row(
-                children: [
-                  RoomStatusChip(status: room.status),
-                  const SizedBox(width: 8),
-                  Semantics(
-                    label:
-                        '${room.joinedCount}/${room.maxSlots} ${room.isFull ? l10n.tripFull : ''}',
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.group_outlined,
-                          size: 16,
-                          color: colors.inkMuted,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '${room.joinedCount}/${room.maxSlots}',
-                          style: catalogMono(colors),
-                        ),
-                      ],
-                    ),
+    final headline = Theme.of(context).textTheme.headlineMedium;
+    final place = room.destination?.name;
+    final canManage = room.isHost && !room.isTerminal;
+    final primary = _primaryAction(context);
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+      children: [
+        if (state.failure != null) ...[
+          TripRoomErrorBanner(
+            failure: state.failure!,
+            cachedAt: state.fromCache ? state.fetchedAt : null,
+          ),
+          const SizedBox(height: 16),
+        ],
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 8,
+          children: [
+            RoomStatusChip(status: room.status),
+            RoomSlots(room: room),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Text(room.title, style: headline),
+        if (place != null && place != room.title)
+          Text(place, style: headline?.copyWith(color: colors.inkMuted)),
+        const SizedBox(height: 20),
+        TripRowGroup(
+          children: [
+            TripInfoRow(
+              icon: Icons.calendar_today_outlined,
+              label: l10n.tripDate,
+              value: tripDateLabel(context, room.targetAt),
+            ),
+            if (room.isHost &&
+                room.status == 'open' &&
+                room.inviteExpiresAt != null)
+              TripInfoRow(
+                icon: Icons.link,
+                label: l10n.inviteExpires,
+                value: tripDateLabel(context, room.inviteExpiresAt),
+              ),
+          ],
+        ),
+        if (primary != null) ...[const SizedBox(height: 16), primary],
+        if (room.addons.isNotEmpty || canManage) ...[
+          const SizedBox(height: 16),
+          _SectionHeader(
+            title: l10n.addons,
+            action: canManage
+                ? IconButton(
+                    tooltip: l10n.addAddon,
+                    icon: const Icon(Icons.add),
+                    onPressed: state.busy
+                        ? null
+                        : () => showTripSheet<void>(
+                            context,
+                            title: l10n.addAddon,
+                            builder: (_) => _AddAddonForm(cubit: cubit),
+                          ),
+                  )
+                : null,
+          ),
+          if (room.addons.isNotEmpty)
+            TripRowGroup(
+              children: [
+                for (final addon in room.addons)
+                  _AddonRow(
+                    room: room,
+                    addon: addon,
+                    cubit: cubit,
+                    busy: state.busy,
                   ),
-                ],
+              ],
+            ),
+        ],
+        const SizedBox(height: 16),
+        _SectionHeader(title: l10n.members),
+        TripRowGroup(
+          children: [
+            for (final member in room.members)
+              _MemberRow(
+                room: room,
+                member: member,
+                cubit: cubit,
+                busy: state.busy,
               ),
-              const SizedBox(height: 16),
-              Text(
-                room.title,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-              if (room.destination != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  room.destination!.name,
-                  style: Theme.of(context).textTheme.titleMedium
-                      ?.copyWith(color: colors.inkMuted),
-                ),
-              ],
-              const SizedBox(height: 12),
-              Semantics(
-                label: '${l10n.tripDate} ${tripDateLabel(room.targetAt)}',
-                child: Text(
-                  tripDateLabel(room.targetAt),
-                  style: catalogMono(colors),
-                ),
-              ),
-              if (room.host != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  '${l10n.host.toUpperCase()} · ${room.host!.displayName}',
-                  style: catalogMono(colors),
-                ),
-              ],
-              if (room.isHost && room.inviteExpiresAt != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  '${l10n.inviteExpiry.toUpperCase()} · ${tripDayLabel(room.inviteExpiresAt)}',
-                  style: catalogMono(colors),
-                ),
-              ],
-              if (state.fromCache && state.fetchedAt != null) ...[
-                const SizedBox(height: 8),
-                Text(
-                  '${l10n.lastUpdated} ${catalogDateLabel(l10n, state.fetchedAt!.toIso8601String())}',
-                  style: catalogMono(colors),
-                ),
-              ],
-              const SizedBox(height: 20),
-              if (room.isHost && isAlive)
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    if (room.status == 'open')
-                      OutlinedButton(
-                        onPressed: state.busy ? null : cubit.lock,
-                        child: Text(l10n.lockRoom),
-                      ),
-                    OutlinedButton(
-                      onPressed: state.busy ? null : cubit.complete,
-                      child: Text(l10n.completeRoom),
-                    ),
-                    OutlinedButton(
-                      onPressed: state.busy
-                          ? null
-                          : () => _confirmCancel(context, cubit),
-                      child: Text(l10n.cancelRoom),
-                    ),
-                    OutlinedButton.icon(
-                      onPressed: state.busy
-                          ? null
-                          : () => _rotate(context, cubit),
-                      icon: const Icon(Icons.refresh, size: 18),
-                      label: Text(l10n.rotateInvite),
-                    ),
-                  ],
-                ),
-              if (!room.isHost &&
-                  room.myMembershipStatus == 'joined' &&
-                  isAlive) ...[
-                if (room.myAttendanceStatus == 'pending')
-                  FilledButton(
-                    onPressed: state.busy ? null : cubit.confirmAttendance,
-                    child: Text(l10n.confirmAttendance),
-                  ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: state.busy
-                      ? null
-                      : () async {
-                          if (await cubit.leave()) {
-                            if (context.mounted) Navigator.of(context).pop();
-                          }
-                        },
-                  child: Text(l10n.leaveRoom),
-                ),
-              ],
-              const SizedBox(height: 24),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.addons.toUpperCase(),
-                      semanticsLabel: l10n.addons,
-                      style: catalogMono(colors),
-                    ),
-                  ),
-                  if (room.isHost && isAlive)
-                    TextButton.icon(
-                      onPressed: state.busy
-                          ? null
-                          : () => showTripSheet(
-                              context,
-                              builder: (_) => _AddAddonSheet(cubit: cubit),
-                            ),
-                      icon: const Icon(Icons.add, size: 18),
-                      label: Text(l10n.addAddon),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              if (room.addons.isEmpty)
-                Text(l10n.noRecords, style: TextStyle(color: colors.inkMuted))
-              else
-                for (final addon in room.addons) ...[
-                  _AddonRow(room: room, addon: addon, cubit: cubit),
-                  const SizedBox(height: 8),
-                ],
-              const SizedBox(height: 16),
-              Text(
-                l10n.members.toUpperCase(),
-                semanticsLabel: l10n.members,
-                style: catalogMono(colors),
-              ),
-              const SizedBox(height: 12),
-              for (final member in room.members) ...[
-                _MemberRow(room: room, member: member, cubit: cubit),
-                const SizedBox(height: 8),
-              ],
-            ],
-          );
-        },
-      ),
+          ],
+        ),
+      ],
     );
   }
 
-  Future<void> _confirmCancel(BuildContext context, TripRoomCubit cubit) async {
+  /// Invite while the room is filling, then complete once the trip starts.
+  Widget? _primaryAction(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.cancelRoom),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
+    if (room.isTerminal) return null;
+    if (_isGuest(room) && room.myAttendanceStatus == 'pending') {
+      return FilledButton(
+        onPressed: state.busy ? null : cubit.confirmAttendance,
+        child: Text(l10n.confirmAttendance),
+      );
+    }
+    if (!room.isHost) return null;
+    final started = room.targetAt?.isBefore(DateTime.now()) ?? false;
+    if (started || room.status != 'open') {
+      return FilledButton(
+        onPressed: state.busy ? null : () => _complete(context, cubit),
+        child: Text(l10n.completeRoom),
+      );
+    }
+    final url = room.inviteUrl;
+    return FilledButton.icon(
+      onPressed: state.busy
+          ? null
+          : () => url == null
+                ? _rotateInvite(context, cubit)
+                : _copyInvite(ScaffoldMessenger.of(context), l10n, url),
+      icon: Icon(url == null ? Icons.link : Icons.copy, size: 18),
+      label: Text(url == null ? l10n.rotateInvite : l10n.copyInvite),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.action});
+
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 48),
+      child: Row(
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(
+                title,
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+            ),
           ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.cancelRoom),
-          ),
+          ?action,
         ],
       ),
-    );
-    if (confirmed == true) await cubit.cancel();
-  }
-
-  Future<void> _rotate(BuildContext context, TripRoomCubit cubit) async {
-    final invite = await cubit.rotateInvite();
-    if (invite == null || !context.mounted) return;
-    await Clipboard.setData(ClipboardData(text: invite.url));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context).inviteCopied)),
     );
   }
 }
@@ -260,62 +338,89 @@ class _AddonRow extends StatelessWidget {
     required this.room,
     required this.addon,
     required this.cubit,
+    required this.busy,
   });
 
   final TripRoom room;
   final TripRoomAddon addon;
   final TripRoomCubit cubit;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final radius = BorderRadius.circular(16);
     final full =
         addon.capacity != null && addon.selectedCount >= addon.capacity!;
     final enabled =
+        !busy &&
         !room.isTerminal &&
         addon.isActive &&
         (addon.selectedByMe || !full) &&
         room.myMembershipStatus == 'joined';
-    return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: colors.hairline, width: 1),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 4, 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              addon.name,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            addon.capacity == null
+                ? '${addon.selectedCount}'
+                : '${addon.selectedCount}/${addon.capacity}',
+            style: catalogMono(colors),
+          ),
+          const SizedBox(width: 4),
+          _ToggleIcon(
+            tooltip: addon.selectedByMe ? l10n.removeAddon : l10n.selectAddon,
+            icon: addon.selectedByMe ? Icons.check : Icons.add,
+            selected: addon.selectedByMe,
+            onPressed: !enabled
+                ? null
+                : () => addon.selectedByMe
+                      ? cubit.deselectAddon(addon.id)
+                      : cubit.selectAddon(addon.id),
+          ),
+        ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    addon.name,
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  Text(
-                    addon.capacity == null
-                        ? '${addon.selectedCount}'
-                        : '${addon.selectedCount}/${addon.capacity}',
-                    style: catalogMono(colors),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: addon.selectedByMe ? l10n.removeAddon : l10n.selectAddon,
-              icon: Icon(addon.selectedByMe ? Icons.check : Icons.add),
-              onPressed: !enabled
-                  ? null
-                  : () => addon.selectedByMe
-                        ? cubit.deselectAddon(addon.id)
-                        : cubit.selectAddon(addon.id),
-            ),
-          ],
+    );
+  }
+}
+
+class _ToggleIcon extends StatelessWidget {
+  const _ToggleIcon({
+    required this.tooltip,
+    required this.icon,
+    required this.selected,
+    required this.onPressed,
+  });
+
+  final String tooltip;
+  final IconData icon;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TaragColors.of(context);
+    return Semantics(
+      selected: selected,
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon, size: 20),
+        style: IconButton.styleFrom(
+          minimumSize: const Size(48, 48),
+          foregroundColor: selected ? colors.onPill : colors.ink,
+          backgroundColor: selected ? colors.pill : null,
+          disabledForegroundColor: selected ? colors.onPill : colors.inkMuted,
+          disabledBackgroundColor: selected ? colors.inkMuted : null,
         ),
+        onPressed: onPressed,
       ),
     );
   }
@@ -326,50 +431,41 @@ class _MemberRow extends StatelessWidget {
     required this.room,
     required this.member,
     required this.cubit,
+    required this.busy,
   });
 
   final TripRoom room;
   final TripRoomMember member;
   final TripRoomCubit cubit;
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    final radius = BorderRadius.circular(16);
     final isSelf = room.myUserId != null && member.userId == room.myUserId;
-    final initial = member.displayName.isEmpty
-        ? '?'
-        : member.displayName[0].toUpperCase();
-    final attendanceLabel = switch (member.attendanceStatus) {
-      'attended' => l10n.attended,
-      'absent' => l10n.absent,
-      _ => l10n.pending,
+    final marksAttendance =
+        room.isHost && member.role != 'host' && !room.isTerminal;
+    final attendance = switch (member.attendanceStatus) {
+      'attended' => (Icons.check, l10n.attended, colors.statusVerified),
+      'absent' => (Icons.close, l10n.absent, colors.statusError),
+      _ => null,
     };
-    return Material(
-      color: colors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: radius,
-        side: BorderSide(color: colors.hairline, width: 1),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    Widget mark(String status, String label, IconData icon) => _ToggleIcon(
+      tooltip: label,
+      icon: icon,
+      selected: member.attendanceStatus == status,
+      onPressed: busy
+          ? null
+          : () => cubit.markAttendance(member.userId, status),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
         child: Row(
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: colors.sunken,
-                shape: BoxShape.circle,
-                border: Border.all(color: colors.hairline),
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                initial,
-                style: catalogMono(colors, color: colors.ink),
-              ),
-            ),
+            TripAvatar(name: member.displayName, url: member.avatarUrl),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -377,53 +473,52 @@ class _MemberRow extends StatelessWidget {
                 children: [
                   Text(
                     member.displayName,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.titleSmall,
+                    style: Theme.of(context).textTheme.bodyLarge,
                   ),
-                  Text(
-                    [
-                      if (member.role == 'host') l10n.host,
-                      attendanceLabel,
-                    ].join(' · ').toUpperCase(),
-                    style: catalogMono(colors),
-                  ),
+                  if (member.role == 'host' || isSelf)
+                    Text(
+                      [
+                        if (member.role == 'host') l10n.host,
+                        if (isSelf) l10n.youLabel,
+                      ].join(' · ').toUpperCase(),
+                      style: catalogMono(colors),
+                    ),
+                  // The host reads attendance from the buttons instead.
+                  if (attendance != null && !marksAttendance)
+                    Row(
+                      children: [
+                        Icon(attendance.$1, size: 16, color: attendance.$3),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            attendance.$2.toUpperCase(),
+                            style: catalogMono(colors, color: attendance.$3),
+                          ),
+                        ),
+                      ],
+                    ),
                 ],
               ),
             ),
-            if (room.isHost && member.role != 'host' && !room.isTerminal) ...[
-              IconButton(
-                tooltip: l10n.attended,
-                icon: const Icon(Icons.check, size: 20),
-                onPressed: () =>
-                    cubit.markAttendance(member.userId, 'attended'),
-              ),
-              IconButton(
-                tooltip: l10n.absent,
-                icon: const Icon(Icons.close, size: 20),
-                onPressed: () => cubit.markAttendance(member.userId, 'absent'),
-              ),
+            if (marksAttendance) ...[
+              mark('attended', l10n.attended, Icons.check),
+              mark('absent', l10n.absent, Icons.close),
             ],
             if (!isSelf)
-              PopupMenuButton<String>(
-                tooltip: '',
-                onSelected: (value) {
-                  if (value == 'report') {
-                    showTripSheet(
-                      context,
-                      builder: (_) =>
-                          _ReportSheet(cubit: cubit, member: member),
-                    );
-                  } else if (value == 'block') {
-                    _confirmBlock(context, cubit, member);
-                  }
-                },
-                itemBuilder: (context) => [
+              PopupMenuButton<VoidCallback>(
+                tooltip: '${l10n.moreActions}: ${member.displayName}',
+                onSelected: (action) => action(),
+                itemBuilder: (_) => [
                   PopupMenuItem(
-                    value: 'report',
+                    value: () => _report(context),
                     child: Text(l10n.reportMember),
                   ),
-                  PopupMenuItem(value: 'block', child: Text(l10n.blockMember)),
+                  PopupMenuItem(
+                    value: () => _block(context),
+                    child: Text(l10n.blockMember),
+                  ),
                 ],
               ),
           ],
@@ -432,189 +527,178 @@ class _MemberRow extends StatelessWidget {
     );
   }
 
-  Future<void> _confirmBlock(
-    BuildContext context,
-    TripRoomCubit cubit,
-    TripRoomMember member,
-  ) async {
+  Future<void> _report(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.blockMember),
-        content: Text(member.displayName),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: Text(l10n.blockMember),
-          ),
-        ],
-      ),
+    final messenger = ScaffoldMessenger.of(context);
+    final sent = await showTripSheet<bool>(
+      context,
+      title: '${l10n.reportMember} ${member.displayName}',
+      builder: (_) => _ReportForm(cubit: cubit, userId: member.userId),
     );
-    if (confirmed != true || !context.mounted) return;
-    if (await cubit.block(member.userId) && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context).userBlocked)),
-      );
+    if (sent == true) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.reportSent)));
+    }
+  }
+
+  Future<void> _block(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await confirmTripAction(
+      context,
+      title: '${l10n.blockMember} ${member.displayName}?',
+      action: l10n.blockMember,
+    );
+    if (confirmed && await cubit.block(member.userId)) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.userBlocked)));
     }
   }
 }
 
-class _AddAddonSheet extends StatefulWidget {
-  const _AddAddonSheet({required this.cubit});
+class _AddAddonForm extends StatefulWidget {
+  const _AddAddonForm({required this.cubit});
 
   final TripRoomCubit cubit;
 
   @override
-  State<_AddAddonSheet> createState() => _AddAddonSheetState();
+  State<_AddAddonForm> createState() => _AddAddonFormState();
 }
 
-class _AddAddonSheetState extends State<_AddAddonSheet> {
-  final _nameController = TextEditingController();
-  final _capacityController = TextEditingController();
-
-  @override
-  void dispose() {
-    _nameController.dispose();
-    _capacityController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SheetHandle(),
-          const SizedBox(height: 16),
-          Text(l10n.addAddon, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _nameController,
-            decoration: InputDecoration(labelText: l10n.addonName),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _capacityController,
-            keyboardType: TextInputType.number,
-            decoration: InputDecoration(labelText: l10n.capacityLabel),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () async {
-              final name = _nameController.text.trim();
-              if (name.isEmpty) return;
-              final capacity = int.tryParse(_capacityController.text.trim());
-              final navigator = Navigator.of(context);
-              await widget.cubit.addAddon(name, capacity);
-              if (mounted) navigator.pop();
-            },
-            child: Text(l10n.addAddon),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReportSheet extends StatefulWidget {
-  const _ReportSheet({required this.cubit, required this.member});
-
-  final TripRoomCubit cubit;
-  final TripRoomMember member;
-
-  @override
-  State<_ReportSheet> createState() => _ReportSheetState();
-}
-
-class _ReportSheetState extends State<_ReportSheet> {
-  final _controller = TextEditingController();
+class _AddAddonFormState extends State<_AddAddonForm> {
+  final _name = TextEditingController();
+  final _capacity = TextEditingController();
+  bool _busy = false;
   String? _error;
 
   @override
   void dispose() {
-    _controller.dispose();
+    _name.dispose();
+    _capacity.dispose();
     super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final name = _name.text.trim();
+    if (name.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final saved = await widget.cubit.addAddon(
+      name,
+      int.tryParse(_capacity.text),
+    );
+    if (!mounted) return;
+    if (saved) {
+      Navigator.of(context).pop();
+      return;
+    }
+    final failure = widget.cubit.state.failure;
+    setState(() {
+      _busy = false;
+      _error = failure == null
+          ? null
+          : tripFailureText(failure, AppLocalizations.of(context));
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = TaragColors.of(context);
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        12,
-        20,
-        20 + MediaQuery.viewInsetsOf(context).bottom,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const SheetHandle(),
-          const SizedBox(height: 16),
-          Text(
-            '${l10n.reportMember} · ${widget.member.displayName}',
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _controller,
-            maxLines: 3,
-            decoration: InputDecoration(labelText: l10n.reportReason),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 12),
-            Text(_error!, style: TextStyle(color: colors.statusError)),
-          ],
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () async {
-              final reason = _controller.text.trim();
-              if (reason.isEmpty) return;
-              final messenger = ScaffoldMessenger.of(context);
-              final navigator = Navigator.of(context);
-              final ok = await widget.cubit.report(
-                widget.member.userId,
-                reason,
-              );
-              if (!mounted) return;
-              if (ok) {
-                navigator.pop();
-                messenger.showSnackBar(
-                  SnackBar(content: Text(l10n.reportSent)),
-                );
-              } else {
-                setState(
-                  () => _error = tripFailureText(
-                    widget.cubit.state.failure ??
-                        const Failure(
-                          code: 'validation',
-                          message: 'Could not send report.',
-                        ),
-                    l10n,
-                  ),
-                );
-              }
-            },
-            child: Text(l10n.reportMember),
-          ),
-        ],
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _name,
+          autofocus: true,
+          textInputAction: TextInputAction.next,
+          decoration: tripInputDecoration(
+            colors,
+            l10n.addonName,
+          ).copyWith(errorText: _error, errorMaxLines: 3),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _capacity,
+          keyboardType: TextInputType.number,
+          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+          decoration: tripInputDecoration(colors, l10n.capacityLabel),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(l10n.addAddon),
+        ),
+      ],
+    );
+  }
+}
+
+class _ReportForm extends StatefulWidget {
+  const _ReportForm({required this.cubit, required this.userId});
+
+  final TripRoomCubit cubit;
+  final String userId;
+
+  @override
+  State<_ReportForm> createState() => _ReportFormState();
+}
+
+class _ReportFormState extends State<_ReportForm> {
+  final _reason = TextEditingController();
+  bool _busy = false;
+  String? _error;
+
+  @override
+  void dispose() {
+    _reason.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final reason = _reason.text.trim();
+    if (reason.isEmpty || _busy) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final sent = await widget.cubit.report(widget.userId, reason);
+    if (!mounted) return;
+    if (sent) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    final failure = widget.cubit.state.failure;
+    setState(() {
+      _busy = false;
+      _error = failure == null
+          ? null
+          : tripFailureText(failure, AppLocalizations.of(context));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          controller: _reason,
+          autofocus: true,
+          minLines: 3,
+          maxLines: 5,
+          decoration: tripInputDecoration(
+            TaragColors.of(context),
+            l10n.reportReason,
+          ).copyWith(errorText: _error, errorMaxLines: 3),
+        ),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: _busy ? null : _submit,
+          child: Text(l10n.reportMember),
+        ),
+      ],
     );
   }
 }
