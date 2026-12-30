@@ -51,6 +51,44 @@ class ApiClient {
     return _send('DELETE', path, idempotencyKey: idempotencyKey);
   }
 
+  Future<Map<String, dynamic>> postMultipart(
+    String path, {
+    required Map<String, String> fields,
+    String? fileField,
+    String? fileName,
+    List<int>? fileBytes,
+  }) async {
+    final requestId = DateTime.now().microsecondsSinceEpoch.toString();
+    try {
+      final request = http.MultipartRequest('POST', Uri.parse('$baseUrl$path'))
+        ..headers['Accept'] = 'application/json'
+        ..headers['X-Request-Id'] = requestId
+        ..fields.addAll(fields);
+      final token = await readToken?.call();
+      if (token != null && token.isNotEmpty) {
+        request.headers['Authorization'] = 'Bearer $token';
+      }
+      if (fileField != null && fileBytes != null && fileName != null) {
+        request.files.add(
+          http.MultipartFile.fromBytes(fileField, fileBytes, filename: fileName),
+        );
+      }
+      final streamed = await _http.send(request).timeout(timeout);
+      final response = await http.Response.fromStream(streamed);
+      if (response.statusCode >= 400) {
+        throw _failureFromError(response, requestId);
+      }
+      if (response.body.isEmpty) return <String, dynamic>{};
+      final decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) return decoded;
+      return <String, dynamic>{'data': decoded};
+    } on Failure {
+      rethrow;
+    } catch (error) {
+      throw mapException(error);
+    }
+  }
+
   Future<Map<String, dynamic>> _send(
     String method,
     String path, {

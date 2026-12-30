@@ -583,4 +583,58 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get communitySites => 'Community sites';
+
+  @override
+  String get submitSite => 'Submit a site';
+
+  @override
+  String get noSubmissionsYet => 'No submissions yet.';
+
+  @override
+  String get possibleDuplicate => 'Possible duplicate';
+
+  @override
+  String get withdrawSubmission => 'Withdraw';
+
+  @override
+  String get submissionPending => 'Pending';
+
+  @override
+  String get submissionInReview => 'In review';
+
+  @override
+  String get submissionApproved => 'Approved';
+
+  @override
+  String get submissionRejected => 'Rejected';
+
+  @override
+  String get submissionWithdrawn => 'Withdrawn';
+
+  @override
+  String get siteName => 'Site name';
+
+  @override
+  String get latitudeLabel => 'Latitude';
+
+  @override
+  String get longitudeLabel => 'Longitude';
+
+  @override
+  String get regionLabel => 'Region';
+
+  @override
+  String get elevationLabel => 'Elevation (m)';
+
+  @override
+  String get notesLabel => 'Notes';
+
+  @override
+  String get fillRequiredFields => 'Enter name, latitude, and longitude.';
+
+  @override
+  String get submissionSent => 'Submission sent for review';
 }

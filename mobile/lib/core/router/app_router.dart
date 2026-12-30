@@ -17,6 +17,8 @@ import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.da
 import 'package:tarag/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/check_in_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
+import 'package:tarag/features/community_sites/presentation/pages/community_submissions_page.dart';
+import 'package:tarag/features/community_sites/presentation/pages/submit_site_page.dart';
 import 'package:tarag/features/trip_rooms/presentation/pages/create_trip_room_page.dart';
 import 'package:tarag/features/trip_rooms/presentation/pages/trip_room_detail_page.dart';
 import 'package:tarag/features/trip_rooms/presentation/pages/trip_rooms_page.dart';
@@ -34,6 +36,8 @@ class AppRouter {
   static const trackRecords = '/track-records';
   static const trips = '/trip-rooms';
   static const tripRoomNew = '/trip-rooms/new';
+  static const communitySites = '/community-sites';
+  static const communitySiteNew = '/community-sites/new';
 
   static String destination(String id) => '$destinations/$id';
 
@@ -53,6 +57,18 @@ class AppRouter {
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => const TripRoomsPage(),
+      );
+    }
+    if (name == communitySites) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const CommunitySubmissionsPage(),
+      );
+    }
+    if (name == communitySiteNew) {
+      return MaterialPageRoute<bool>(
+        settings: settings,
+        builder: (_) => const SubmitSitePage(),
       );
     }
     if (name == tripRoomNew) {

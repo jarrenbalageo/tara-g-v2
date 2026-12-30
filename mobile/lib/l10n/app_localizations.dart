@@ -1230,6 +1230,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @communitySites.
+  ///
+  /// In en, this message translates to:
+  /// **'Community sites'**
+  String get communitySites;
+
+  /// No description provided for @submitSite.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit a site'**
+  String get submitSite;
+
+  /// No description provided for @noSubmissionsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No submissions yet.'**
+  String get noSubmissionsYet;
+
+  /// No description provided for @possibleDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible duplicate'**
+  String get possibleDuplicate;
+
+  /// No description provided for @withdrawSubmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdrawSubmission;
+
+  /// No description provided for @submissionPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get submissionPending;
+
+  /// No description provided for @submissionInReview.
+  ///
+  /// In en, this message translates to:
+  /// **'In review'**
+  String get submissionInReview;
+
+  /// No description provided for @submissionApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get submissionApproved;
+
+  /// No description provided for @submissionRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get submissionRejected;
+
+  /// No description provided for @submissionWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get submissionWithdrawn;
+
+  /// No description provided for @siteName.
+  ///
+  /// In en, this message translates to:
+  /// **'Site name'**
+  String get siteName;
+
+  /// No description provided for @latitudeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Latitude'**
+  String get latitudeLabel;
+
+  /// No description provided for @longitudeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Longitude'**
+  String get longitudeLabel;
+
+  /// No description provided for @regionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Region'**
+  String get regionLabel;
+
+  /// No description provided for @elevationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Elevation (m)'**
+  String get elevationLabel;
+
+  /// No description provided for @notesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get notesLabel;
+
+  /// No description provided for @fillRequiredFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter name, latitude, and longitude.'**
+  String get fillRequiredFields;
+
+  /// No description provided for @submissionSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Submission sent for review'**
+  String get submissionSent;
 }
 
 class _AppLocalizationsDelegate
