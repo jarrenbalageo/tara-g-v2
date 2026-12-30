@@ -12,6 +12,7 @@ class SyncCoordinator with WidgetsBindingObserver {
     required this.gpsQueue,
     this.uploadGps,
     this.syncSaves,
+    this.currentUserId,
     DateTime Function()? now,
   }) : now = now ?? DateTime.now;
 
@@ -20,6 +21,7 @@ class SyncCoordinator with WidgetsBindingObserver {
   final GpsQueue gpsQueue;
   final Future<void> Function(GpsCapture capture)? uploadGps;
   final Future<void> Function()? syncSaves;
+  final Future<String?> Function()? currentUserId;
   final DateTime Function() now;
 
   StreamSubscription<bool>? _subscription;
@@ -45,6 +47,11 @@ class SyncCoordinator with WidgetsBindingObserver {
 
   Future<void> refresh() async {
     if (!await connectivity.isOnline) return;
+    String? userId;
+    if (currentUserId != null) {
+      userId = await currentUserId!();
+      if (userId == null || userId.isEmpty) return;
+    }
     await gpsQueue.dropExpired(now: now());
     await outbox.processPending();
     try {
@@ -54,7 +61,7 @@ class SyncCoordinator with WidgetsBindingObserver {
     }
     final upload = uploadGps;
     if (upload == null) return;
-    final pending = await gpsQueue.pending(now: now());
+    final pending = await gpsQueue.pending(now: now(), userId: userId);
     for (final capture in pending) {
       try {
         await upload(capture);

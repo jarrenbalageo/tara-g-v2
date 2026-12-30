@@ -95,6 +95,7 @@ class _Harness {
       outbox: outbox,
       gpsQueue: gpsQueue,
       connectivity: connectivity,
+      currentUserId: () async => currentUser,
     );
     this.db = db;
     this.outbox = outbox;
@@ -102,6 +103,8 @@ class _Harness {
     this.local = local;
     this.connectivity = connectivity;
   }
+
+  String? currentUser = 'user-a';
 
   late final TrackRecordsRepositoryImpl impl;
   late final AppDatabase db;
@@ -248,5 +251,57 @@ void main() {
     expect(stats.verifiedCount, 0);
     expect(stats.manualCount, 0);
     expect(stats.totalPoints, 0);
+  });
+
+  test('queued check-ins are isolated per user across sign-out', () async {
+    final h = _Harness();
+    addTearDown(h.dispose);
+    h.connectivity.online = false;
+    h.currentUser = 'user-a';
+
+    await h.impl.logManual(
+      destinationId: 'dest-1',
+      idempotencyKey: 'key-user-a-manual',
+      loggedAt: DateTime.utc(2026, 12, 30, 8),
+    );
+    await h.impl.submitGps(
+      destinationId: 'dest-1',
+      reading: _reading(),
+      idempotencyKey: 'key-user-a-gps',
+      loggedAt: DateTime.utc(2026, 12, 30, 9),
+    );
+
+    // User A signs out and User B signs in while online.
+    await h.local.clearSynced();
+    h.currentUser = 'user-b';
+    h.connectivity.online = true;
+
+    final processor = OutboxProcessor(
+      store: h.outbox,
+      currentUserId: () async => h.currentUser,
+      send: (entry) => h.impl.syncManualEntry(entry),
+    );
+    final coordinator = SyncCoordinator(
+      connectivity: h.connectivity,
+      outbox: processor,
+      gpsQueue: h.gpsQueue,
+      currentUserId: () async => h.currentUser,
+      uploadGps: (capture) => h.impl.uploadGpsCapture(capture),
+      now: () => DateTime.utc(2026, 12, 30, 10),
+    );
+
+    await coordinator.refresh();
+    expect(await h.impl.listRecords(), isEmpty);
+    expect(await h.outbox.pending(userId: 'user-a'), hasLength(1));
+    expect(await h.gpsQueue.pending(now: DateTime.utc(2026, 12, 30, 10), userId: 'user-a'), hasLength(1));
+
+    // User A signs back in and their queued check-ins upload.
+    h.currentUser = 'user-a';
+    await coordinator.refresh();
+    expect(await h.outbox.pending(userId: 'user-a'), isEmpty);
+    expect(await h.gpsQueue.pending(now: DateTime.utc(2026, 12, 30, 10), userId: 'user-a'), isEmpty);
+    final records = await h.local.listAll(userId: 'user-a');
+    expect(records, hasLength(2));
+    expect(records.every((r) => !r.isPending), isTrue);
   });
 }

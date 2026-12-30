@@ -35,6 +35,7 @@ class CachedDestinations extends Table {
 
 class CachedCheckins extends Table {
   TextColumn get id => text()();
+  TextColumn get userId => text().nullable()();
   TextColumn get destinationId => text()();
   TextColumn get method => text()();
   TextColumn get verificationStatus => text()();
@@ -63,6 +64,7 @@ class CachedSavedDestinations extends Table {
 )
 class OutboxMutations extends Table {
   TextColumn get id => text()();
+  TextColumn get userId => text().nullable()();
   TextColumn get feature => text()();
   TextColumn get operation => text()();
   TextColumn get idempotencyKey => text().unique()();
@@ -79,6 +81,7 @@ class OutboxMutations extends Table {
 
 class QueuedGpsEvidence extends Table {
   TextColumn get idempotencyKey => text()();
+  TextColumn get userId => text().nullable()();
   TextColumn get destinationId => text()();
   RealColumn get latitude => real()();
   RealColumn get longitude => real()();
@@ -131,7 +134,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.open() : super(driftDatabase(name: 'tarag'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -140,8 +143,33 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await m.createTable(onboardingDrafts);
           }
+          if (from < 3) {
+            await _addColumnIfMissing(m, cachedCheckins, cachedCheckins.userId);
+            await _addColumnIfMissing(
+              m,
+              outboxMutations,
+              outboxMutations.userId,
+            );
+            await _addColumnIfMissing(
+              m,
+              queuedGpsEvidence,
+              queuedGpsEvidence.userId,
+            );
+          }
         },
       );
+
+  Future<void> _addColumnIfMissing(
+    Migrator m,
+    TableInfo<Table, dynamic> table,
+    GeneratedColumn column,
+  ) async {
+    final rows = await customSelect(
+      'PRAGMA table_info(${table.actualTableName})',
+    ).get();
+    if (rows.any((r) => r.read<String>('name') == column.name)) return;
+    await m.addColumn(table, column);
+  }
 
   Future<List<String>> tableNames() async {
     final rows = await customSelect(

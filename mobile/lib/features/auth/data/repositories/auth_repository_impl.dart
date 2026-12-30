@@ -62,7 +62,11 @@ class AuthRepositoryImpl implements AuthRepository {
       if (token == null || token.isEmpty) return null;
       try {
         final json = await remote.me();
-        return _sessionFromMe(json);
+        final session = _sessionFromMe(json);
+        if (session.id.isNotEmpty) {
+          await tokens.writeUserId(session.id);
+        }
+        return session;
       } on Failure catch (failure) {
         if (failure.code == 'unauthenticated') {
           await tokens.clear();
@@ -183,7 +187,11 @@ class AuthRepositoryImpl implements AuthRepository {
         );
       }
       await tokens.write(token);
-      return _sessionFromUser(data['user']);
+      final session = _sessionFromUser(data['user']);
+      if (session.id.isNotEmpty) {
+        await tokens.writeUserId(session.id);
+      }
+      return session;
     } on Failure {
       rethrow;
     } catch (error, stackTrace) {

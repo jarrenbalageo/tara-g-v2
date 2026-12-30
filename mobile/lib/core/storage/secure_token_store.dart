@@ -5,6 +5,7 @@ class SecureTokenStore {
     : _storage = storage ?? const FlutterSecureStorage();
 
   static const _tokenKey = 'access_token';
+  static const _userIdKey = 'user_id';
 
   final FlutterSecureStorage _storage;
 
@@ -13,5 +14,13 @@ class SecureTokenStore {
   Future<void> write(String token) =>
       _storage.write(key: _tokenKey, value: token);
 
-  Future<void> clear() => _storage.delete(key: _tokenKey);
+  Future<String?> readUserId() => _storage.read(key: _userIdKey);
+
+  Future<void> writeUserId(String userId) =>
+      _storage.write(key: _userIdKey, value: userId);
+
+  Future<void> clear() async {
+    await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _userIdKey);
+  }
 }

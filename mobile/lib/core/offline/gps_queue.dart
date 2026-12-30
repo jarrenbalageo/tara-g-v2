@@ -15,6 +15,7 @@ class GpsCapture {
     required this.fixCount,
     required this.dwellSeconds,
     required this.createdAt,
+    this.userId,
     this.uploadState = 'pending_upload',
   });
 
@@ -30,6 +31,7 @@ class GpsCapture {
   final int fixCount;
   final int dwellSeconds;
   final DateTime createdAt;
+  final String? userId;
   final String uploadState;
 }
 
@@ -50,6 +52,7 @@ class GpsQueue {
     await _db.into(_db.queuedGpsEvidence).insert(
       QueuedGpsEvidenceCompanion.insert(
         idempotencyKey: capture.idempotencyKey,
+        userId: Value(capture.userId),
         destinationId: capture.destinationId,
         latitude: capture.latitude,
         longitude: capture.longitude,
@@ -73,11 +76,14 @@ class GpsQueue {
     );
   }
 
-  Future<List<GpsCapture>> pending({DateTime? now}) async {
+  Future<List<GpsCapture>> pending({DateTime? now, String? userId}) async {
     await dropExpired(now: now);
-    final rows = await (_db.select(_db.queuedGpsEvidence)
-          ..where((t) => t.uploadState.equals('pending_upload')))
-        .get();
+    final query = _db.select(_db.queuedGpsEvidence)
+      ..where((t) => t.uploadState.equals('pending_upload'));
+    if (userId != null) {
+      query.where((t) => t.userId.equals(userId));
+    }
+    final rows = await query.get();
     return [for (final row in rows) _map(row)];
   }
 
@@ -108,6 +114,7 @@ class GpsQueue {
       fixCount: row.fixCount,
       dwellSeconds: row.dwellSeconds,
       createdAt: DateTime.parse(row.createdAt),
+      userId: row.userId,
       uploadState: row.uploadState,
     );
   }

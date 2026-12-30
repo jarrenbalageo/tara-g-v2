@@ -1062,6 +1062,15 @@ class $CachedCheckinsTable extends CachedCheckins
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _destinationIdMeta = const VerificationMeta(
     'destinationId',
   );
@@ -1154,6 +1163,7 @@ class $CachedCheckinsTable extends CachedCheckins
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
     destinationId,
     method,
     verificationStatus,
@@ -1179,6 +1189,12 @@ class $CachedCheckinsTable extends CachedCheckins
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('destination_id')) {
       context.handle(
@@ -1266,6 +1282,10 @@ class $CachedCheckinsTable extends CachedCheckins
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       destinationId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}destination_id'],
@@ -1309,6 +1329,7 @@ class $CachedCheckinsTable extends CachedCheckins
 
 class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   final String id;
+  final String? userId;
   final String destinationId;
   final String method;
   final String verificationStatus;
@@ -1319,6 +1340,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   final String payload;
   const CachedCheckin({
     required this.id,
+    this.userId,
     required this.destinationId,
     required this.method,
     required this.verificationStatus,
@@ -1332,6 +1354,9 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['destination_id'] = Variable<String>(destinationId);
     map['method'] = Variable<String>(method);
     map['verification_status'] = Variable<String>(verificationStatus);
@@ -1346,6 +1371,9 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   CachedCheckinsCompanion toCompanion(bool nullToAbsent) {
     return CachedCheckinsCompanion(
       id: Value(id),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       destinationId: Value(destinationId),
       method: Value(method),
       verificationStatus: Value(verificationStatus),
@@ -1364,6 +1392,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return CachedCheckin(
       id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String?>(json['userId']),
       destinationId: serializer.fromJson<String>(json['destinationId']),
       method: serializer.fromJson<String>(json['method']),
       verificationStatus: serializer.fromJson<String>(
@@ -1381,6 +1410,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String?>(userId),
       'destinationId': serializer.toJson<String>(destinationId),
       'method': serializer.toJson<String>(method),
       'verificationStatus': serializer.toJson<String>(verificationStatus),
@@ -1394,6 +1424,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
 
   CachedCheckin copyWith({
     String? id,
+    Value<String?> userId = const Value.absent(),
     String? destinationId,
     String? method,
     String? verificationStatus,
@@ -1404,6 +1435,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
     String? payload,
   }) => CachedCheckin(
     id: id ?? this.id,
+    userId: userId.present ? userId.value : this.userId,
     destinationId: destinationId ?? this.destinationId,
     method: method ?? this.method,
     verificationStatus: verificationStatus ?? this.verificationStatus,
@@ -1416,6 +1448,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   CachedCheckin copyWithCompanion(CachedCheckinsCompanion data) {
     return CachedCheckin(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
       destinationId: data.destinationId.present
           ? data.destinationId.value
           : this.destinationId,
@@ -1441,6 +1474,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   String toString() {
     return (StringBuffer('CachedCheckin(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('destinationId: $destinationId, ')
           ..write('method: $method, ')
           ..write('verificationStatus: $verificationStatus, ')
@@ -1456,6 +1490,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
     destinationId,
     method,
     verificationStatus,
@@ -1470,6 +1505,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
       identical(this, other) ||
       (other is CachedCheckin &&
           other.id == this.id &&
+          other.userId == this.userId &&
           other.destinationId == this.destinationId &&
           other.method == this.method &&
           other.verificationStatus == this.verificationStatus &&
@@ -1482,6 +1518,7 @@ class CachedCheckin extends DataClass implements Insertable<CachedCheckin> {
 
 class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
   final Value<String> id;
+  final Value<String?> userId;
   final Value<String> destinationId;
   final Value<String> method;
   final Value<String> verificationStatus;
@@ -1493,6 +1530,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
   final Value<int> rowid;
   const CachedCheckinsCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.destinationId = const Value.absent(),
     this.method = const Value.absent(),
     this.verificationStatus = const Value.absent(),
@@ -1505,6 +1543,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
   });
   CachedCheckinsCompanion.insert({
     required String id,
+    this.userId = const Value.absent(),
     required String destinationId,
     required String method,
     required String verificationStatus,
@@ -1522,6 +1561,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
        payload = Value(payload);
   static Insertable<CachedCheckin> custom({
     Expression<String>? id,
+    Expression<String>? userId,
     Expression<String>? destinationId,
     Expression<String>? method,
     Expression<String>? verificationStatus,
@@ -1534,6 +1574,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
       if (destinationId != null) 'destination_id': destinationId,
       if (method != null) 'method': method,
       if (verificationStatus != null) 'verification_status': verificationStatus,
@@ -1548,6 +1589,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
 
   CachedCheckinsCompanion copyWith({
     Value<String>? id,
+    Value<String?>? userId,
     Value<String>? destinationId,
     Value<String>? method,
     Value<String>? verificationStatus,
@@ -1560,6 +1602,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
   }) {
     return CachedCheckinsCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       destinationId: destinationId ?? this.destinationId,
       method: method ?? this.method,
       verificationStatus: verificationStatus ?? this.verificationStatus,
@@ -1577,6 +1620,9 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (destinationId.present) {
       map['destination_id'] = Variable<String>(destinationId.value);
@@ -1612,6 +1658,7 @@ class CachedCheckinsCompanion extends UpdateCompanion<CachedCheckin> {
   String toString() {
     return (StringBuffer('CachedCheckinsCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('destinationId: $destinationId, ')
           ..write('method: $method, ')
           ..write('verificationStatus: $verificationStatus, ')
@@ -1922,6 +1969,15 @@ class $OutboxMutationsTable extends OutboxMutations
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _featureMeta = const VerificationMeta(
     'feature',
   );
@@ -2026,6 +2082,7 @@ class $OutboxMutationsTable extends OutboxMutations
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    userId,
     feature,
     operation,
     idempotencyKey,
@@ -2052,6 +2109,12 @@ class $OutboxMutationsTable extends OutboxMutations
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('feature')) {
       context.handle(
@@ -2138,6 +2201,10 @@ class $OutboxMutationsTable extends OutboxMutations
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       feature: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}feature'],
@@ -2185,6 +2252,7 @@ class $OutboxMutationsTable extends OutboxMutations
 
 class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   final String id;
+  final String? userId;
   final String feature;
   final String operation;
   final String idempotencyKey;
@@ -2196,6 +2264,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   final String? expiresAt;
   const OutboxMutation({
     required this.id,
+    this.userId,
     required this.feature,
     required this.operation,
     required this.idempotencyKey,
@@ -2210,6 +2279,9 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['feature'] = Variable<String>(feature);
     map['operation'] = Variable<String>(operation);
     map['idempotency_key'] = Variable<String>(idempotencyKey);
@@ -2229,6 +2301,9 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   OutboxMutationsCompanion toCompanion(bool nullToAbsent) {
     return OutboxMutationsCompanion(
       id: Value(id),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       feature: Value(feature),
       operation: Value(operation),
       idempotencyKey: Value(idempotencyKey),
@@ -2252,6 +2327,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return OutboxMutation(
       id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String?>(json['userId']),
       feature: serializer.fromJson<String>(json['feature']),
       operation: serializer.fromJson<String>(json['operation']),
       idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
@@ -2268,6 +2344,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String?>(userId),
       'feature': serializer.toJson<String>(feature),
       'operation': serializer.toJson<String>(operation),
       'idempotencyKey': serializer.toJson<String>(idempotencyKey),
@@ -2282,6 +2359,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
 
   OutboxMutation copyWith({
     String? id,
+    Value<String?> userId = const Value.absent(),
     String? feature,
     String? operation,
     String? idempotencyKey,
@@ -2293,6 +2371,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
     Value<String?> expiresAt = const Value.absent(),
   }) => OutboxMutation(
     id: id ?? this.id,
+    userId: userId.present ? userId.value : this.userId,
     feature: feature ?? this.feature,
     operation: operation ?? this.operation,
     idempotencyKey: idempotencyKey ?? this.idempotencyKey,
@@ -2306,6 +2385,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   OutboxMutation copyWithCompanion(OutboxMutationsCompanion data) {
     return OutboxMutation(
       id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
       feature: data.feature.present ? data.feature.value : this.feature,
       operation: data.operation.present ? data.operation.value : this.operation,
       idempotencyKey: data.idempotencyKey.present
@@ -2326,6 +2406,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   String toString() {
     return (StringBuffer('OutboxMutation(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('feature: $feature, ')
           ..write('operation: $operation, ')
           ..write('idempotencyKey: $idempotencyKey, ')
@@ -2342,6 +2423,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
   @override
   int get hashCode => Object.hash(
     id,
+    userId,
     feature,
     operation,
     idempotencyKey,
@@ -2357,6 +2439,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
       identical(this, other) ||
       (other is OutboxMutation &&
           other.id == this.id &&
+          other.userId == this.userId &&
           other.feature == this.feature &&
           other.operation == this.operation &&
           other.idempotencyKey == this.idempotencyKey &&
@@ -2370,6 +2453,7 @@ class OutboxMutation extends DataClass implements Insertable<OutboxMutation> {
 
 class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
   final Value<String> id;
+  final Value<String?> userId;
   final Value<String> feature;
   final Value<String> operation;
   final Value<String> idempotencyKey;
@@ -2382,6 +2466,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
   final Value<int> rowid;
   const OutboxMutationsCompanion({
     this.id = const Value.absent(),
+    this.userId = const Value.absent(),
     this.feature = const Value.absent(),
     this.operation = const Value.absent(),
     this.idempotencyKey = const Value.absent(),
@@ -2395,6 +2480,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
   });
   OutboxMutationsCompanion.insert({
     required String id,
+    this.userId = const Value.absent(),
     required String feature,
     required String operation,
     required String idempotencyKey,
@@ -2414,6 +2500,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
        updatedAt = Value(updatedAt);
   static Insertable<OutboxMutation> custom({
     Expression<String>? id,
+    Expression<String>? userId,
     Expression<String>? feature,
     Expression<String>? operation,
     Expression<String>? idempotencyKey,
@@ -2427,6 +2514,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
       if (feature != null) 'feature': feature,
       if (operation != null) 'operation': operation,
       if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
@@ -2442,6 +2530,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
 
   OutboxMutationsCompanion copyWith({
     Value<String>? id,
+    Value<String?>? userId,
     Value<String>? feature,
     Value<String>? operation,
     Value<String>? idempotencyKey,
@@ -2455,6 +2544,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
   }) {
     return OutboxMutationsCompanion(
       id: id ?? this.id,
+      userId: userId ?? this.userId,
       feature: feature ?? this.feature,
       operation: operation ?? this.operation,
       idempotencyKey: idempotencyKey ?? this.idempotencyKey,
@@ -2473,6 +2563,9 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (feature.present) {
       map['feature'] = Variable<String>(feature.value);
@@ -2511,6 +2604,7 @@ class OutboxMutationsCompanion extends UpdateCompanion<OutboxMutation> {
   String toString() {
     return (StringBuffer('OutboxMutationsCompanion(')
           ..write('id: $id, ')
+          ..write('userId: $userId, ')
           ..write('feature: $feature, ')
           ..write('operation: $operation, ')
           ..write('idempotencyKey: $idempotencyKey, ')
@@ -2542,6 +2636,15 @@ class $QueuedGpsEvidenceTable extends QueuedGpsEvidence
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _destinationIdMeta = const VerificationMeta(
     'destinationId',
@@ -2692,6 +2795,7 @@ class $QueuedGpsEvidenceTable extends QueuedGpsEvidence
   @override
   List<GeneratedColumn> get $columns => [
     idempotencyKey,
+    userId,
     destinationId,
     latitude,
     longitude,
@@ -2728,6 +2832,12 @@ class $QueuedGpsEvidenceTable extends QueuedGpsEvidence
       );
     } else if (isInserting) {
       context.missing(_idempotencyKeyMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
     }
     if (data.containsKey('destination_id')) {
       context.handle(
@@ -2848,6 +2958,10 @@ class $QueuedGpsEvidenceTable extends QueuedGpsEvidence
         DriftSqlType.string,
         data['${effectivePrefix}idempotency_key'],
       )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      ),
       destinationId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}destination_id'],
@@ -2912,6 +3026,7 @@ class $QueuedGpsEvidenceTable extends QueuedGpsEvidence
 class QueuedGpsEvidenceData extends DataClass
     implements Insertable<QueuedGpsEvidenceData> {
   final String idempotencyKey;
+  final String? userId;
   final String destinationId;
   final double latitude;
   final double longitude;
@@ -2927,6 +3042,7 @@ class QueuedGpsEvidenceData extends DataClass
   final String createdAt;
   const QueuedGpsEvidenceData({
     required this.idempotencyKey,
+    this.userId,
     required this.destinationId,
     required this.latitude,
     required this.longitude,
@@ -2945,6 +3061,9 @@ class QueuedGpsEvidenceData extends DataClass
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['idempotency_key'] = Variable<String>(idempotencyKey);
+    if (!nullToAbsent || userId != null) {
+      map['user_id'] = Variable<String>(userId);
+    }
     map['destination_id'] = Variable<String>(destinationId);
     map['latitude'] = Variable<double>(latitude);
     map['longitude'] = Variable<double>(longitude);
@@ -2964,6 +3083,9 @@ class QueuedGpsEvidenceData extends DataClass
   QueuedGpsEvidenceCompanion toCompanion(bool nullToAbsent) {
     return QueuedGpsEvidenceCompanion(
       idempotencyKey: Value(idempotencyKey),
+      userId: userId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(userId),
       destinationId: Value(destinationId),
       latitude: Value(latitude),
       longitude: Value(longitude),
@@ -2987,6 +3109,7 @@ class QueuedGpsEvidenceData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return QueuedGpsEvidenceData(
       idempotencyKey: serializer.fromJson<String>(json['idempotencyKey']),
+      userId: serializer.fromJson<String?>(json['userId']),
       destinationId: serializer.fromJson<String>(json['destinationId']),
       latitude: serializer.fromJson<double>(json['latitude']),
       longitude: serializer.fromJson<double>(json['longitude']),
@@ -3007,6 +3130,7 @@ class QueuedGpsEvidenceData extends DataClass
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'idempotencyKey': serializer.toJson<String>(idempotencyKey),
+      'userId': serializer.toJson<String?>(userId),
       'destinationId': serializer.toJson<String>(destinationId),
       'latitude': serializer.toJson<double>(latitude),
       'longitude': serializer.toJson<double>(longitude),
@@ -3025,6 +3149,7 @@ class QueuedGpsEvidenceData extends DataClass
 
   QueuedGpsEvidenceData copyWith({
     String? idempotencyKey,
+    Value<String?> userId = const Value.absent(),
     String? destinationId,
     double? latitude,
     double? longitude,
@@ -3040,6 +3165,7 @@ class QueuedGpsEvidenceData extends DataClass
     String? createdAt,
   }) => QueuedGpsEvidenceData(
     idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+    userId: userId.present ? userId.value : this.userId,
     destinationId: destinationId ?? this.destinationId,
     latitude: latitude ?? this.latitude,
     longitude: longitude ?? this.longitude,
@@ -3059,6 +3185,7 @@ class QueuedGpsEvidenceData extends DataClass
       idempotencyKey: data.idempotencyKey.present
           ? data.idempotencyKey.value
           : this.idempotencyKey,
+      userId: data.userId.present ? data.userId.value : this.userId,
       destinationId: data.destinationId.present
           ? data.destinationId.value
           : this.destinationId,
@@ -3087,6 +3214,7 @@ class QueuedGpsEvidenceData extends DataClass
   String toString() {
     return (StringBuffer('QueuedGpsEvidenceData(')
           ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('userId: $userId, ')
           ..write('destinationId: $destinationId, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
@@ -3107,6 +3235,7 @@ class QueuedGpsEvidenceData extends DataClass
   @override
   int get hashCode => Object.hash(
     idempotencyKey,
+    userId,
     destinationId,
     latitude,
     longitude,
@@ -3126,6 +3255,7 @@ class QueuedGpsEvidenceData extends DataClass
       identical(this, other) ||
       (other is QueuedGpsEvidenceData &&
           other.idempotencyKey == this.idempotencyKey &&
+          other.userId == this.userId &&
           other.destinationId == this.destinationId &&
           other.latitude == this.latitude &&
           other.longitude == this.longitude &&
@@ -3144,6 +3274,7 @@ class QueuedGpsEvidenceData extends DataClass
 class QueuedGpsEvidenceCompanion
     extends UpdateCompanion<QueuedGpsEvidenceData> {
   final Value<String> idempotencyKey;
+  final Value<String?> userId;
   final Value<String> destinationId;
   final Value<double> latitude;
   final Value<double> longitude;
@@ -3160,6 +3291,7 @@ class QueuedGpsEvidenceCompanion
   final Value<int> rowid;
   const QueuedGpsEvidenceCompanion({
     this.idempotencyKey = const Value.absent(),
+    this.userId = const Value.absent(),
     this.destinationId = const Value.absent(),
     this.latitude = const Value.absent(),
     this.longitude = const Value.absent(),
@@ -3177,6 +3309,7 @@ class QueuedGpsEvidenceCompanion
   });
   QueuedGpsEvidenceCompanion.insert({
     required String idempotencyKey,
+    this.userId = const Value.absent(),
     required String destinationId,
     required double latitude,
     required double longitude,
@@ -3202,6 +3335,7 @@ class QueuedGpsEvidenceCompanion
        createdAt = Value(createdAt);
   static Insertable<QueuedGpsEvidenceData> custom({
     Expression<String>? idempotencyKey,
+    Expression<String>? userId,
     Expression<String>? destinationId,
     Expression<double>? latitude,
     Expression<double>? longitude,
@@ -3219,6 +3353,7 @@ class QueuedGpsEvidenceCompanion
   }) {
     return RawValuesInsertable({
       if (idempotencyKey != null) 'idempotency_key': idempotencyKey,
+      if (userId != null) 'user_id': userId,
       if (destinationId != null) 'destination_id': destinationId,
       if (latitude != null) 'latitude': latitude,
       if (longitude != null) 'longitude': longitude,
@@ -3238,6 +3373,7 @@ class QueuedGpsEvidenceCompanion
 
   QueuedGpsEvidenceCompanion copyWith({
     Value<String>? idempotencyKey,
+    Value<String?>? userId,
     Value<String>? destinationId,
     Value<double>? latitude,
     Value<double>? longitude,
@@ -3255,6 +3391,7 @@ class QueuedGpsEvidenceCompanion
   }) {
     return QueuedGpsEvidenceCompanion(
       idempotencyKey: idempotencyKey ?? this.idempotencyKey,
+      userId: userId ?? this.userId,
       destinationId: destinationId ?? this.destinationId,
       latitude: latitude ?? this.latitude,
       longitude: longitude ?? this.longitude,
@@ -3277,6 +3414,9 @@ class QueuedGpsEvidenceCompanion
     final map = <String, Expression>{};
     if (idempotencyKey.present) {
       map['idempotency_key'] = Variable<String>(idempotencyKey.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
     }
     if (destinationId.present) {
       map['destination_id'] = Variable<String>(destinationId.value);
@@ -3327,6 +3467,7 @@ class QueuedGpsEvidenceCompanion
   String toString() {
     return (StringBuffer('QueuedGpsEvidenceCompanion(')
           ..write('idempotencyKey: $idempotencyKey, ')
+          ..write('userId: $userId, ')
           ..write('destinationId: $destinationId, ')
           ..write('latitude: $latitude, ')
           ..write('longitude: $longitude, ')
@@ -4426,6 +4567,7 @@ typedef $$CachedDestinationsTableProcessedTableManager =
 typedef $$CachedCheckinsTableCreateCompanionBuilder =
     CachedCheckinsCompanion Function({
       required String id,
+      Value<String?> userId,
       required String destinationId,
       required String method,
       required String verificationStatus,
@@ -4439,6 +4581,7 @@ typedef $$CachedCheckinsTableCreateCompanionBuilder =
 typedef $$CachedCheckinsTableUpdateCompanionBuilder =
     CachedCheckinsCompanion Function({
       Value<String> id,
+      Value<String?> userId,
       Value<String> destinationId,
       Value<String> method,
       Value<String> verificationStatus,
@@ -4461,6 +4604,11 @@ class $$CachedCheckinsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -4519,6 +4667,11 @@ class $$CachedCheckinsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get destinationId => $composableBuilder(
     column: $table.destinationId,
     builder: (column) => ColumnOrderings(column),
@@ -4571,6 +4724,9 @@ class $$CachedCheckinsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get destinationId => $composableBuilder(
     column: $table.destinationId,
@@ -4641,6 +4797,7 @@ class $$CachedCheckinsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> destinationId = const Value.absent(),
                 Value<String> method = const Value.absent(),
                 Value<String> verificationStatus = const Value.absent(),
@@ -4652,6 +4809,7 @@ class $$CachedCheckinsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => CachedCheckinsCompanion(
                 id: id,
+                userId: userId,
                 destinationId: destinationId,
                 method: method,
                 verificationStatus: verificationStatus,
@@ -4665,6 +4823,7 @@ class $$CachedCheckinsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String?> userId = const Value.absent(),
                 required String destinationId,
                 required String method,
                 required String verificationStatus,
@@ -4676,6 +4835,7 @@ class $$CachedCheckinsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => CachedCheckinsCompanion.insert(
                 id: id,
+                userId: userId,
                 destinationId: destinationId,
                 method: method,
                 verificationStatus: verificationStatus,
@@ -4920,6 +5080,7 @@ typedef $$CachedSavedDestinationsTableProcessedTableManager =
 typedef $$OutboxMutationsTableCreateCompanionBuilder =
     OutboxMutationsCompanion Function({
       required String id,
+      Value<String?> userId,
       required String feature,
       required String operation,
       required String idempotencyKey,
@@ -4934,6 +5095,7 @@ typedef $$OutboxMutationsTableCreateCompanionBuilder =
 typedef $$OutboxMutationsTableUpdateCompanionBuilder =
     OutboxMutationsCompanion Function({
       Value<String> id,
+      Value<String?> userId,
       Value<String> feature,
       Value<String> operation,
       Value<String> idempotencyKey,
@@ -4957,6 +5119,11 @@ class $$OutboxMutationsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5020,6 +5187,11 @@ class $$OutboxMutationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get feature => $composableBuilder(
     column: $table.feature,
     builder: (column) => ColumnOrderings(column),
@@ -5077,6 +5249,9 @@ class $$OutboxMutationsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get feature =>
       $composableBuilder(column: $table.feature, builder: (column) => column);
@@ -5148,6 +5323,7 @@ class $$OutboxMutationsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> feature = const Value.absent(),
                 Value<String> operation = const Value.absent(),
                 Value<String> idempotencyKey = const Value.absent(),
@@ -5160,6 +5336,7 @@ class $$OutboxMutationsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => OutboxMutationsCompanion(
                 id: id,
+                userId: userId,
                 feature: feature,
                 operation: operation,
                 idempotencyKey: idempotencyKey,
@@ -5174,6 +5351,7 @@ class $$OutboxMutationsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String?> userId = const Value.absent(),
                 required String feature,
                 required String operation,
                 required String idempotencyKey,
@@ -5186,6 +5364,7 @@ class $$OutboxMutationsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => OutboxMutationsCompanion.insert(
                 id: id,
+                userId: userId,
                 feature: feature,
                 operation: operation,
                 idempotencyKey: idempotencyKey,
@@ -5234,6 +5413,7 @@ typedef $$OutboxMutationsTableProcessedTableManager =
 typedef $$QueuedGpsEvidenceTableCreateCompanionBuilder =
     QueuedGpsEvidenceCompanion Function({
       required String idempotencyKey,
+      Value<String?> userId,
       required String destinationId,
       required double latitude,
       required double longitude,
@@ -5252,6 +5432,7 @@ typedef $$QueuedGpsEvidenceTableCreateCompanionBuilder =
 typedef $$QueuedGpsEvidenceTableUpdateCompanionBuilder =
     QueuedGpsEvidenceCompanion Function({
       Value<String> idempotencyKey,
+      Value<String?> userId,
       Value<String> destinationId,
       Value<double> latitude,
       Value<double> longitude,
@@ -5279,6 +5460,11 @@ class $$QueuedGpsEvidenceTableFilterComposer
   });
   ColumnFilters<String> get idempotencyKey => $composableBuilder(
     column: $table.idempotencyKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5362,6 +5548,11 @@ class $$QueuedGpsEvidenceTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get destinationId => $composableBuilder(
     column: $table.destinationId,
     builder: (column) => ColumnOrderings(column),
@@ -5441,6 +5632,9 @@ class $$QueuedGpsEvidenceTableAnnotationComposer
     column: $table.idempotencyKey,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
 
   GeneratedColumn<String> get destinationId => $composableBuilder(
     column: $table.destinationId,
@@ -5531,6 +5725,7 @@ class $$QueuedGpsEvidenceTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> idempotencyKey = const Value.absent(),
+                Value<String?> userId = const Value.absent(),
                 Value<String> destinationId = const Value.absent(),
                 Value<double> latitude = const Value.absent(),
                 Value<double> longitude = const Value.absent(),
@@ -5547,6 +5742,7 @@ class $$QueuedGpsEvidenceTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => QueuedGpsEvidenceCompanion(
                 idempotencyKey: idempotencyKey,
+                userId: userId,
                 destinationId: destinationId,
                 latitude: latitude,
                 longitude: longitude,
@@ -5565,6 +5761,7 @@ class $$QueuedGpsEvidenceTableTableManager
           createCompanionCallback:
               ({
                 required String idempotencyKey,
+                Value<String?> userId = const Value.absent(),
                 required String destinationId,
                 required double latitude,
                 required double longitude,
@@ -5581,6 +5778,7 @@ class $$QueuedGpsEvidenceTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => QueuedGpsEvidenceCompanion.insert(
                 idempotencyKey: idempotencyKey,
+                userId: userId,
                 destinationId: destinationId,
                 latitude: latitude,
                 longitude: longitude,

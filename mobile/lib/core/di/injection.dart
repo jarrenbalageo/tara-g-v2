@@ -98,6 +98,7 @@ Future<void> configureDependencies({
   getIt.registerLazySingleton(
     () => OutboxProcessor(
       store: getIt<OutboxStore>(),
+      currentUserId: getIt<SecureTokenStore>().readUserId,
       send: (entry) async {
         if (entry.feature == trackRecordsFeature &&
             entry.operation == manualCheckInOperation) {
@@ -116,6 +117,7 @@ Future<void> configureDependencies({
       connectivity: getIt<ConnectivityMonitor>(),
       outbox: getIt<OutboxProcessor>(),
       gpsQueue: getIt<GpsQueue>(),
+      currentUserId: getIt<SecureTokenStore>().readUserId,
       uploadGps: (capture) =>
           getIt<TrackRecordsRepositoryImpl>().uploadGpsCapture(capture),
       syncSaves: () => getIt<WhatsNextRepositoryImpl>().syncPendingSaves(),
@@ -147,7 +149,11 @@ Future<void> configureDependencies({
       remote: getIt<AuthRemoteDataSource>(),
       tokens: getIt<SecureTokenStore>(),
       onboarding: getIt<OnboardingRepository>(),
-      onSignedOut: () => getIt<WhatsNextLocalDataSource>().clearUserData(),
+      onSignedOut: () async {
+        await getIt<WhatsNextLocalDataSource>().clearUserData();
+        await getIt<TrackRecordsLocalDataSource>().clearSynced();
+        await getIt<LeaderboardsLocalDataSource>().clearMyRanks();
+      },
     ),
   );
   getIt.registerLazySingleton(() => RestoreSession(getIt<AuthRepository>()));
@@ -204,6 +210,7 @@ Future<void> configureDependencies({
       outbox: getIt<OutboxStore>(),
       gpsQueue: getIt<GpsQueue>(),
       connectivity: getIt<ConnectivityMonitor>(),
+      currentUserId: getIt<SecureTokenStore>().readUserId,
     ),
   );
   getIt.registerLazySingleton<TrackRecordsRepository>(

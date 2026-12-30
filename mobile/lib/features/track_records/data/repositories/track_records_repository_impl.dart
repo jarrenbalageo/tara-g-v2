@@ -18,6 +18,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
     required this.outbox,
     required this.gpsQueue,
     required this.connectivity,
+    this.currentUserId,
   });
 
   final TrackRecordsRemoteDataSource remote;
@@ -25,6 +26,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
   final OutboxStore outbox;
   final GpsQueue gpsQueue;
   final ConnectivityMonitor connectivity;
+  final Future<String?> Function()? currentUserId;
 
   @override
   Future<TrackRecord> logManual({
@@ -33,6 +35,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
     required DateTime loggedAt,
   }) async {
     try {
+      final userId = await currentUserId?.call();
       final pending = TrackRecord(
         id: idempotencyKey,
         idempotencyKey: idempotencyKey,
@@ -42,7 +45,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
         loggedAt: loggedAt,
         uploadState: 'pending_upload',
       );
-      await local.upsertRecord(pending);
+      await local.upsertRecord(pending, userId: userId);
       await outbox.enqueue(
         feature: trackRecordsFeature,
         operation: manualCheckInOperation,
@@ -52,10 +55,11 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
           'idempotency_key': idempotencyKey,
         },
         idempotencyKey: idempotencyKey,
+        userId: userId,
       );
       if (await _isOnline()) {
         try {
-          return await _syncManual(pending);
+          return await _syncManual(pending, userId: userId);
         } on Failure catch (failure) {
           if (!_keepPendingOn(failure)) rethrow;
         }
@@ -80,6 +84,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
     required DateTime loggedAt,
   }) async {
     try {
+      final userId = await currentUserId?.call();
       if (await _isOnline()) {
         try {
           final json = await remote.createGps(
@@ -89,7 +94,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
             idempotencyKey: idempotencyKey,
           );
           final data = _dataMap(json, 'Could not save check-in');
-          await local.markSynced(idempotencyKey, data);
+          await local.markSynced(idempotencyKey, data, userId: userId);
           return TrackRecord.fromJson({
             ...data,
             'idempotency_key': idempotencyKey,
@@ -122,9 +127,10 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
           fixCount: reading.fixCount,
           dwellSeconds: reading.dwellSeconds,
           createdAt: reading.gpsFixAt,
+          userId: userId,
         ),
       );
-      await local.upsertRecord(pending);
+      await local.upsertRecord(pending, userId: userId);
       return pending;
     } on Failure {
       rethrow;
@@ -140,15 +146,16 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
   @override
   Future<List<TrackRecord>> listRecords() async {
     try {
+      final userId = await currentUserId?.call();
       try {
         final json = await remote.listMine();
         for (final item in _dataList(json)) {
-          await local.markSynced('${item['id'] ?? ''}', item);
+          await local.markSynced('${item['id'] ?? ''}', item, userId: userId);
         }
-        return await local.listAll();
+        return await local.listAll(userId: userId);
       } on Failure catch (failure) {
         if (!_keepPendingOn(failure)) rethrow;
-        final cached = await local.listAll();
+        final cached = await local.listAll(userId: userId);
         if (cached.isEmpty) rethrow;
         return cached;
       }
@@ -171,7 +178,8 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
         return TrackRecordStats.fromJson(_dataMap(json, 'Could not load stats'));
       } on Failure catch (failure) {
         if (!_keepPendingOn(failure)) rethrow;
-        final records = await local.listAll();
+        final userId = await currentUserId?.call();
+        final records = await local.listAll(userId: userId);
         final now = DateTime.now();
         var currentMonthPoints = 0;
         var totalPoints = 0;
@@ -214,7 +222,7 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
         '${entry.payload['logged_at'] ?? DateTime.now().toUtc().toIso8601String()}',
       ),
     );
-    await _syncManual(pending);
+    await _syncManual(pending, userId: entry.userId);
   }
 
   /// SyncCoordinator upload for queued GPS captures.
@@ -239,17 +247,21 @@ class TrackRecordsRepositoryImpl implements TrackRecordsRepository {
     await local.markSynced(
       capture.idempotencyKey,
       _dataMap(json, 'Could not save check-in'),
+      userId: capture.userId,
     );
   }
 
-  Future<TrackRecord> _syncManual(TrackRecord pending) async {
+  Future<TrackRecord> _syncManual(
+    TrackRecord pending, {
+    String? userId,
+  }) async {
     final json = await remote.createManual(
       destinationId: pending.destinationId,
       loggedAtIso: pending.loggedAt.toUtc().toIso8601String(),
       idempotencyKey: pending.idempotencyKey,
     );
     final data = _dataMap(json, 'Could not save visit');
-    await local.markSynced(pending.idempotencyKey, data);
+    await local.markSynced(pending.idempotencyKey, data, userId: userId);
     await outbox.markSynced(pending.idempotencyKey);
     return TrackRecord.fromJson({
       ...data,

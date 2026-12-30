@@ -9,20 +9,23 @@ class TrackRecordsLocalDataSource {
 
   final AppDatabase _db;
 
-  Future<List<TrackRecord>> listAll() async {
-    final rows =
-        await (_db.select(_db.cachedCheckins)
-              ..orderBy([(t) => OrderingTerm.desc(t.loggedAt)]))
-            .get();
+  Future<List<TrackRecord>> listAll({String? userId}) async {
+    final query = _db.select(_db.cachedCheckins)
+      ..orderBy([(t) => OrderingTerm.desc(t.loggedAt)]);
+    if (userId != null) {
+      query.where((t) => t.userId.equals(userId));
+    }
+    final rows = await query.get();
     return [for (final row in rows) _fromRow(row)];
   }
 
-  Future<void> upsertRecord(TrackRecord record) async {
+  Future<void> upsertRecord(TrackRecord record, {String? userId}) async {
     await _db
         .into(_db.cachedCheckins)
         .insertOnConflictUpdate(
           CachedCheckinsCompanion.insert(
             id: record.id,
+            userId: Value(userId),
             destinationId: record.destinationId,
             method: record.method,
             verificationStatus: record.verificationStatus,
@@ -36,7 +39,11 @@ class TrackRecordsLocalDataSource {
   }
 
   /// Replaces the pending row keyed by [localId] with the synced server record.
-  Future<void> markSynced(String localId, Map<String, dynamic> serverJson) async {
+  Future<void> markSynced(
+    String localId,
+    Map<String, dynamic> serverJson, {
+    String? userId,
+  }) async {
     final record = TrackRecord.fromJson({
       ...serverJson,
       'idempotency_key': localId,
@@ -45,7 +52,14 @@ class TrackRecordsLocalDataSource {
     if (record.id != localId) {
       await (_db.delete(_db.cachedCheckins)..where((t) => t.id.equals(localId))).go();
     }
-    await upsertRecord(record);
+    await upsertRecord(record, userId: userId);
+  }
+
+  /// Drops synced cache rows on sign-out while preserving pending uploads.
+  Future<void> clearSynced() async {
+    await (_db.delete(
+      _db.cachedCheckins,
+    )..where((t) => t.synchronized.equals(1))).go();
   }
 
   TrackRecord _fromRow(CachedCheckin row) {
