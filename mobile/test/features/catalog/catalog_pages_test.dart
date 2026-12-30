@@ -9,9 +9,10 @@ import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/di/injection.dart';
 import 'package:tarag/core/storage/app_database.dart';
+import 'package:tarag/core/widgets/tarag_network_image.dart';
 import 'package:tarag/features/catalog/presentation/pages/destination_detail_page.dart';
 import 'package:tarag/features/catalog/presentation/widgets/catalog_filter_chips.dart';
-import 'package:tarag/features/catalog/presentation/widgets/destination_blob.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_glass_card.dart';
 import 'package:tarag/features/onboarding/domain/entities/onboarding_draft.dart';
 import 'package:tarag/features/onboarding/domain/usecases/save_onboarding_draft.dart';
 import 'package:tarag/l10n/app_localizations.dart';
@@ -339,6 +340,18 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
   }
 }
 
+Future<void> _scrollToAndTap(WidgetTester tester, String label) async {
+  final finder = find.text(label);
+  await tester.scrollUntilVisible(
+    finder,
+    240,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -399,9 +412,10 @@ void main() {
   testWidgets('tapping a row opens detail', (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Pulag'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pulag');
     expect(find.text('Mount Pulag'), findsWidgets);
+    expect(find.byType(CatalogGlassCard), findsOneWidget);
+    expect(find.byIcon(Icons.arrow_back), findsOneWidget);
     expect(find.text('PHP 150'), findsOneWidget);
     expect(find.text('Catalog'), findsNothing);
   });
@@ -410,8 +424,7 @@ void main() {
       (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Daraitan'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Daraitan');
     expect(find.text('Mount Daraitan'), findsWidgets);
     expect(find.text('Registration'), findsOneWidget);
     expect(find.text('Guide'), findsOneWidget);
@@ -430,8 +443,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Mount Pulag'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pulag');
     expect(find.text('Register at DENR'), findsOneWidget);
     expect(find.text('true'), findsNothing);
     expect(find.text('false'), findsNothing);
@@ -439,8 +451,7 @@ void main() {
 
     await tester.pageBack();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Apo'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Apo');
     expect(find.text('true'), findsNothing);
     expect(find.text('false'), findsNothing);
     expect(find.text('Yes'), findsNWidgets(2));
@@ -489,12 +500,11 @@ void main() {
   testWidgets('Pinatubo shows Status not recently checked', (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mount Pinatubo'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pinatubo');
     expect(find.text('Mount Pinatubo'), findsWidgets);
     expect(find.text('STATUS NOT RECENTLY CHECKED'), findsWidgets);
     expect(find.text('2026-09-01'), findsWidgets);
-    expect(find.byType(DestinationBlob), findsOneWidget);
+    expect(find.byType(TaragImagePlaceholder), findsOneWidget);
   });
 
   testWidgets('empty catalog shows No destinations', (tester) async {
@@ -545,13 +555,33 @@ void main() {
     await tester.tap(find.text('All').first);
     await tester.pumpAndSettle();
     expect(queries.last.containsKey('category'), isFalse);
+
+    await tester.tap(find.byTooltip('Difficulty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Minor'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mines View Park'), findsOneWidget);
+    expect(find.text('Mount Pulag'), findsNothing);
+    expect(queries.any((query) => query['difficulty'] == 'minor'), isTrue);
+
+    await tester.tap(find.byTooltip('Difficulty'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All').last);
+    await tester.pumpAndSettle();
+    expect(queries.last.containsKey('difficulty'), isFalse);
   });
 
-  testWidgets('list cards show blob placeholders and Pinatubo stale status',
+  testWidgets('list cards show image placeholders and Pinatubo stale status',
       (tester) async {
     await _pumpSignedIn(tester, httpClient: _signedInClient());
     await tester.pumpAndSettle();
-    expect(find.byType(DestinationBlob), findsWidgets);
+    expect(find.byType(TaragImagePlaceholder), findsWidgets);
+    await tester.scrollUntilVisible(
+      find.text('Mount Pinatubo'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
     expect(find.text('Mount Pinatubo'), findsOneWidget);
     expect(find.text('STATUS NOT RECENTLY CHECKED'), findsOneWidget);
   });
@@ -751,8 +781,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('trails'), findsOneWidget);
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('Mount Pulag'));
-    await tester.pumpAndSettle();
+    await _scrollToAndTap(tester, 'Mount Pulag');
     expect(find.text('PHP 150'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

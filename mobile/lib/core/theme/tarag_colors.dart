@@ -18,6 +18,8 @@ class TaragColors {
     required this.statusError,
     required this.statusVerified,
     required this.statusNeutral,
+    required this.glassFill,
+    required this.glassBorder,
   });
 
   final bool isDark;
@@ -36,6 +38,8 @@ class TaragColors {
   final Color statusError;
   final Color statusVerified;
   final Color statusNeutral;
+  final Color glassFill;
+  final Color glassBorder;
 
   Color get text => ink;
 
@@ -60,6 +64,8 @@ class TaragColors {
     statusError: Color(0xFF7E3B36),
     statusVerified: Color(0xFF3F5E4A),
     statusNeutral: Color(0xFF5C5B59),
+    glassFill: Color(0xE6F4F0ED),
+    glassBorder: Color(0x99FFFFFF),
   );
 
   static const dark = TaragColors(
@@ -79,6 +85,8 @@ class TaragColors {
     statusError: Color(0xFFE0A09A),
     statusVerified: Color(0xFF9DB8A4),
     statusNeutral: Color(0xFFB5B1AC),
+    glassFill: Color(0xD91C1B19),
+    glassBorder: Color(0x24FFFFFF),
   );
 
   static TaragColors of(BuildContext context) {

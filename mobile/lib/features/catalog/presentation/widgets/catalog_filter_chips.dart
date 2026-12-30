@@ -31,71 +31,236 @@ class CatalogFilterChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Row(
       children: [
-        _FilterRow(
-          values: _categories,
-          selected: category,
-          labelFor: (value) => value == null
-              ? l10n.allCategories
-              : catalogCategoryLabel(l10n, value),
-          onSelected: onCategory,
+        _DifficultyFilterButton(
+          difficulty: difficulty,
+          onTap: () => _openDifficultySheet(context),
         ),
-        const SizedBox(height: 8),
-        _FilterRow(
-          values: _difficulties,
-          selected: difficulty,
-          labelFor: (value) => value == null
-              ? l10n.allDifficulties
-              : catalogDifficultyLabel(l10n, value),
-          onSelected: onDifficulty,
+        const SizedBox(width: 8),
+        Expanded(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (var i = 0; i < _categories.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 8),
+                  _CategoryChip(
+                    icon: _categoryIcon(_categories[i]),
+                    label: _categories[i] == null
+                        ? l10n.allCategories
+                        : catalogCategoryLabel(l10n, _categories[i]!),
+                    selected: category == _categories[i],
+                    onTap: () => onCategory(_categories[i]),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ),
       ],
     );
   }
+
+  Future<void> _openDifficultySheet(BuildContext context) {
+    final colors = TaragColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    return showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: colors.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: colors.hairline,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  l10n.difficulty,
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 12),
+                for (var i = 0; i < _difficulties.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 8),
+                  _DifficultyOption(
+                    value: _difficulties[i],
+                    label: _difficulties[i] == null
+                        ? l10n.allDifficulties
+                        : catalogDifficultyLabel(l10n, _difficulties[i]!),
+                    selected: difficulty == _difficulties[i],
+                    onTap: () {
+                      onDifficulty(_difficulties[i]);
+                      Navigator.of(sheetContext).pop();
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
-class _FilterRow extends StatelessWidget {
-  const _FilterRow({
-    required this.values,
-    required this.selected,
-    required this.labelFor,
-    required this.onSelected,
+class _DifficultyFilterButton extends StatelessWidget {
+  const _DifficultyFilterButton({
+    required this.difficulty,
+    required this.onTap,
   });
 
-  final List<String?> values;
-  final String? selected;
-  final String Function(String? value) labelFor;
-  final ValueChanged<String?> onSelected;
+  final String? difficulty;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          for (var i = 0; i < values.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            _FilterChip(
-              label: labelFor(values[i]),
-              selected: selected == values[i],
-              onTap: () => onSelected(values[i]),
+    final colors = TaragColors.of(context);
+    final l10n = AppLocalizations.of(context);
+    final active = difficulty != null;
+    final label = active
+        ? '${l10n.difficulty}: ${catalogDifficultyLabel(l10n, difficulty!)}'
+        : l10n.difficulty;
+    final radius = BorderRadius.circular(14);
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      child: Tooltip(
+        message: l10n.difficulty,
+        child: Material(
+          color: colors.pill,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: radius,
+            child: SizedBox(
+              width: 48,
+              height: 48,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Icon(Icons.tune, size: 20, color: colors.onPill),
+                  if (active)
+                    Positioned(
+                      top: 9,
+                      right: 9,
+                      child: Container(
+                        key: const Key('difficulty-filter-active-dot'),
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: colors.accent,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ],
-        ],
+          ),
+        ),
       ),
     );
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
+class _DifficultyOption extends StatelessWidget {
+  const _DifficultyOption({
+    required this.value,
     required this.label,
     required this.selected,
     required this.onTap,
   });
 
+  final String? value;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = TaragColors.of(context);
+    final peaks = switch (value) {
+      'minor' => 1,
+      'major' => 2,
+      'technical' => 3,
+      _ => 0,
+    };
+    final radius = BorderRadius.circular(14);
+    final foreground = selected ? colors.onPill : colors.ink;
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: Material(
+        color: selected ? colors.pill : Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(
+            color: selected ? colors.pill : colors.border,
+            width: 1,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: radius,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  if (peaks == 0)
+                    Icon(Icons.apps, size: 18, color: foreground)
+                  else
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (var i = 0; i < peaks; i++)
+                          Icon(Icons.terrain, size: 16, color: foreground),
+                      ],
+                    ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: foreground),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -106,6 +271,8 @@ class _FilterChip extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 120);
+    final radius = BorderRadius.circular(14);
+    final foreground = selected ? colors.onPill : colors.ink;
     return Semantics(
       button: true,
       selected: selected,
@@ -113,7 +280,7 @@ class _FilterChip extends StatelessWidget {
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(999),
+          borderRadius: radius,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
             child: AnimatedContainer(
@@ -121,17 +288,24 @@ class _FilterChip extends StatelessWidget {
               alignment: Alignment.center,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
-                color: selected ? colors.pill : Colors.transparent,
-                borderRadius: BorderRadius.circular(999),
+                color: selected ? colors.pill : colors.surface,
+                borderRadius: radius,
                 border: Border.all(
                   color: selected ? colors.pill : colors.border,
                   width: 1,
                 ),
               ),
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: selected ? colors.onPill : colors.ink),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 16, color: foreground),
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    style: Theme.of(context).textTheme.labelLarge
+                        ?.copyWith(color: foreground),
+                  ),
+                ],
               ),
             ),
           ),
@@ -139,4 +313,16 @@ class _FilterChip extends StatelessWidget {
       ),
     );
   }
+}
+
+IconData _categoryIcon(String? category) {
+  return switch (category) {
+    'peak' => Icons.terrain,
+    'trail' => Icons.route,
+    'camp' => Icons.cabin,
+    'viewpoint' => Icons.landscape,
+    'waterfall' => Icons.water,
+    'landmark' => Icons.place,
+    _ => Icons.apps,
+  };
 }

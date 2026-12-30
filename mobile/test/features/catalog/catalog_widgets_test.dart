@@ -2,10 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/core/theme/tarag_theme.dart';
+import 'package:tarag/core/widgets/tarag_network_image.dart';
 import 'package:tarag/features/catalog/domain/entities/destination.dart';
 import 'package:tarag/features/catalog/presentation/widgets/catalog_filter_chips.dart';
+import 'package:tarag/features/catalog/presentation/widgets/catalog_glass_card.dart';
 import 'package:tarag/features/catalog/presentation/widgets/catalog_header.dart';
-import 'package:tarag/features/catalog/presentation/widgets/destination_blob.dart';
 import 'package:tarag/features/catalog/presentation/widgets/destination_card.dart';
 import 'package:tarag/features/catalog/presentation/widgets/difficulty_chip.dart';
 import 'package:tarag/features/catalog/presentation/widgets/status_chip.dart';
@@ -32,22 +33,6 @@ void main() {
     expect(find.text('Discover'), findsOneWidget);
     expect(find.text('trails'), findsOneWidget);
     expect(find.bySemanticsLabel('Discover trails'), findsOneWidget);
-  });
-
-  testWidgets('DestinationBlob is a 72 square placeholder', (tester) async {
-    await tester.pumpWidget(
-      _app(const DestinationBlob(destinationId: 'pulag')),
-    );
-    final size = tester.getSize(find.byType(DestinationBlob));
-    expect(size, const Size(72, 72));
-    final paint = tester.widget<CustomPaint>(
-      find.descendant(
-        of: find.byType(DestinationBlob),
-        matching: find.byType(CustomPaint),
-      ),
-    );
-    expect(paint.foregroundPainter, isNotNull);
-    expect(paint.painter, isNull);
   });
 
   testWidgets('DifficultyChip repeats terrain icons by difficulty', (
@@ -92,7 +77,7 @@ void main() {
     expect(find.text('STATUS NOT RECENTLY CHECKED'), findsOneWidget);
   });
 
-  testWidgets('CatalogFilterChips select category and clear with All', (
+  testWidgets('CatalogFilterChips select category inline and difficulty via sheet', (
     tester,
   ) async {
     String? category;
@@ -111,19 +96,30 @@ void main() {
         ),
       ),
     );
-    expect(find.text('All'), findsNWidgets(2));
+    expect(find.text('All'), findsOneWidget);
+    expect(find.byIcon(Icons.tune), findsOneWidget);
+    expect(find.byKey(const Key('difficulty-filter-active-dot')), findsNothing);
+
+    await tester.ensureVisible(find.text('Viewpoint'));
     await tester.tap(find.text('Viewpoint'));
     await tester.pump();
     expect(category, 'viewpoint');
-    await tester.tap(find.text('All').first);
+
+    await tester.ensureVisible(find.text('All'));
+    await tester.tap(find.text('All'));
     await tester.pump();
     expect(category, isNull);
+
+    await tester.tap(find.byTooltip('Difficulty'));
+    await tester.pumpAndSettle();
+    expect(find.text('Technical'), findsOneWidget);
     await tester.tap(find.text('Technical'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(difficulty, 'technical');
+    expect(find.byKey(const Key('difficulty-filter-active-dot')), findsOneWidget);
   });
 
-  testWidgets('DestinationCard shows blob, chips, and last-checked date', (
+  testWidgets('DestinationCard renders showcase layout with chips, placeholder, and arrow', (
     tester,
   ) async {
     const destination = Destination(
@@ -144,7 +140,11 @@ void main() {
         DestinationCard(destination: destination, onTap: () => tapped = true),
       ),
     );
-    expect(find.byType(DestinationBlob), findsOneWidget);
+    final placeholderSize = tester.getSize(find.byType(TaragImagePlaceholder));
+    expect(placeholderSize.height, 148);
+    expect(find.byType(TaragNetworkImage), findsOneWidget);
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byIcon(Icons.arrow_forward), findsOneWidget);
     expect(find.text('Mount Pinatubo'), findsOneWidget);
     expect(find.text('STATUS NOT RECENTLY CHECKED'), findsOneWidget);
     expect(find.text('2026-09-01'), findsOneWidget);
@@ -191,5 +191,50 @@ void main() {
     await tester.pumpWidget(_app(const StatusChip(status: 'open'), dark: true));
     final icon = tester.widget<Icon>(find.byIcon(Icons.check_circle_outline));
     expect(icon.color, TaragColors.dark.statusVerified);
+  });
+
+  testWidgets('CatalogGlassCard blurs by default and falls back when reduced motion is on',
+      (tester) async {
+    await tester.pumpWidget(
+      _app(const CatalogGlassCard(child: Text('Mount Pulag')), dark: true),
+    );
+    expect(find.byType(BackdropFilter), findsOneWidget);
+    final box = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(CatalogGlassCard),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.color, TaragColors.dark.glassFill);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        key: const ValueKey('glass-reduced-motion'),
+        theme: TaragTheme.light(),
+        themeMode: ThemeMode.light,
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) {
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: child!,
+          );
+        },
+        home: const Scaffold(
+          body: CatalogGlassCard(child: Text('Mount Pulag')),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    final fallbackBox = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(CatalogGlassCard),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+    final fallbackDecoration = fallbackBox.decoration as BoxDecoration;
+    expect(fallbackDecoration.color, TaragColors.light.surface);
   });
 }

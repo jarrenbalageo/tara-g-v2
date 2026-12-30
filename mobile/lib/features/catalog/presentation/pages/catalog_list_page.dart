@@ -105,38 +105,13 @@ class _CatalogListViewState extends State<_CatalogListView> {
               ),
             ],
           ),
-          body: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // ponytail: 220 keeps the first card tappable at 320x568 / 200%.
-                const minListHeight = 220.0;
-                final chromeMax = (constraints.maxHeight - minListHeight)
-                    .clamp(0.0, constraints.maxHeight);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(maxHeight: chromeMax),
-                      child: SingleChildScrollView(
-                        child: _chrome(context, l10n),
-                      ),
-                    ),
-                    Expanded(
-                      child: BlocBuilder<CatalogListCubit, CatalogListState>(
-                        builder: (context, state) {
-                          return RefreshIndicator(
-                            onRefresh: () =>
-                                context.read<CatalogListCubit>().refresh(),
-                            child: _body(context, state, l10n, colors),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+          body: BlocBuilder<CatalogListCubit, CatalogListState>(
+            builder: (context, state) {
+              return RefreshIndicator(
+                onRefresh: () => context.read<CatalogListCubit>().refresh(),
+                child: _body(context, state, l10n, colors),
+              );
+            },
           ),
         ),
       ),
@@ -150,22 +125,27 @@ class _CatalogListViewState extends State<_CatalogListView> {
     TaragColors colors,
   ) {
     final muted = TextStyle(color: colors.inkMuted);
+    const listPadding = EdgeInsets.fromLTRB(20, 0, 20, 24);
     if (state.loading && state.items.isEmpty) {
       return ListView(
+        controller: _scroll,
+        padding: listPadding,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const SizedBox(height: 120),
-          Center(
-            child: CircularProgressIndicator(color: colors.inkMuted),
-          ),
+          _chrome(context, l10n),
+          const SizedBox(height: 96),
+          Center(child: CircularProgressIndicator(color: colors.inkMuted)),
         ],
       );
     }
     if (state.failure != null && state.items.isEmpty) {
       return ListView(
+        controller: _scroll,
+        padding: listPadding,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const SizedBox(height: 120),
+          _chrome(context, l10n),
+          const SizedBox(height: 96),
           Center(
             child: Text(_failureText(state.failure!, l10n), style: muted),
           ),
@@ -174,9 +154,12 @@ class _CatalogListViewState extends State<_CatalogListView> {
     }
     if (state.empty) {
       return ListView(
+        controller: _scroll,
+        padding: listPadding,
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          const SizedBox(height: 120),
+          _chrome(context, l10n),
+          const SizedBox(height: 96),
           Center(child: Text(l10n.catalogEmpty, style: muted)),
         ],
       );
@@ -187,20 +170,25 @@ class _CatalogListViewState extends State<_CatalogListView> {
     final banner = failure != null
         ? _failureText(failure, l10n)
         : (showOffline ? l10n.offline : null);
+    final offset = banner != null ? 2 : 1;
     return ListView.builder(
       controller: _scroll,
+      padding: listPadding,
       physics: const AlwaysScrollableScrollPhysics(),
-      itemCount: state.items.length + (banner != null ? 1 : 0),
+      itemCount: state.items.length + offset,
       itemBuilder: (context, index) {
-        if (banner != null && index == 0) {
+        if (index == 0) {
+          return _chrome(context, l10n);
+        }
+        if (banner != null && index == 1) {
           return Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(banner, style: muted),
           );
         }
-        final item = state.items[banner != null ? index - 1 : index];
+        final item = state.items[index - offset];
         return Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 16),
           child: DestinationCard(
             destination: item,
             onTap: () => Navigator.of(context).pushNamed(
