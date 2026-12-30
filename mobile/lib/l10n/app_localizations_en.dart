@@ -371,4 +371,39 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yourClimbsEmpty => 'Your climbs will appear here.';
+
+  @override
+  String get rankings => 'Rankings';
+
+  @override
+  String get globalScope => 'Global';
+
+  @override
+  String get regionalScope => 'Regional';
+
+  @override
+  String get howScoringWorks => 'How scoring works';
+
+  @override
+  String get scoringRulesSummary =>
+      'Verified GPS climbs earn 100 pts (minor), 200 pts (major), or 300 pts (technical). One scored climb per mountain per month. Closed trails earn 0 pts; manual visits stay in history.';
+
+  @override
+  String get noRankingsYet =>
+      'Rankings appear after the first verified climbs this month.';
+
+  @override
+  String get youLabel => 'You';
+
+  @override
+  String get unranked => 'Unranked';
+
+  @override
+  String get lastUpdated => 'Last updated';
+
+  @override
+  String get thisMonthsClimb => 'This month\'s climb';
+
+  @override
+  String get vsBestMonth => 'vs your best month';
 }

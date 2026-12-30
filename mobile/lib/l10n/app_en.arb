@@ -124,5 +124,16 @@
   "summitVerified": "Summit verified",
   "verifiedNoPoints": "Verified · no points",
   "done": "Done",
-  "yourClimbsEmpty": "Your climbs will appear here."
+  "yourClimbsEmpty": "Your climbs will appear here.",
+  "rankings": "Rankings",
+  "globalScope": "Global",
+  "regionalScope": "Regional",
+  "howScoringWorks": "How scoring works",
+  "scoringRulesSummary": "Verified GPS climbs earn 100 pts (minor), 200 pts (major), or 300 pts (technical). One scored climb per mountain per month. Closed trails earn 0 pts; manual visits stay in history.",
+  "noRankingsYet": "Rankings appear after the first verified climbs this month.",
+  "youLabel": "You",
+  "unranked": "Unranked",
+  "lastUpdated": "Last updated",
+  "thisMonthsClimb": "This month's climb",
+  "vsBestMonth": "vs your best month"
 }

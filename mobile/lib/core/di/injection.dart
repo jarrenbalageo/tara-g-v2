@@ -30,6 +30,12 @@ import 'package:tarag/features/auth/domain/usecases/sign_in.dart';
 import 'package:tarag/features/auth/domain/usecases/sign_out.dart';
 import 'package:tarag/features/auth/domain/usecases/sync_onboarding_draft.dart';
 import 'package:tarag/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:tarag/features/leaderboards/data/datasources/leaderboards_local_data_source.dart';
+import 'package:tarag/features/leaderboards/data/datasources/leaderboards_remote_data_source.dart';
+import 'package:tarag/features/leaderboards/data/repositories/leaderboards_repository_impl.dart';
+import 'package:tarag/features/leaderboards/domain/repositories/leaderboards_repository.dart';
+import 'package:tarag/features/leaderboards/domain/usecases/leaderboard_usecases.dart';
+import 'package:tarag/features/leaderboards/presentation/cubit/leaderboard_cubit.dart';
 import 'package:tarag/features/onboarding/data/datasources/onboarding_local_data_source.dart';
 import 'package:tarag/features/onboarding/data/repositories/onboarding_repository_impl.dart';
 import 'package:tarag/features/onboarding/domain/repositories/onboarding_repository.dart';
@@ -218,6 +224,30 @@ Future<void> configureDependencies({
     () => TrackRecordsCubit(
       listTrackRecords: getIt<ListTrackRecords>(),
       getTrackRecordStats: getIt<GetTrackRecordStats>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => LeaderboardsRemoteDataSource(getIt<ApiClient>()),
+  );
+  getIt.registerLazySingleton(
+    () => LeaderboardsLocalDataSource(getIt<AppDatabase>()),
+  );
+  getIt.registerLazySingleton<LeaderboardsRepository>(
+    () => LeaderboardsRepositoryImpl(
+      remote: getIt<LeaderboardsRemoteDataSource>(),
+      local: getIt<LeaderboardsLocalDataSource>(),
+    ),
+  );
+  getIt.registerLazySingleton(
+    () => GetLeaderboard(getIt<LeaderboardsRepository>()),
+  );
+  getIt.registerLazySingleton(
+    () => GetMyLeaderboardRank(getIt<LeaderboardsRepository>()),
+  );
+  getIt.registerFactory(
+    () => LeaderboardCubit(
+      getLeaderboard: getIt<GetLeaderboard>(),
+      getMyLeaderboardRank: getIt<GetMyLeaderboardRank>(),
     ),
   );
   getIt.registerLazySingleton(

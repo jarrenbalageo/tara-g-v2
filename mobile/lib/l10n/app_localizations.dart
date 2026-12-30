@@ -810,6 +810,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your climbs will appear here.'**
   String get yourClimbsEmpty;
+
+  /// No description provided for @rankings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rankings'**
+  String get rankings;
+
+  /// No description provided for @globalScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get globalScope;
+
+  /// No description provided for @regionalScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional'**
+  String get regionalScope;
+
+  /// No description provided for @howScoringWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How scoring works'**
+  String get howScoringWorks;
+
+  /// No description provided for @scoringRulesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified GPS climbs earn 100 pts (minor), 200 pts (major), or 300 pts (technical). One scored climb per mountain per month. Closed trails earn 0 pts; manual visits stay in history.'**
+  String get scoringRulesSummary;
+
+  /// No description provided for @noRankingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rankings appear after the first verified climbs this month.'**
+  String get noRankingsYet;
+
+  /// No description provided for @youLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youLabel;
+
+  /// No description provided for @unranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unranked'**
+  String get unranked;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdated;
+
+  /// No description provided for @thisMonthsClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s climb'**
+  String get thisMonthsClimb;
+
+  /// No description provided for @vsBestMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'vs your best month'**
+  String get vsBestMonth;
 }
 
 class _AppLocalizationsDelegate
