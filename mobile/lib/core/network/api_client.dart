@@ -17,10 +17,7 @@ class ApiClient {
   final Future<String?> Function()? readToken;
   final http.Client _http;
 
-  Future<Map<String, dynamic>> get(
-    String path, {
-    Map<String, String>? query,
-  }) {
+  Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) {
     final uriPath = query == null || query.isEmpty
         ? path
         : Uri(path: path, queryParameters: query).toString();
@@ -43,10 +40,14 @@ class ApiClient {
     return _send('PUT', path, body: body, idempotencyKey: idempotencyKey);
   }
 
-  Future<Map<String, dynamic>> delete(
+  Future<Map<String, dynamic>> patch(
     String path, {
-    String? idempotencyKey,
+    Map<String, dynamic>? body,
   }) {
+    return _send('PATCH', path, body: body);
+  }
+
+  Future<Map<String, dynamic>> delete(String path, {String? idempotencyKey}) {
     return _send('DELETE', path, idempotencyKey: idempotencyKey);
   }
 
@@ -75,9 +76,12 @@ class ApiClient {
 
       final uri = Uri.parse('$baseUrl$path');
       final encoded = body == null ? null : jsonEncode(body);
-      final response = await _dispatch(method, uri, headers, encoded).timeout(
-        timeout,
-      );
+      final response = await _dispatch(
+        method,
+        uri,
+        headers,
+        encoded,
+      ).timeout(timeout);
       if (response.statusCode >= 400) {
         throw _failureFromError(response, requestId);
       }
@@ -102,6 +106,7 @@ class ApiClient {
       'POST' => _http.post(uri, headers: headers, body: body),
       'PUT' => _http.put(uri, headers: headers, body: body),
       'DELETE' => _http.delete(uri, headers: headers),
+      'PATCH' => _http.patch(uri, headers: headers, body: body),
       _ => throw ArgumentError.value(method, 'method'),
     };
   }
@@ -168,4 +173,13 @@ const _allowedCodes = {
   'rate_limited',
   'not_found',
   'server_error',
+  'room_full',
+  'room_locked',
+  'room_cancelled',
+  'already_completed',
+  'invalid_transition',
+  'invalid_invite',
+  'invite_expired',
+  'host_cannot_leave',
+  'addon_full',
 };

@@ -17,6 +17,9 @@ import 'package:tarag/features/onboarding/presentation/cubit/onboarding_cubit.da
 import 'package:tarag/features/onboarding/presentation/pages/onboarding_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/check_in_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
+import 'package:tarag/features/trip_rooms/presentation/pages/create_trip_room_page.dart';
+import 'package:tarag/features/trip_rooms/presentation/pages/trip_room_detail_page.dart';
+import 'package:tarag/features/trip_rooms/presentation/pages/trip_rooms_page.dart';
 
 class AppRouter {
   static const home = '/';
@@ -29,10 +32,14 @@ class AppRouter {
   static const privacy = '/auth/privacy';
   static const destinations = '/destinations';
   static const trackRecords = '/track-records';
+  static const trips = '/trip-rooms';
+  static const tripRoomNew = '/trip-rooms/new';
 
   static String destination(String id) => '$destinations/$id';
 
   static String checkIn(String id) => '$destinations/$id/check-in';
+
+  static String tripRoom(String id) => '$trips/$id';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     final name = settings.name ?? '';
@@ -40,6 +47,32 @@ class AppRouter {
       return MaterialPageRoute<void>(
         settings: settings,
         builder: (_) => const TrackRecordsPage(),
+      );
+    }
+    if (name == trips) {
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => const TripRoomsPage(),
+      );
+    }
+    if (name == tripRoomNew) {
+      final args = settings.arguments;
+      final map = args is Map ? args : const {};
+      final destinationId = '${map['destinationId'] ?? ''}';
+      final destinationName = '${map['destinationName'] ?? ''}';
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => CreateTripRoomPage(
+          destinationId: destinationId.isEmpty ? null : destinationId,
+          destinationName: destinationName.isEmpty ? null : destinationName,
+        ),
+      );
+    }
+    if (name.startsWith('$trips/')) {
+      final id = Uri.decodeComponent(name.substring(trips.length + 1));
+      return MaterialPageRoute<void>(
+        settings: settings,
+        builder: (_) => TripRoomDetailPage(roomId: id),
       );
     }
     if (name.startsWith('$destinations/') && name.endsWith('/check-in')) {
@@ -77,11 +110,7 @@ class AppRouter {
           builder: (_) => ConsentPage(
             draft: draft is RegisterDraft
                 ? draft
-                : const RegisterDraft(
-                    displayName: '',
-                    email: '',
-                    password: '',
-                  ),
+                : const RegisterDraft(displayName: '', email: '', password: ''),
           ),
         );
       case signIn:
@@ -98,9 +127,8 @@ class AppRouter {
         final email = settings.arguments;
         return MaterialPageRoute<void>(
           settings: settings,
-          builder: (_) => ResetPasswordPage(
-            email: email is String ? email : '',
-          ),
+          builder: (_) =>
+              ResetPasswordPage(email: email is String ? email : ''),
         );
       case privacy:
         return MaterialPageRoute<void>(

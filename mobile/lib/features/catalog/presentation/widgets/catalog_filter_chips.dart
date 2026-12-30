@@ -303,10 +303,13 @@ class CatalogFilterChip extends StatelessWidget {
                     Icon(icon, size: 16, color: foreground),
                     const SizedBox(width: 6),
                   ],
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelLarge
-                        ?.copyWith(color: foreground),
+                  Flexible(
+                    child: Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.labelLarge
+                          ?.copyWith(color: foreground),
+                    ),
                   ),
                 ],
               ),

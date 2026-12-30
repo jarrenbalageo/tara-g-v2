@@ -91,6 +91,12 @@ class TaragTheme {
           textStyle: labelLarge,
         ),
       ),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: colors.pill,
+        contentTextStyle: labelLarge.copyWith(color: colors.onPill),
+        behavior: SnackBarBehavior.floating,
+        shape: const StadiumBorder(),
+      ),
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) return colors.pill;

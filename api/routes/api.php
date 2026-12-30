@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AdminCheckInController;
+use App\Http\Controllers\Api\V1\AdminTripRoomReportController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\CheckInController;
 use App\Http\Controllers\Api\V1\DestinationController;
@@ -9,6 +10,9 @@ use App\Http\Controllers\Api\V1\HealthController;
 use App\Http\Controllers\Api\V1\LeaderboardController;
 use App\Http\Controllers\Api\V1\MeController;
 use App\Http\Controllers\Api\V1\MyCheckInsController;
+use App\Http\Controllers\Api\V1\TripRoomController;
+use App\Http\Controllers\Api\V1\TripRoomMemberController;
+use App\Http\Controllers\Api\V1\UserBlockController;
 use App\Http\Middleware\EnsureAccountIsActive;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +40,28 @@ Route::post('/admin/check-ins/{checkIn}/reject', [AdminCheckInController::class,
 Route::get('/leaderboards/{period}', [LeaderboardController::class, 'index'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::get('/leaderboards/{period}/me', [LeaderboardController::class, 'me'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 Route::post('/admin/leaderboards/adjustments', [LeaderboardController::class, 'adjust'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/join', [TripRoomController::class, 'join'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms', [TripRoomController::class, 'store'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/trip-rooms', [TripRoomController::class, 'index'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/trip-rooms/{room}', [TripRoomController::class, 'show'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::patch('/trip-rooms/{room}', [TripRoomController::class, 'update'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/lock', [TripRoomController::class, 'lock'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/complete', [TripRoomController::class, 'complete'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/cancel', [TripRoomController::class, 'cancel'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/leave', [TripRoomController::class, 'leave'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/invite/rotate', [TripRoomController::class, 'rotateInvite'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/trip-rooms/{room}/members', [TripRoomMemberController::class, 'members'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/addons', [TripRoomMemberController::class, 'storeAddon'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::patch('/trip-rooms/{room}/addons/{addon}', [TripRoomMemberController::class, 'updateAddon'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/addons/{addon}/select', [TripRoomMemberController::class, 'selectAddon'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::delete('/trip-rooms/{room}/addons/{addon}/select', [TripRoomMemberController::class, 'deselectAddon'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/attendance', [TripRoomMemberController::class, 'markAttendance'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/attendance/confirm', [TripRoomMemberController::class, 'confirmAttendance'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/trip-rooms/{room}/reports', [TripRoomMemberController::class, 'report'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::post('/users/{user}/blocks', [UserBlockController::class, 'store'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::delete('/users/{user}/blocks/{blocked}', [UserBlockController::class, 'destroy'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::get('/admin/trip-room-reports', [AdminTripRoomReportController::class, 'index'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
+Route::patch('/admin/trip-room-reports/{report}', [AdminTripRoomReportController::class, 'update'])->middleware(['auth:sanctum', EnsureAccountIsActive::class]);
 
 Route::get('/private-check', function () {
     return response()->json([

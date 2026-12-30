@@ -3,6 +3,7 @@ import 'package:tarag/core/theme/tarag_colors.dart';
 import 'package:tarag/features/catalog/presentation/pages/catalog_list_page.dart';
 import 'package:tarag/features/leaderboards/presentation/pages/leaderboard_page.dart';
 import 'package:tarag/features/track_records/presentation/pages/track_records_page.dart';
+import 'package:tarag/features/trip_rooms/presentation/pages/trip_rooms_page.dart';
 import 'package:tarag/features/whats_next/presentation/pages/whats_next_page.dart';
 import 'package:tarag/l10n/app_localizations.dart';
 
@@ -29,6 +30,7 @@ class _AppShellPageState extends State<AppShellPage> {
           WhatsNextPage(),
           TrackRecordsPage(),
           LeaderboardPage(),
+          TripRoomsPage(),
         ],
       ),
       bottomNavigationBar: DecoratedBox(
@@ -82,6 +84,16 @@ class _AppShellPageState extends State<AppShellPage> {
                       label: l10n.rankings,
                       selected: _index == 3,
                       onTap: () => setState(() => _index = 3),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: _NavItem(
+                      icon: Icons.group_outlined,
+                      selectedIcon: Icons.group,
+                      label: l10n.trips,
+                      selected: _index == 4,
+                      onTap: () => setState(() => _index = 4),
                     ),
                   ),
                 ],
