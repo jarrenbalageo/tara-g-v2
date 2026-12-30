@@ -312,8 +312,8 @@ Screen names the spec does not give are marked (assumed). All screens use `bg` w
 | Screen | Guidance | Source |
 | --- | --- | --- |
 | Onboarding | Explain the core loop as the climb in plain English, in under one minute. Two-tone headline, blob-masked photos supplied by Jarren, mono step label ("01 / 03"). Show Skip. Restore the unfinished step on relaunch. No location or notification permission dialog. | [Onboarding; Main › Readable timeline] |
-| Registration / sign-in | Email and password, Google, and Apple on iOS. Inputs with `border` outline. Generic errors. No game elements. | [Login and registration] |
-| Consent | Plain explanation of location and summit evidence, privacy notice linked. No game elements, no pressure styling. | [Main › Release 1] |
+| Registration / sign-in | Applied Dec 27, 2026. Two-tone `AuthHeader`, outlined inputs, dark pill primary, outlined Sign in on the gate, icon-paired generic errors. Solid `bg`, no climb scene. Google and Apple still queued. | [Login and registration] |
+| Consent | Applied Dec 27, 2026. Two-tone headline, surface card, privacy notice linked, dark pill Agree, outlined Not now. No game elements, no pressure styling. | [Main › Release 1] |
 | Catalog (Discover) | Two-tone headline, searchable list and nearby map (Mapbox). Optional organic bento cluster of featured destinations. Destination cards use blob-masked photos, difficulty chip and trail status with last-checked date in mono. "Unknown" instead of blanks. Outlined category/difficulty chips. Works offline after first load. | [Destination catalog; Flows › Flow 4] |
 | Destination detail | Large blob or full-bleed photo header with glass stat cards (difficulty, status, last checked). Permit, guide, fees, source in mono metadata rows. "Report a closure" as secondary pill. Show the user's own history here: "CONQUERED" or "VISITED". Points value shown as information ("TECHNICAL · 300 PTS"). | [Destination catalog]; entry point for check-in assumed [Flows › Gaps 4] |
 | What's Next (Organize) | Next climb card (4.6). Save result. Later it can seed a Trip Room. | [What's Next] |

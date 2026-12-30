@@ -373,6 +373,96 @@ abstract class AppLocalizations {
   /// **'Retry'**
   String get retrySync;
 
+  /// No description provided for @trackRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Track Records'**
+  String get trackRecords;
+
+  /// No description provided for @logClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'Log climb'**
+  String get logClimb;
+
+  /// No description provided for @manualVisit.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual visit'**
+  String get manualVisit;
+
+  /// No description provided for @gpsCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'GPS check-in'**
+  String get gpsCheckIn;
+
+  /// No description provided for @captureGps.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in with GPS'**
+  String get captureGps;
+
+  /// No description provided for @pendingUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending upload'**
+  String get pendingUpload;
+
+  /// No description provided for @verified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified'**
+  String get verified;
+
+  /// No description provided for @needsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs review'**
+  String get needsReview;
+
+  /// No description provided for @rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get rejected;
+
+  /// No description provided for @notVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified'**
+  String get notVerified;
+
+  /// No description provided for @savedManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Visit saved'**
+  String get savedManual;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied'**
+  String get permissionDenied;
+
+  /// No description provided for @noRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'No records yet'**
+  String get noRecords;
+
+  /// No description provided for @totalPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Total points'**
+  String get totalPoints;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
   /// No description provided for @catalogTitle.
   ///
   /// In en, this message translates to:
@@ -462,6 +552,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allDifficulties;
+
+  /// No description provided for @catalogTitlePrimary.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get catalogTitlePrimary;
+
+  /// No description provided for @catalogTitleSecondary.
+  ///
+  /// In en, this message translates to:
+  /// **'trails'**
+  String get catalogTitleSecondary;
+
+  /// No description provided for @statusNotRecentlyChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Status not recently checked'**
+  String get statusNotRecentlyChecked;
+
+  /// No description provided for @statusOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get statusOpen;
+
+  /// No description provided for @statusClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get statusClosed;
 
   /// No description provided for @authGateTitlePrimary.
   ///
@@ -666,6 +786,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BARMM'**
   String get barmm;
+
+  /// No description provided for @summitVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Summit verified'**
+  String get summitVerified;
+
+  /// No description provided for @verifiedNoPoints.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified · no points'**
+  String get verifiedNoPoints;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @yourClimbsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Your climbs will appear here.'**
+  String get yourClimbsEmpty;
+
+  /// No description provided for @rankings.
+  ///
+  /// In en, this message translates to:
+  /// **'Rankings'**
+  String get rankings;
+
+  /// No description provided for @globalScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Global'**
+  String get globalScope;
+
+  /// No description provided for @regionalScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Regional'**
+  String get regionalScope;
+
+  /// No description provided for @howScoringWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How scoring works'**
+  String get howScoringWorks;
+
+  /// No description provided for @scoringRulesSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified GPS climbs earn 100 pts (minor), 200 pts (major), or 300 pts (technical). One scored climb per mountain per month. Closed trails earn 0 pts; manual visits stay in history.'**
+  String get scoringRulesSummary;
+
+  /// No description provided for @noRankingsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Rankings appear after the first verified climbs this month.'**
+  String get noRankingsYet;
+
+  /// No description provided for @youLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get youLabel;
+
+  /// No description provided for @unranked.
+  ///
+  /// In en, this message translates to:
+  /// **'Unranked'**
+  String get unranked;
+
+  /// No description provided for @lastUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated'**
+  String get lastUpdated;
+
+  /// No description provided for @thisMonthsClimb.
+  ///
+  /// In en, this message translates to:
+  /// **'This month\'s climb'**
+  String get thisMonthsClimb;
+
+  /// No description provided for @vsBestMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'vs your best month'**
+  String get vsBestMonth;
 }
 
 class _AppLocalizationsDelegate

@@ -154,6 +154,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get retrySync => 'Retry';
 
   @override
+  String get trackRecords => 'Track Records';
+
+  @override
+  String get logClimb => 'Log climb';
+
+  @override
+  String get manualVisit => 'Manual visit';
+
+  @override
+  String get gpsCheckIn => 'GPS check-in';
+
+  @override
+  String get captureGps => 'Check in with GPS';
+
+  @override
+  String get pendingUpload => 'Pending upload';
+
+  @override
+  String get verified => 'Verified';
+
+  @override
+  String get needsReview => 'Needs review';
+
+  @override
+  String get rejected => 'Rejected';
+
+  @override
+  String get notVerified => 'Not verified';
+
+  @override
+  String get savedManual => 'Visit saved';
+
+  @override
+  String get permissionDenied => 'Location permission denied';
+
+  @override
+  String get noRecords => 'No records yet';
+
+  @override
+  String get totalPoints => 'Total points';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
   String get catalogTitle => 'Catalog';
 
   @override
@@ -197,6 +242,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allDifficulties => 'All';
+
+  @override
+  String get catalogTitlePrimary => 'Discover';
+
+  @override
+  String get catalogTitleSecondary => 'trails';
+
+  @override
+  String get statusNotRecentlyChecked => 'Status not recently checked';
+
+  @override
+  String get statusOpen => 'Open';
+
+  @override
+  String get statusClosed => 'Closed';
 
   @override
   String get authGateTitlePrimary => 'taraG';
@@ -299,4 +359,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get barmm => 'BARMM';
+
+  @override
+  String get summitVerified => 'Summit verified';
+
+  @override
+  String get verifiedNoPoints => 'Verified · no points';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get yourClimbsEmpty => 'Your climbs will appear here.';
+
+  @override
+  String get rankings => 'Rankings';
+
+  @override
+  String get globalScope => 'Global';
+
+  @override
+  String get regionalScope => 'Regional';
+
+  @override
+  String get howScoringWorks => 'How scoring works';
+
+  @override
+  String get scoringRulesSummary =>
+      'Verified GPS climbs earn 100 pts (minor), 200 pts (major), or 300 pts (technical). One scored climb per mountain per month. Closed trails earn 0 pts; manual visits stay in history.';
+
+  @override
+  String get noRankingsYet =>
+      'Rankings appear after the first verified climbs this month.';
+
+  @override
+  String get youLabel => 'You';
+
+  @override
+  String get unranked => 'Unranked';
+
+  @override
+  String get lastUpdated => 'Last updated';
+
+  @override
+  String get thisMonthsClimb => 'This month\'s climb';
+
+  @override
+  String get vsBestMonth => 'vs your best month';
 }

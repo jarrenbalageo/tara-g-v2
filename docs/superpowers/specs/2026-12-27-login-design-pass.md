@@ -1,7 +1,7 @@
 # Login Design Pass
 
 Date: 2026-12-27  
-Status: approved  
+Status: applied  
 Sources:
 - [Login and registration domain spec](2026-12-26-login-registration-design.md)
 - [Password reset and logout-all spec](2026-12-27-password-reset-logout-all-design.md)
